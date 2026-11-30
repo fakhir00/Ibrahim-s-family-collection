@@ -177,7 +177,7 @@ input, select, textarea { min-height: 44px; }
 
 /* ---- AI chat assistant widget ---- */
 .chat-widget { position: fixed; right: 16px; bottom: 16px; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-.chat-fab { width: 56px; height: 56px; min-height: 56px; border-radius: 50%; border: none; background: #100f2e; color: #f2f35c; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(16,15,46,.35); font-size: 26px; line-height: 1; }
+.chat-fab { width: 56px; height: 56px; min-height: 56px; border-radius: 50%; border: 2px solid #f2f35c; background: #100f2e; color: #f2f35c; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(16,15,46,.35); font-size: 26px; line-height: 1; }
 .chat-fab:hover { transform: translateY(-2px); }
 .chat-panel { width: min(360px, calc(100vw - 32px)); height: min(520px, calc(100vh - 110px)); background: #fff; border: 1px solid #e8e6df; border-radius: 16px; box-shadow: 0 16px 40px rgba(16,15,46,.25); display: flex; flex-direction: column; overflow: hidden; }
 .chat-head { background: #100f2e; color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -209,7 +209,7 @@ input, select, textarea { min-height: 44px; }
 /* ---- keyframes ---- */
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes reveal-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+@keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.03); } }
 @keyframes hero-tag-in { from { opacity: 0; transform: translateY(-10px) rotate(10deg); } to { opacity: 1; transform: translateY(0) rotate(6deg); } }
 @keyframes underline-draw { from { background-size: 0% 4px; } to { background-size: 100% 4px; } }
 @keyframes drawer-in { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
@@ -217,9 +217,9 @@ input, select, textarea { min-height: 44px; }
 @keyframes chat-rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fab-pulse {
-  0% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 0 rgba(242,243,92,.55); }
-  70% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 14px rgba(242,243,92,0); }
-  100% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 0 rgba(242,243,92,0); }
+  0% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 0 rgba(242,243,92,.95), 0 0 0 0 rgba(242,243,92,.45); }
+  70% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 18px rgba(242,243,92,0), 0 0 0 30px rgba(242,243,92,0); }
+  100% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 0 rgba(242,243,92,0), 0 0 0 0 rgba(242,243,92,0); }
 }
 @keyframes bag-pop { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 @keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
@@ -235,8 +235,8 @@ input, select, textarea { min-height: 44px; }
 .perks-grid > .reveal > div { flex: 1; }
 
 /* ---- hero entrance ---- */
-.hero-full-bg { animation: hero-zoom 8s cubic-bezier(.22,.61,.36,1) both; }
-.banner-bg { animation: hero-zoom 8s cubic-bezier(.22,.61,.36,1) both; }
+.hero-full-bg { animation: hero-zoom 6s cubic-bezier(.22,.61,.36,1) both; }
+.banner-bg { animation: hero-zoom 6s cubic-bezier(.22,.61,.36,1) both; }
 .hero-card-anim { animation: fade-up .7s cubic-bezier(.22,.61,.36,1) .05s backwards; }
 .hero-anim { animation: fade-up .7s cubic-bezier(.22,.61,.36,1) backwards; }
 .anim-d1 { animation-delay: .08s; }
@@ -258,10 +258,10 @@ input, select, textarea { min-height: 44px; }
 .btn { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0) scale(.97); }
-.btn-navy:hover { box-shadow: 0 10px 22px rgba(16,15,46,.35); }
-.btn-gold:hover { box-shadow: 0 10px 22px rgba(201,162,39,.45); }
-.btn-red:hover { box-shadow: 0 10px 22px rgba(192,49,40,.4); }
-.btn-ghost:hover { border-color: var(--gold); background: #f4efe6; box-shadow: 0 6px 16px rgba(16,15,46,.12); }
+.btn-navy:hover { background: var(--navy-soft); box-shadow: 0 12px 26px rgba(16,15,46,.40); }
+.btn-gold:hover { background: var(--gold); box-shadow: 0 12px 26px rgba(201,162,39,.55); }
+.btn-red:hover { background: #a82820; box-shadow: 0 12px 26px rgba(192,49,40,.45); }
+.btn-ghost:hover { border-color: var(--gold); background: #f4efe6; box-shadow: 0 8px 20px rgba(16,15,46,.16); }
 .btn-added { background: var(--gold-light); color: var(--navy); }
 
 /* ---- nav: gold underline sweep on hover / active ---- */
@@ -284,13 +284,17 @@ input, select, textarea { min-height: 44px; }
 
 /* ---- product cards: entrance, image zoom, hover actions, price emphasis ---- */
 .product-card.is-in { animation: reveal-up .55s cubic-bezier(.22,.61,.36,1) backwards; }
+.product-card { transition: transform .5s cubic-bezier(.22,.61,.36,1), box-shadow .5s ease; }
+.product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 44px rgba(16,15,46,.20); }
 .card-media { overflow: hidden; }
 .card-media img, .card-media > div { transition: transform .55s ease; }
-.card:hover .card-media img, .card:hover .card-media > div { transform: scale(1.06); }
-.card-price { transition: color .2s ease; }
+.card:hover .card-media img, .card:hover .card-media > div { transform: scale(1.08); }
+.card-price { transition: color .3s ease; }
 .card:hover .card-price { color: var(--red); }
-.card .sale-tag { transition: transform .2s ease; }
-.card:hover .sale-tag { transform: scale(1.1); }
+.card .sale-tag { transition: transform .3s ease; }
+.card:hover .sale-tag { transform: scale(1.18); }
+.product-card .gold-label { transition: transform .3s ease; }
+.product-card:hover .gold-label { transform: scale(1.15); }
 @media (hover: hover) and (pointer: fine) {
   .product-card .card-actions { opacity: 0; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease; }
   .product-card:hover .card-actions, .product-card:focus-within .card-actions { opacity: 1; transform: translateY(0); }
