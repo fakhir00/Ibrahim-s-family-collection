@@ -272,10 +272,10 @@ export function SiteHeader() {
 
   return (
     <>
-      <div style={{ background: '#f2f35c', color: '#100f2e', textAlign: 'center', padding: '2px 12px', fontSize: 11, fontWeight: 700, letterSpacing: '.04em', lineHeight: 1.4 }}>
+      <div style={{ background: '#f2f35c', color: '#100f2e', textAlign: 'center', padding: '1px 12px', fontSize: 11, fontWeight: 700, letterSpacing: '.04em', lineHeight: 1.4 }}>
         Winter Sale is on — up to {maxDiscount || 33}% off selected styles &nbsp;·&nbsp; Cash on Delivery across Pakistan
       </div>
-      <header style={{ background: '#100f2e', position: 'sticky', top: 0, zIndex: 50 }}>
+      <header className="site-header" style={{ background: '#100f2e', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '4px 16px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <button className="hamburger" onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
             <span /><span /><span />
@@ -283,38 +283,38 @@ export function SiteHeader() {
           <Link href="/" aria-label="Ibrahim's Family Collection — home" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
             <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={115} height={44} className="site-logo" style={{ objectFit: 'contain' }} />
           </Link>
-          <form onSubmit={submitSearch} style={{ flex: 1, minWidth: 200, display: 'flex', alignItems: 'center', background: '#fff', borderRadius: 999, padding: '7px 14px', gap: 8 }}>
+          <form onSubmit={submitSearch} className="site-header-search" style={{ flex: 1, minWidth: 200, display: 'flex', alignItems: 'center', background: '#fff', borderRadius: 999, padding: '2px 12px', gap: 8 }}>
             <span style={{ color: '#100f2e', display: 'inline-flex' }}><Icon d={ICONS.search} size={18} /></span>
             <input
               aria-label="Search products"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search suits, kurtas, abayas, kids wear…"
-              style={{ border: 'none', outline: 'none', flex: 1, fontSize: 15, background: 'transparent' }}
+              style={{ border: 'none', outline: 'none', flex: 1, fontSize: 15, background: 'transparent', minHeight: 32 }}
             />
           </form>
           <Link
             href="/wishlist"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: 'transparent', color: '#fff', border: '1.5px solid rgba(255,255,255,.6)', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: 'transparent', color: '#fff', border: '1.5px solid rgba(255,255,255,.6)', borderRadius: 10, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}
             aria-label="View wishlist"
           >
             <Icon d={ICONS.heart} size={18} /> Wishlist ({wishlist.length})
           </Link>
-          <button className="btn btn-gold" style={{ padding: '8px 14px', fontSize: 14 }} onClick={() => setDrawerOpen(true)} aria-label="Open shopping bag">
+          <button className="btn btn-gold" style={{ padding: '6px 12px', fontSize: 14, minHeight: 36 }} onClick={() => setDrawerOpen(true)} aria-label="Open shopping bag">
             <Icon d={ICONS.bag} size={18} /> Bag ({cartCount})
           </button>
           <Link href="/admin" style={{ fontSize: 14, fontWeight: 700, color: '#f2f35c' }}>Admin</Link>
         </div>
-        <nav className={`site-nav${menuOpen ? ' open' : ''}`} style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 4px', display: 'flex', gap: 6, flexWrap: 'wrap' }} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
+        <nav className={`site-nav${menuOpen ? ' open' : ''}`} style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 2px', display: 'flex', gap: 6, flexWrap: 'wrap' }} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
           {NAV_LINKS.map((l) => {
             const active = pathname === l.href || (l.href.startsWith('/category/') && pathname === l.href);
             return (
-              <Link key={l.href} href={l.href} className={`chip ${active ? 'active' : ''}`} style={{ textDecoration: 'none', display: 'inline-block', padding: '4px 12px' }}>
+              <Link key={l.href} href={l.href} className={`chip ${active ? 'active' : ''}`} style={{ textDecoration: 'none', display: 'inline-block', padding: '2px 10px', minHeight: 26 }}>
                 {l.label}
               </Link>
             );
           })}
-          <Link href="/track" className="chip" style={{ textDecoration: 'none', display: 'inline-block', marginLeft: 'auto', padding: '4px 12px' }}>
+          <Link href="/track" className="chip" style={{ textDecoration: 'none', display: 'inline-block', marginLeft: 'auto', padding: '2px 10px', minHeight: 26 }}>
             Track Order
           </Link>
         </nav>
