@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { LOGO_WIDE_DATA_URI } from '@/lib/logo-data';
 import { formatPKR } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
 
@@ -34,6 +33,10 @@ export default function AdminPage() {
   const [form, setForm] = useState<Omit<Product, 'id'>>(EMPTY_PRODUCT);
   const [settingsForm, setSettingsForm] = useState<Settings | null>(null);
   const [savedNote, setSavedNote] = useState('');
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [pwNote, setPwNote] = useState('');
+  const [pwError, setPwError] = useState('');
 
   async function refresh() {
     try {
@@ -127,6 +130,34 @@ export default function AdminPage() {
     setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status } : o)));
   }
 
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+    window.location.href = '/admin/login';
+  }
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwNote('');
+    setPwError('');
+    if (newPw.length < 12) {
+      setPwError('New password must be at least 12 characters.');
+      return;
+    }
+    const res = await fetch('/api/admin/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: currentPw, newPassword: newPw }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+    if (res.ok && data.message) {
+      setPwNote(data.message);
+      setCurrentPw('');
+      setNewPw('');
+    } else {
+      setPwError(data.error || data.message || 'Could not change password.');
+    }
+  }
+
   async function saveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!settingsForm) return;
@@ -156,12 +187,13 @@ export default function AdminPage() {
     <div style={{ minHeight: '100vh', background: '#faf8f2' }}>
       <header style={{ background: '#100f2e', borderBottom: '3px solid #f2f35c' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <img src={LOGO_WIDE_DATA_URI} alt="Ibrahim's Family Collection logo" width={125} height={48} className="admin-logo" style={{ objectFit: 'contain' }} />
+          <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={125} height={48} className="admin-logo" style={{ objectFit: 'contain' }} />
           <div>
             <h1 style={{ fontSize: 22, color: '#fff' }}>Admin — {settings?.storeName || "Ibrahim's Family Collection"}</h1>
             <div style={{ fontSize: 13, color: '#cfcfe0' }}>Store owner panel · {settings?.phone || '0321-0066789'}</div>
           </div>
           <Link href="/" className="btn btn-ghost" style={{ marginLeft: 'auto', padding: '9px 16px' }}>View Store</Link>
+          <button className="btn" style={{ background: '#f2f35c', color: '#100f2e', padding: '9px 16px', fontWeight: 700 }} onClick={logout}>Log Out</button>
         </div>
         <nav style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 8px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {tabs.map((t) => (
@@ -175,10 +207,10 @@ export default function AdminPage() {
 
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '24px 16px 48px' }}>
         <p style={{ fontSize: 13, color: '#6b6a7d', background: '#fff', border: '1px solid #e8e6df', borderRadius: 10, padding: '10px 14px' }}>
-          Note: this store has no external database yet. Orders and product edits are kept in the
-          server&rsquo;s memory (and mirrored in this browser), so they survive within a warm
-          instance but can be lost if the server restarts. See README.md for the upgrade path
-          (Vercel Postgres / KV with a DATABASE_URL).
+          Note: when a database is connected (DATABASE_URL set — see README-DB-SETUP.md),
+          orders and product edits are stored in Postgres and survive restarts. Without it
+          they are kept in the server&rsquo;s memory (and mirrored in this browser) and can
+          be lost if the server restarts.
         </p>
         {loading && <p>Loading…</p>}
         {error && <p style={{ color: '#c03128' }}>{error}</p>}
@@ -350,6 +382,28 @@ export default function AdminPage() {
               <div>
                 <button className="btn btn-navy" type="submit">Save Settings</button>
                 {savedNote && <span style={{ marginLeft: 12, color: '#100f2e', fontWeight: 700 }}>{savedNote}</span>}
+              </div>
+            </form>
+
+            <h2 style={{ fontSize: 24, marginTop: 36 }}>Change Admin Password</h2>
+            <form onSubmit={changePassword} className="card" style={{ padding: 20, marginTop: 14, display: 'grid', gap: 12, maxWidth: 640 }}>
+              <div>
+                <label className="lbl">Current password</label>
+                <input className="field" type="password" autoComplete="current-password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} required />
+              </div>
+              <div>
+                <label className="lbl">New password (at least 12 characters)</label>
+                <input className="field" type="password" autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} required />
+              </div>
+              {pwError && <p style={{ color: '#c03128', fontSize: 14, margin: 0, fontWeight: 600 }}>{pwError}</p>}
+              {pwNote && <p style={{ color: '#100f2e', fontSize: 14, margin: 0, fontWeight: 600 }}>{pwNote}</p>}
+              <p style={{ fontSize: 13, color: '#6b6a7d', margin: 0 }}>
+                When a database is connected, the new password is saved in the database and
+                takes effect immediately. Without a database, update the ADMIN_PASSWORD_HASH
+                env var in the Vercel Dashboard instead (see README-DB-SETUP.md).
+              </p>
+              <div>
+                <button className="btn btn-navy" type="submit">Change Password</button>
               </div>
             </form>
           </div>

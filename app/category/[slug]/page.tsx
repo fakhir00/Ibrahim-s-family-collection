@@ -1,46 +1,59 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { CATEGORY_DESCRIPTIONS, CATEGORY_IMAGES, CATEGORY_SLUGS, ProductCard, StoreShell } from '@/lib/site';
-import type { Product } from '@/lib/types';
+import { notFound } from 'next/navigation';
+import { ProductCard, StoreShell } from '@/lib/site';
+import { getStoreAsync } from '@/lib/store';
+import { SITE_URL, jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
 
-const SLUGS = ['women', 'men', 'kids', 'abaya'];
+const SLUGS = ['women', 'men', 'kids', 'abaya'] as const;
 
-export default function CategoryPage() {
-  const params = useParams();
-  const slug = String(params.slug || '').toLowerCase();
+const CATEGORY_SLUGS: Record<string, string> = {
+  women: 'Women',
+  men: 'Men',
+  kids: 'Kids',
+  abaya: 'Abaya',
+};
+
+const CATEGORY_IMAGES: Record<string, string> = {
+  Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
+  Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
+  Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
+  Abaya: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80&auto=format&fit=crop',
+};
+
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  Women: 'Suits, shawls and winter wear for women — embroidered lawn, khaddar, chiffon and warm wool blends, stitched ready to wear.',
+  Men: 'Kurtas, shalwar kameez, sweaters, shawls and winter essentials for men — classic cuts at family-friendly prices.',
+  Kids: 'Warm, comfortable clothing for children — winter sets, kurtas, frocks and party wear in soft, easy-wash fabrics.',
+  Abaya: 'Modest abayas in flowing fabrics — plain, embroidered and everyday styles, some with a matching hijab included.',
+};
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const category = CATEGORY_SLUGS[params.slug.toLowerCase()];
+  if (!category) return { title: 'Category not found' };
+  return {
+    title: `${category} Clothing`,
+    description: `${category} clothing at Ibrahim's Family Collection, Faisalabad — ${CATEGORY_DESCRIPTIONS[category]} Cash on Delivery across Pakistan.`,
+    alternates: { canonical: `/category/${params.slug.toLowerCase()}` },
+    openGraph: {
+      title: `${category} Clothing — Ibrahim's Family Collection`,
+      description: CATEGORY_DESCRIPTIONS[category],
+      url: `${SITE_URL}/category/${params.slug.toLowerCase()}`,
+      images: [{ url: CATEGORY_IMAGES[category] }],
+    },
+  };
+}
+
+export default async function CategoryPage({ params }: { params: { slug: string } }) {
+  const slug = params.slug.toLowerCase();
   const category = CATEGORY_SLUGS[slug];
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch('/api/products')
-      .then((r) => r.json())
-      .then(setProducts)
-      .catch(() => undefined)
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (!category) {
-    return (
-      <StoreShell>
-        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
-          <h1 style={{ fontSize: 36 }}>Category not found</h1>
-          <p style={{ color: '#6b6a7d', marginTop: 8 }}>We have four categories: Women, Men, Kids and Abaya.</p>
-          <p style={{ marginTop: 16 }}>
-            <Link href="/shop" className="btn btn-navy">Browse the full shop</Link>
-          </p>
-        </div>
-      </StoreShell>
-    );
-  }
-
-  const list = products.filter((p) => p.category === category);
+  if (!category) notFound();
+  const store = await getStoreAsync();
+  const list = store.products.filter((p) => p.category === category);
 
   return (
     <StoreShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: category, path: `/category/${slug}` }])) }} />
       <section style={{ position: 'relative', overflow: 'hidden', background: '#100f2e', color: '#fff' }}>
         <img src={CATEGORY_IMAGES[category]} alt={`${category} clothing`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.25 }} />
         <div style={{ position: 'relative', maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
@@ -60,12 +73,10 @@ export default function CategoryPage() {
           ))}
           <Link href="/shop" className="chip" style={{ textDecoration: 'none', marginLeft: 'auto' }}>Shop All →</Link>
         </div>
-        {loading ? (
-          <p style={{ marginTop: 24 }}>Loading…</p>
-        ) : list.length === 0 ? (
+        {list.length === 0 ? (
           <p style={{ marginTop: 24 }}>No products in this category yet.</p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16, marginTop: 20 }}>
+          <div className="product-grid">
             {list.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         )}

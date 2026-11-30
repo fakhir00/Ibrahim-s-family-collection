@@ -1,35 +1,31 @@
-'use client';
-
-import { useEffect, useMemo, useState } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CATEGORY_IMAGES, ProductCard, StoreShell, discountPct } from '@/lib/site';
-import type { Product, Settings } from '@/lib/types';
+import { ProductCard, StoreShell } from '@/lib/site';
+import { getStoreAsync } from '@/lib/store';
+import { SITE_URL, jsonLdString, orgJsonLd, websiteJsonLd } from '@/lib/seo';
+
+export const metadata: Metadata = {
+  title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+  description:
+    "Ibrahim's Family Collection — clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
+  alternates: { canonical: '/' },
+};
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Abaya'] as const;
+const CATEGORY_IMAGES: Record<string, string> = {
+  Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
+  Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
+  Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
+  Abaya: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80&auto=format&fit=crop',
+};
 
-export default function Home() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    Promise.all([
-      fetch('/api/products').then((r) => r.json()),
-      fetch('/api/settings').then((r) => r.json()),
-    ])
-      .then(([ps, st]) => {
-        setProducts(ps);
-        setSettings(st);
-      })
-      .catch(() => undefined)
-      .finally(() => setLoading(false));
-  }, []);
-
-  const maxDiscount = useMemo(() => {
-    const ds = products.map(discountPct);
-    return ds.length ? Math.max(...ds) : 0;
-  }, [products]);
-
+export default async function Home() {
+  const store = await getStoreAsync();
+  const products = store.products;
+  const settings = store.settings;
+  const maxDiscount = products.length
+    ? Math.max(...products.map((p) => (p.compareAt && p.compareAt > p.price ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0)))
+    : 0;
   // "Under PKR 999" includes products priced exactly PKR 999 (<=, not <).
   const under999 = products.filter((p) => p.price <= 999);
   const under1999 = products.filter((p) => p.price >= 999 && p.price < 1999);
@@ -37,6 +33,8 @@ export default function Home() {
 
   return (
     <StoreShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(orgJsonLd()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(websiteJsonLd()) }} />
       {/* Hero — full-bleed background photo, white card on the left */}
       <section className="hero-full">
         <img
@@ -94,7 +92,7 @@ export default function Home() {
       <section style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px 28px' }}>
         <h2 style={{ fontSize: 30 }}>Shop by Category</h2>
         <p style={{ color: '#6b6a7d', marginTop: 6 }}>One store for the whole family — pick a category to start.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginTop: 18 }}>
+        <div className="product-grid">
           {CATEGORIES.map((c) => (
             <Link key={c} href={`/category/${c.toLowerCase()}`} style={{ textDecoration: 'none' }}>
               <div className="card" style={{ padding: 0 }}>
@@ -115,13 +113,9 @@ export default function Home() {
           <h2 style={{ fontSize: 30 }}>New Winter Arrivals</h2>
           <Link href="/shop" style={{ fontWeight: 700, fontSize: 14 }}>View all {products.length} products →</Link>
         </div>
-        {loading ? (
-          <p style={{ marginTop: 18 }}>Loading the collection…</p>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16, marginTop: 18 }}>
-            {newArrivals.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
-        )}
+        <div className="product-grid">
+          {newArrivals.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
       </section>
 
       {/* Under 999 */}
@@ -131,7 +125,7 @@ export default function Home() {
             <h2 style={{ fontSize: 30 }}>Best Buys Under PKR 999</h2>
             <span className="gold-label">Small prices · Big warmth</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16, marginTop: 18 }}>
+          <div className="product-grid">
             {under999.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </div>
@@ -143,7 +137,7 @@ export default function Home() {
           <h2 style={{ fontSize: 30 }}>Style Steals Under PKR 1,999</h2>
           <span className="gold-label">Everyday favourites</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16, marginTop: 18 }}>
+        <div className="product-grid">
           {under1999.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>

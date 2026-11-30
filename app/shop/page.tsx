@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ProductCard, StoreShell } from '@/lib/site';
+import { ProductCard, ProductSkeletonGrid, StoreShell } from '@/lib/site';
 import type { Product } from '@/lib/types';
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Abaya'] as const;
@@ -99,7 +99,7 @@ function ShopInner() {
         </div>
 
         {loading ? (
-          <p style={{ marginTop: 24 }}>Loading the collection…</p>
+          <ProductSkeletonGrid count={8} />
         ) : filtered.length === 0 ? (
           <p style={{ marginTop: 24 }}>No products match — try a different filter or search.</p>
         ) : (
@@ -115,7 +115,7 @@ function ShopInner() {
 export default function ShopPage() {
   return (
     <StoreShell>
-      <Suspense fallback={<p style={{ padding: 32 }}>Loading the shop…</p>}>
+      <Suspense fallback={<div style={{ padding: 32 }}><ProductSkeletonGrid count={8} /></div>}>
         <ShopInner />
       </Suspense>
     </StoreShell>

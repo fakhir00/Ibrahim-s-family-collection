@@ -16,9 +16,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LOGO_WIDE_DATA_URI } from '@/lib/logo-data';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, formatPKR } from '@/lib/types';
 import type { Order, Product, Settings } from '@/lib/types';
+import ChatWidget from '@/components/ChatWidget';
 
 /* ---------------- icons ---------------- */
 export function Icon({ d, size = 20 }: { d: string; size?: number }) {
@@ -90,6 +90,23 @@ export function ProductImage({ product, height = 260 }: { product: Product; heig
       loading="lazy"
       onError={() => setFailed(true)}
     />
+  );
+}
+
+export function ProductSkeletonGrid({ count = 4 }: { count?: number }) {
+  return (
+    <div className="product-grid" aria-label="Loading products">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="card" aria-hidden="true">
+          <div className="skeleton" style={{ height: 260 }} />
+          <div style={{ padding: 16 }}>
+            <div className="skeleton" style={{ height: 14, width: '40%', marginBottom: 10 }} />
+            <div className="skeleton" style={{ height: 20, width: '90%', marginBottom: 10 }} />
+            <div className="skeleton" style={{ height: 18, width: '50%' }} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -236,6 +253,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [q, setQ] = useState('');
   const [maxDiscount, setMaxDiscount] = useState(33);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     fetch('/api/products')
@@ -254,13 +272,16 @@ export function SiteHeader() {
 
   return (
     <>
-      <div style={{ background: '#f2f35c', color: '#100f2e', textAlign: 'center', padding: '6px 12px', fontSize: 12, fontWeight: 700, letterSpacing: '.04em' }}>
+      <div style={{ background: '#f2f35c', color: '#100f2e', textAlign: 'center', padding: '2px 12px', fontSize: 11, fontWeight: 700, letterSpacing: '.04em', lineHeight: 1.4 }}>
         Winter Sale is on — up to {maxDiscount || 33}% off selected styles &nbsp;·&nbsp; Cash on Delivery across Pakistan
       </div>
       <header style={{ background: '#100f2e', position: 'sticky', top: 0, zIndex: 50 }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '4px 16px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button className="hamburger" onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
+            <span /><span /><span />
+          </button>
           <Link href="/" aria-label="Ibrahim's Family Collection — home" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-            <img src={LOGO_WIDE_DATA_URI} alt="Ibrahim's Family Collection logo" width={136} height={52} className="site-logo" style={{ objectFit: 'contain' }} />
+            <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={115} height={44} className="site-logo" style={{ objectFit: 'contain' }} />
           </Link>
           <form onSubmit={submitSearch} style={{ flex: 1, minWidth: 200, display: 'flex', alignItems: 'center', background: '#fff', borderRadius: 999, padding: '7px 14px', gap: 8 }}>
             <span style={{ color: '#100f2e', display: 'inline-flex' }}><Icon d={ICONS.search} size={18} /></span>
@@ -284,16 +305,16 @@ export function SiteHeader() {
           </button>
           <Link href="/admin" style={{ fontSize: 14, fontWeight: 700, color: '#f2f35c' }}>Admin</Link>
         </div>
-        <nav style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 8px', display: 'flex', gap: 8, flexWrap: 'wrap' }} aria-label="Main navigation">
+        <nav className={`site-nav${menuOpen ? ' open' : ''}`} style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 4px', display: 'flex', gap: 6, flexWrap: 'wrap' }} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
           {NAV_LINKS.map((l) => {
             const active = pathname === l.href || (l.href.startsWith('/category/') && pathname === l.href);
             return (
-              <Link key={l.href} href={l.href} className={`chip ${active ? 'active' : ''}`} style={{ textDecoration: 'none', display: 'inline-block' }}>
+              <Link key={l.href} href={l.href} className={`chip ${active ? 'active' : ''}`} style={{ textDecoration: 'none', display: 'inline-block', padding: '4px 12px' }}>
                 {l.label}
               </Link>
             );
           })}
-          <Link href="/track" className="chip" style={{ textDecoration: 'none', display: 'inline-block', marginLeft: 'auto' }}>
+          <Link href="/track" className="chip" style={{ textDecoration: 'none', display: 'inline-block', marginLeft: 'auto', padding: '4px 12px' }}>
             Track Order
           </Link>
         </nav>
@@ -389,7 +410,7 @@ export function SiteFooter() {
     <footer style={{ background: '#100f2e', color: '#fff' }}>
       <div style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 28 }}>
         <div>
-          <img src={LOGO_WIDE_DATA_URI} alt="Ibrahim's Family Collection logo" width={125} height={48} className="footer-logo" style={{ objectFit: 'contain' }} />
+          <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={115} height={44} className="footer-logo" style={{ objectFit: 'contain' }} />
           <p style={{ color: '#cfcfe0', lineHeight: 1.6, fontSize: 14, marginTop: 12 }}>
             Family clothing for Men, Women, Kids and Abaya — serving Faisalabad since 2015.
           </p>
@@ -411,6 +432,14 @@ export function SiteFooter() {
           <Link href="/contact" style={linkStyle}>Contact Us</Link>
           <Link href="/about" style={linkStyle}>About Us</Link>
           <Link href="/wishlist" style={linkStyle}>Your Wishlist</Link>
+          <Link href="/sale" style={linkStyle}>Winter Sale</Link>
+          <Link href="/new-arrivals" style={linkStyle}>New Arrivals</Link>
+          <Link href="/faq" style={linkStyle}>FAQ</Link>
+          <Link href="/size-guide" style={linkStyle}>Size Guide</Link>
+          <Link href="/shipping" style={linkStyle}>Shipping &amp; Delivery</Link>
+          <Link href="/returns" style={linkStyle}>Returns &amp; Exchanges</Link>
+          <Link href="/privacy" style={linkStyle}>Privacy Policy</Link>
+          <Link href="/terms" style={linkStyle}>Terms of Service</Link>
           <p style={{ fontSize: 14, lineHeight: 1.9, color: '#cfcfe0', margin: '8px 0 0' }}>
             Cash on Delivery across Pakistan<br />
             Delivery PKR 250 · Free over PKR 5,000<br />
@@ -443,6 +472,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
+      <ChatWidget />
     </div>
   );
 }

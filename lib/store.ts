@@ -1,10 +1,24 @@
 import fs from 'fs';
+import {
+  dbDeleteProduct,
+  dbGetAdminPasswordHash,
+  dbGetOrder,
+  dbGetOrders,
+  dbGetProducts,
+  dbGetSettings,
+  dbPlaceOrder,
+  dbSaveSettings,
+  dbSetAdminPasswordHash,
+  dbUpdateOrderStatus,
+  dbUpsertProduct,
+  isDbConfigured,
+} from './db';
 import { DEFAULT_SETTINGS, STARTER_PRODUCTS } from './products';
 import type { Order, Product, Settings } from './types';
 
 const STORE_PATH = '/tmp/ifc-store.json';
 
-interface StoreData {
+export interface StoreData {
   products: Product[];
   orders: Order[];
   settings: Settings;
@@ -43,6 +57,12 @@ function persist() {
   }
 }
 
+/**
+ * Sync file/memory store — kept for any server code that still calls it.
+ * NOTE: when DATABASE_URL is set, the async functions below are the source
+ * of truth and the sync store is only a fallback; do not mix the two paths
+ * for writes in the same process.
+ */
 export function getStore(): StoreData {
   if (!cache) {
     cache = loadFromDisk() ?? seed();
@@ -57,4 +77,121 @@ export function saveStore() {
 export function resetStore() {
   cache = seed();
   persist();
+}
+
+/** True when the store is backed by Postgres (DATABASE_URL is set). */
+export function isDatabaseBacked(): boolean {
+  return isDbConfigured();
+}
+
+/** Async read of the whole store: Postgres when configured, else file/memory. */
+export async function getStoreAsync(): Promise<StoreData> {
+  if (!isDbConfigured()) return getStore();
+  const [products, orders, settings] = await Promise.all([
+    dbGetProducts(),
+    dbGetOrders(),
+    dbGetSettings(),
+  ]);
+  return { products, orders, settings };
+}
+
+export async function getProductsAsync(): Promise<Product[]> {
+  if (!isDbConfigured()) return getStore().products;
+  return dbGetProducts();
+}
+
+export async function saveProductAsync(product: Product): Promise<void> {
+  if (!isDbConfigured()) {
+    const store = getStore();
+    const idx = store.products.findIndex((p) => p.id === product.id);
+    if (idx === -1) store.products.push(product);
+    else store.products[idx] = product;
+    saveStore();
+    return;
+  }
+  await dbUpsertProduct(product);
+}
+
+export async function deleteProductAsync(id: string): Promise<boolean> {
+  if (!isDbConfigured()) {
+    const store = getStore();
+    const idx = store.products.findIndex((p) => p.id === id);
+    if (idx === -1) return false;
+    store.products.splice(idx, 1);
+    saveStore();
+    return true;
+  }
+  return dbDeleteProduct(id);
+}
+
+export async function getOrdersAsync(): Promise<Order[]> {
+  if (!isDbConfigured()) return getStore().orders;
+  return dbGetOrders();
+}
+
+export async function getOrderAsync(id: string): Promise<Order | null> {
+  if (!isDbConfigured()) {
+    return getStore().orders.find((o) => o.id === id) ?? null;
+  }
+  return dbGetOrder(id);
+}
+
+/**
+ * Place an order (stock is decremented). In DB mode this runs as a single
+ * transaction that re-checks stock; in file mode it mirrors the old behaviour.
+ */
+export async function placeOrderAsync(order: Order): Promise<void> {
+  if (!isDbConfigured()) {
+    const store = getStore();
+    for (const item of order.items) {
+      const product = store.products.find((p) => p.id === item.productId);
+      if (product) product.stock -= item.qty;
+    }
+    store.orders.unshift(order);
+    saveStore();
+    return;
+  }
+  await dbPlaceOrder(order);
+}
+
+export async function updateOrderStatusAsync(
+  id: string,
+  status: Order['status'],
+): Promise<Order | null> {
+  if (!isDbConfigured()) {
+    const store = getStore();
+    const order = store.orders.find((o) => o.id === id);
+    if (!order) return null;
+    order.status = status;
+    saveStore();
+    return order;
+  }
+  return dbUpdateOrderStatus(id, status);
+}
+
+export async function getSettingsAsync(): Promise<Settings> {
+  if (!isDbConfigured()) return getStore().settings;
+  return dbGetSettings();
+}
+
+export async function saveSettingsAsync(settings: Settings): Promise<void> {
+  if (!isDbConfigured()) {
+    getStore().settings = { ...settings };
+    saveStore();
+    return;
+  }
+  await dbSaveSettings(settings);
+}
+
+/** Admin-password hash override stored in the DB (see lib/auth.ts). */
+export async function getAdminPasswordHashOverride(): Promise<string | null> {
+  if (!isDbConfigured()) return null;
+  return dbGetAdminPasswordHash();
+}
+
+export async function setAdminPasswordHashOverride(hash: string): Promise<void> {
+  if (!isDbConfigured()) {
+    throw new Error('No database connected — cannot store the new password hash.');
+  }
+  await dbSetAdminPasswordHash(hash);
 }

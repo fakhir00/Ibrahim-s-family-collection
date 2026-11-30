@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getStore, saveStore } from '@/lib/store';
+import { getOrdersAsync, getProductsAsync, placeOrderAsync } from '@/lib/store';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from '@/lib/types';
 import type { Order, OrderItem } from '@/lib/types';
 
 export async function GET() {
-  return NextResponse.json(getStore().orders);
+  return NextResponse.json(await getOrdersAsync());
 }
 
 export async function POST(req: Request) {
@@ -25,11 +25,11 @@ export async function POST(req: Request) {
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: 'At least one item is required' }, { status: 400 });
     }
-    const store = getStore();
+    const products = await getProductsAsync();
     const items: OrderItem[] = [];
     let subtotal = 0;
     for (const line of body.items) {
-      const product = store.products.find((p) => p.id === line.productId);
+      const product = products.find((p) => p.id === line.productId);
       if (!product) {
         return NextResponse.json(
           { error: `Product not found: ${line.productId}` },
@@ -68,12 +68,12 @@ export async function POST(req: Request) {
       status: 'Pending',
       createdAt: new Date().toISOString(),
     };
-    for (const item of items) {
-      const product = store.products.find((p) => p.id === item.productId);
-      if (product) product.stock -= item.qty;
+    try {
+      await placeOrderAsync(order);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not place order';
+      return NextResponse.json({ error: message }, { status: 400 });
     }
-    store.orders.unshift(order);
-    saveStore();
     return NextResponse.json(order, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });

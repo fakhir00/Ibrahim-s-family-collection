@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getStore, saveStore } from '@/lib/store';
+import { getProductsAsync, saveProductAsync } from '@/lib/store';
 import type { Product } from '@/lib/types';
 
 export async function GET() {
-  return NextResponse.json(getStore().products);
+  return NextResponse.json(await getProductsAsync());
 }
 
 export async function POST(req: Request) {
@@ -15,7 +15,6 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    const store = getStore();
     const product: Product = {
       id: 'p' + Date.now().toString(36),
       name: body.name,
@@ -29,8 +28,7 @@ export async function POST(req: Request) {
       badge: body.badge,
       description: body.description || '',
     };
-    store.products.push(product);
-    saveStore();
+    await saveProductAsync(product);
     return NextResponse.json(product, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });

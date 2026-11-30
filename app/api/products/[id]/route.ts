@@ -1,30 +1,27 @@
 import { NextResponse } from 'next/server';
-import { getStore, saveStore } from '@/lib/store';
+import { deleteProductAsync, getProductsAsync, saveProductAsync } from '@/lib/store';
 import type { Product } from '@/lib/types';
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   try {
     const body = (await req.json()) as Partial<Product>;
-    const store = getStore();
-    const idx = store.products.findIndex((p) => p.id === params.id);
-    if (idx === -1) {
+    const products = await getProductsAsync();
+    const existing = products.find((p) => p.id === params.id);
+    if (!existing) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
-    store.products[idx] = { ...store.products[idx], ...body, id: params.id };
-    saveStore();
-    return NextResponse.json(store.products[idx]);
+    const updated: Product = { ...existing, ...body, id: params.id };
+    await saveProductAsync(updated);
+    return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 }
 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const store = getStore();
-  const idx = store.products.findIndex((p) => p.id === params.id);
-  if (idx === -1) {
+  const deleted = await deleteProductAsync(params.id);
+  if (!deleted) {
     return NextResponse.json({ error: 'Product not found' }, { status: 404 });
   }
-  const [removed] = store.products.splice(idx, 1);
-  saveStore();
-  return NextResponse.json({ deleted: removed.id });
+  return NextResponse.json({ deleted: params.id });
 }

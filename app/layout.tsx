@@ -2,14 +2,39 @@ import type { Metadata } from 'next';
 import { Fraunces, Public_Sans } from 'next/font/google';
 import './globals.css';
 import { ShopProvider } from '@/lib/site';
+import { HERO_IMAGE, SITE_URL } from '@/lib/seo';
 
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading', weight: ['500', '600', '700'] });
 const publicSans = Public_Sans({ subsets: ['latin'], variable: '--font-body', weight: ['400', '500', '600', '700', '800'] });
 
 export const metadata: Metadata = {
-  title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    template: "%s — Ibrahim's Family Collection",
+    default: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+  },
   description:
     "Ibrahim's Family Collection — clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+  openGraph: {
+    type: 'website',
+    siteName: "Ibrahim's Family Collection",
+    locale: 'en_PK',
+    url: SITE_URL,
+    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+    description:
+      "Clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    images: [{ url: HERO_IMAGE, width: 1200, height: 800, alt: "Ibrahim's Family Collection" }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+    description:
+      "Clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    images: [HERO_IMAGE],
+  },
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
