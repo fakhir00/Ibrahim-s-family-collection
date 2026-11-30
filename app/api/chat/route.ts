@@ -2,47 +2,70 @@ import { NextResponse } from 'next/server';
 import { getStoreAsync, getOrderAsync } from '@/lib/store';
 import { formatPKR, DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from '@/lib/types';
 import type { Product } from '@/lib/types';
+import {
+  STORE_FACTS,
+  SITE_KNOWLEDGE,
+  TOOL_DEFS,
+  executeTool,
+  collectionsDigest,
+  cartDigest,
+  findProduct,
+  sanitizeCart,
+  sanitizeWishlist,
+  type CartLineIn,
+  type ChatAction,
+} from '@/lib/chat-tools';
 
 /**
- * Ibrahim's Assistant — real AI via OpenRouter when OPENROUTER_API_KEY is set,
- * with the rule-based engine kept intact as the fallback (key missing, timeout,
- * or any API error). BOTH paths answer ONLY from real store data.
+ * Ibrahim's Assistant — full access to the storefront.
  *
- * Grounding: on every AI request the system prompt is built from the live
- * catalog (via getStoreAsync) plus the fixed store facts below. The model is
- * told to answer only from that data and to say it does not know otherwise.
- * Order tracking never goes to the model — it is looked up from the real
- * order record first, exactly as before.
+ * Real-AI path (OpenRouter, gpt-4o-mini): the system prompt is built on every
+ * request from the LIVE catalog plus compact digests of the site's real
+ * content pages (shipping, returns, size guide, FAQ, privacy, terms), the
+ * collections, and the customer's current bag + wishlist. The model can call
+ * server-side tools (search/get product, track order, store info, list a
+ * category, add to bag) — every tool executes against real data only, and
+ * add-to-bag is validated server-side and returned as an action for the
+ * widget to execute in the customer's own browser. The model NEVER places
+ * orders, never sees the admin area, orders, settings or any secret.
+ *
+ * Rule-based engine: kept intact as the fallback (key missing, timeout, or
+ * any API error). It also answers "what's in my bag?" and "add X to my bag"
+ * from the cart the widget sends, so the new powers work without a key.
  *
  * No key is ever read from a file. The Vercel deployment gets the key from
  * the OPENROUTER_API_KEY env var (set in the Vercel dashboard by the user).
  */
 export const dynamic = 'force-dynamic';
 
-const STORE_FACTS = {
-  phone: '0321-0066789',
-  email: 'info@ibrahimsfc.com',
-  address: 'ABC Road, Near Ideal Bakery, Gulfishan Colony, Faisalabad, Pakistan',
-  hours: '10:00 AM to 8:00 PM, Monday to Saturday (closed Sundays)',
-  facebook: 'https://www.facebook.com/ibrahimsfc.official/',
-};
-
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENROUTER_TIMEOUT_MS = 8000;
 const SITE_URL = 'https://ibrahim-s-family-collection.vercel.app';
+const MAX_TOOL_ROUNDS = 3;
+
+/* ---------------- shared types ---------------- */
+
+interface ChatResult {
+  reply: string;
+  actions?: ChatAction[];
+}
 
 function contactLine(): string {
   return `If you need more help, call us on ${STORE_FACTS.phone} (10am–8pm, Mon–Sat) or visit our Contact page.`;
 }
 
-function productLine(p: { id: string; name: string; price: number; compareAt?: number; category: string; sizes: string[]; colours: string[]; stock: number }): string {
+function productLine(p: Product): string {
   const sale = p.compareAt && p.compareAt > p.price ? ` (was ${formatPKR(p.compareAt)})` : '';
   return `• ${p.name} — ${formatPKR(p.price)}${sale}, ${p.category}, sizes ${p.sizes.join(', ') || 'One Size'}, colours ${p.colours.join(', ') || '—'}, ${p.stock > 0 ? `${p.stock} in stock` : 'out of stock'}. See it here: /product/${p.id}`;
 }
 
-/* ---------------- real-AI path (OpenRouter) ---------------- */
 
-function buildSystemPrompt(products: Product[]): string {
+/* ---------------- system prompt: full site knowledge ---------------- */
+
+function buildSystemPrompt(products: Product[], cart: CartLineIn[], wishlist: string[]): string {
+  const wishlistNames = wishlist
+    .map((id) => products.find((p) => p.id === id)?.name)
+    .filter((n): n is string => Boolean(n));
   const catalog = products
     .map((p) => {
       const sale = p.compareAt && p.compareAt > p.price ? ` (was ${formatPKR(p.compareAt)})` : '';
@@ -50,7 +73,7 @@ function buildSystemPrompt(products: Product[]): string {
     })
     .join('\n');
   return [
-    `You are "Ibrahim's Assistant", the shopping assistant for Ibrahim's Family Collection, a family clothing store in Faisalabad, Pakistan. Answer the customer's question using ONLY the store data below.`,
+    `You are "Ibrahim's Assistant", the shopping assistant for Ibrahim's Family Collection, a family clothing store in Faisalabad, Pakistan. You know the whole store — its products, prices, delivery, exchange, sizing, policies and pages — and you can add items to the customer's bag when they ask. Answer using ONLY the store data below.`,
     ``,
     `STORE FACTS`,
     `- Serving families since 2015.`,
@@ -60,53 +83,133 @@ function buildSystemPrompt(products: Product[]): string {
     `- Facebook: ${STORE_FACTS.facebook}`,
     `- Payment: Cash on Delivery only. No JazzCash, Easypaisa, cards or bank transfers online.`,
     `- Delivery: ${formatPKR(DELIVERY_FEE)} per order across Pakistan, FREE on orders over ${formatPKR(FREE_DELIVERY_THRESHOLD)}.`,
-    `- Exchange: a wrong size or faulty item can be exchanged in the Faisalabad store within 7 days of delivery (unworn, unwashed, bring the order ID). COD orders are exchanged, not refunded in cash.`,
-    `- Track an order at /track with the order ID (looks like IFC-XXXXXX).`,
-    `- Useful pages: /shop (all products), /category/women, /category/men, /category/kids, /category/abaya, /sale (discounted styles), /new-arrivals, /shipping, /returns, /size-guide, /faq, /contact, /track.`,
+    ``,
+    `SITE KNOWLEDGE — these are the real contents of the store's pages. Answer questions about a topic from its section and link to that page:`,
+    SITE_KNOWLEDGE.shipping,
+    SITE_KNOWLEDGE.returns,
+    SITE_KNOWLEDGE.sizes,
+    SITE_KNOWLEDGE.faq,
+    SITE_KNOWLEDGE.privacy,
+    SITE_KNOWLEDGE.terms,
+    SITE_KNOWLEDGE.contact,
+    ``,
+    collectionsDigest(products),
     ``,
     `PRODUCT CATALOG — all ${products.length} styles. These are the ONLY products the store sells:`,
     catalog,
     ``,
-    `RULES`,
+    cartDigest(cart),
+    wishlistNames.length
+      ? `CUSTOMER'S WISHLIST: ${wishlistNames.join(', ')} (see it at /wishlist).`
+      : `CUSTOMER'S WISHLIST: empty.`,
+    ``,
+    `WHAT YOU CAN DO`,
+    `- Answer questions about any product, price, size, colour, stock level, delivery, exchange, sizing, policy or page — from the data above.`,
+    `- Use the tools to look things up instead of guessing. When the customer asks you to add something to their bag, call add_to_bag with the product and size; the site will add it and show the customer. If the item (same product and size) is already in their bag, say so and ask if they want another one — do not add it again unasked.`,
+    `- You may suggest checkout at /checkout and link to it.`,
+    ``,
+    `HARD BOUNDARIES — never cross these`,
+    `- You cannot place orders. Never ask for the customer's name, phone, address or city in this chat, and never try to create an order. Checkout happens only when the customer goes to /checkout themselves.`,
+    `- You have no access to the admin area, to orders (except looking up one order ID the customer gives you), to customers, to product editing, to prices or settings, or to any password or secret. Never claim to have changed, cancelled or checked anything in the admin area.`,
     `- Never invent a product, price, size, colour, stock level, discount, delivery promise or policy. If the answer is not in the data above, say you don't know and tell the customer to call ${STORE_FACTS.phone} or visit /contact.`,
-    `- Keep replies short: 2–4 sentences, plain friendly English.`,
-    `- Where it helps, include one relevant page link from the list above.`,
+    `- Keep replies short: 2–4 sentences, plain friendly English. Where it helps, include one relevant page link.`,
     `- Do not mention that you are an AI, a language model, or that you were given a product list. Just answer naturally as the store's assistant.`,
     `- Prices are in Pakistani Rupees (PKR).`,
   ].join('\n');
 }
 
-async function askOpenRouter(message: string, products: Product[]): Promise<string | null> {
+/* ---------------- real-AI path with tool calling ---------------- */
+
+type ChatMessage =
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string | null; tool_calls?: { id: string; type: 'function'; function: { name: string; arguments: string } }[] }
+  | { role: 'tool'; tool_call_id: string; content: string };
+
+async function askOpenRouter(
+  message: string,
+  products: Product[],
+  cart: CartLineIn[],
+  wishlist: string[],
+): Promise<ChatResult | null> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return null;
   const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), OPENROUTER_TIMEOUT_MS);
   try {
-    const res = await fetch(OPENROUTER_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': SITE_URL,
-        'X-Title': "Ibrahim's Family Collection Assistant",
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 300,
-        temperature: 0.3,
-        messages: [
-          { role: 'system', content: buildSystemPrompt(products) },
-          { role: 'user', content: message },
-        ],
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const text = data.choices?.[0]?.message?.content?.trim();
-    if (!text) return null;
-    return text.slice(0, 1500);
+    const messages: ChatMessage[] = [
+      { role: 'system', content: buildSystemPrompt(products, cart, wishlist) },
+      { role: 'user', content: message },
+    ];
+    const actions: ChatAction[] = [];
+    let lastToolSummary: string | null = null;
+
+    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      const res = await fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+          'HTTP-Referer': SITE_URL,
+          'X-Title': "Ibrahim's Family Collection Assistant",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 400,
+          temperature: 0.3,
+          tools: TOOL_DEFS,
+          tool_choice: 'auto',
+          messages,
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        choices?: { message?: { content?: string | null; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[] } }[];
+      };
+      const msg = data.choices?.[0]?.message;
+      if (!msg) return null;
+      const toolCalls = (msg.tool_calls?.filter((t) => t.type === 'function') ?? []).map((t) => ({
+        id: t.id,
+        type: 'function' as const,
+        function: { name: t.function.name, arguments: t.function.arguments },
+      }));
+      const text = (msg.content || '').trim();
+
+      if (!toolCalls.length) {
+        if (text) return { reply: text.slice(0, 1500), actions: actions.length ? actions : undefined };
+        return null;
+      }
+
+      // Execute the tools, then let the model answer with the real results.
+      messages.push({ role: 'assistant', content: msg.content ?? null, tool_calls: toolCalls });
+      const summaries: string[] = [];
+      for (const call of toolCalls) {
+        let parsed: Record<string, unknown> = {};
+        try { parsed = JSON.parse(call.function.arguments || '{}') as Record<string, unknown>; } catch { /* keep {} */ }
+        const exec = await executeTool(call.function.name, parsed, products, cart);
+        if (exec.action) actions.push(exec.action);
+        summaries.push(`${call.function.name}: ${exec.result}`);
+        messages.push({ role: 'tool', tool_call_id: call.id, content: exec.result });
+      }
+      lastToolSummary = summaries.join('\n');
+      if (text) return { reply: text.slice(0, 1500), actions: actions.length ? actions : undefined };
+    }
+
+    // Ran out of tool rounds without a final text reply — answer from the
+    // tool results deterministically instead of calling the model again.
+    if (lastToolSummary) {
+      try {
+        const parsed = JSON.parse(lastToolSummary.split('\n')[0]?.split(': ').slice(1).join(': ') || 'null') as
+          | { ok?: boolean; results?: { name: string; price: number; link: string }[]; count?: number }
+          | null;
+        if (parsed?.ok && parsed.results?.length) {
+          const lines = parsed.results.map((r) => `• ${r.name} — ${formatPKR(r.price)}. See it here: ${r.link}`).join('\n');
+          return { reply: `Here is what I found:\n${lines}\nSee the full shop at /shop.`, actions: actions.length ? actions : undefined };
+        }
+      } catch { /* fall through */ }
+    }
+    return null;
   } catch {
     return null;
   } finally {
@@ -114,24 +217,65 @@ async function askOpenRouter(message: string, products: Product[]): Promise<stri
   }
 }
 
-/* ---------------- rule-based fallback (unchanged replies) ---------------- */
+/* ---------------- rule-based fallback ---------------- */
 
-function ruleBasedReply(raw: string, q: string, products: Product[]): string {
+function ruleBasedReply(raw: string, q: string, products: Product[], cart: CartLineIn[]): ChatResult {
+  const reply = (text: string, actions?: ChatAction[]): ChatResult => ({ reply: text, actions });
+
   // --- Delivery / shipping ---
   if (/(deliver|delivery|shipping|ship|courier|charges|charge|fee)/.test(q)) {
-    return `Delivery across Pakistan is ${formatPKR(DELIVERY_FEE)} per order, and FREE on orders over ${formatPKR(FREE_DELIVERY_THRESHOLD)}. We deliver nationwide and you pay cash when your order arrives (Cash on Delivery). See Shipping & Delivery (/shipping) for details.`;
+    return reply(`Delivery across Pakistan is ${formatPKR(DELIVERY_FEE)} per order, and FREE on orders over ${formatPKR(FREE_DELIVERY_THRESHOLD)}. We deliver nationwide and you pay cash when your order arrives (Cash on Delivery). See Shipping & Delivery (/shipping) for details.`);
   }
   // --- Payment / COD ---
   if (/(pay|payment|cod|cash|jazzcash|easypaisa|card|bank)/.test(q)) {
-    return `We accept Cash on Delivery only — you pay in cash when your order arrives. We do not take JazzCash, Easypaisa, cards or bank transfers online. Delivery is ${formatPKR(DELIVERY_FEE)}, free over ${formatPKR(FREE_DELIVERY_THRESHOLD)}.`;
+    return reply(`We accept Cash on Delivery only — you pay in cash when your order arrives. We do not take JazzCash, Easypaisa, cards or bank transfers online. Delivery is ${formatPKR(DELIVERY_FEE)}, free over ${formatPKR(FREE_DELIVERY_THRESHOLD)}.`);
   }
   // --- Exchange / returns ---
   if (/(exchange|return|refund|wrong size|faulty|damaged)/.test(q)) {
-    return `Wrong size or a faulty item? You can exchange it in our Faisalabad store within 7 days of delivery — bring the item (unworn, unwashed) and your order ID to ${STORE_FACTS.address}. COD orders are exchanged, not refunded in cash. Full details: Returns & Exchanges (/returns).`;
+    return reply(`Wrong size or a faulty item? You can exchange it in our Faisalabad store within 7 days of delivery — bring the item (unworn, unwashed) and your order ID to ${STORE_FACTS.address}. COD orders are exchanged, not refunded in cash. Full details: Returns & Exchanges (/returns).`);
   }
   // --- Hours / address / contact ---
   if (/(open|hours|timing|time|when.*open|address|location|where.*store|visit|phone|call|contact|email)/.test(q)) {
-    return `Our store is at ${STORE_FACTS.address}. Hours: ${STORE_FACTS.hours}. Phone: ${STORE_FACTS.phone}. Email: ${STORE_FACTS.email}. You can also send us a message on the Contact page (/contact).`;
+    return reply(`Our store is at ${STORE_FACTS.address}. Hours: ${STORE_FACTS.hours}. Phone: ${STORE_FACTS.phone}. Email: ${STORE_FACTS.email}. You can also send us a message on the Contact page (/contact).`);
+  }
+  // --- Add to bag (checked before sizes, so "size 32" in an add request works) ---
+  if (/(add|put)\b.*\b(to|in)\b.*\b(bag|cart|basket)\b/.test(q) || /\badd\b.*\bbag\b/.test(q)) {
+    const words = q.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !['what', 'have', 'your', 'does', 'with', 'show', 'tell', 'about', 'price', 'much', 'cost', 'please', 'want', 'like'].includes(w));
+    let named: Product | undefined;
+    let best = 0;
+    for (const prod of products) {
+      const score = prod.name.toLowerCase().split(/[^a-z0-9]+/).filter((w) => words.includes(w)).length;
+      if (score > best) { best = score; named = prod; }
+    }
+    if (!named || best === 0) {
+      return reply(`Tell me which product to add — for example "Add the cargo trousers in size 32 to my bag". You can browse all ${products.length} styles at /shop.`);
+    }
+    if (named.stock <= 0) {
+      return reply(`${named.name} is out of stock right now. ${contactLine()}`);
+    }
+    const sizeMatch = raw.match(/size\s*([0-9]+|[A-Za-z]{1,2})\b/i);
+    const size = sizeMatch ? sizeMatch[1].toUpperCase() : named.sizes[0] || 'One Size';
+    if (sizeMatch && !named.sizes.map((s) => s.toUpperCase()).includes(size)) {
+      return reply(`${named.name} does not come in size ${size}. Available sizes: ${named.sizes.join(', ')}.`);
+    }
+    const already = cart.find((l) => l.productId === named!.id && l.size.toUpperCase() === size);
+    const newCount = cart.reduce((n, l) => n + l.qty, 0) + 1;
+    return reply(
+      already
+        ? `That size is already in your bag — I added one more ${named.name} (size ${size}) to it. Your bag now has ${newCount} item${newCount === 1 ? '' : 's'}. Review it in your bag or check out at /checkout.`
+        : `Added to your bag ✓: ${named.name} (size ${size}) — ${formatPKR(named.price)}. Your bag now has ${newCount} item${newCount === 1 ? '' : 's'}. You can review it in your bag or check out at /checkout.`,
+      [{ type: 'add_to_bag', productId: named.id, size, qty: 1, product: named }],
+    );
+  }
+  // --- What's in my bag? ---
+  if (/\b(bag|cart|basket)\b/.test(q) && /(what|show|list|in my|my|have|see|check)/.test(q)) {
+    if (!cart.length) {
+      return reply(`Your bag is empty right now. Tell me what you are looking for — for example "kids winter set" or "abaya" — and I can find it and add it for you. Or browse the full shop at /shop.`);
+    }
+    const subtotal = cart.reduce((n, l) => n + l.price * l.qty, 0);
+    const delivery = subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+    const lines = cart.map((l) => `• ${l.name} — size ${l.size} × ${l.qty} = ${formatPKR(l.price * l.qty)}`).join('\n');
+    return reply(`Here is your bag:\n${lines}\nSubtotal ${formatPKR(subtotal)}, delivery ${delivery === 0 ? 'FREE' : formatPKR(delivery)}, total ${formatPKR(subtotal + delivery)}. You can check out at /checkout.`);
   }
   // --- Sizes ---
   if (/(size|measure|fit|waist|chest)/.test(q)) {
@@ -143,9 +287,9 @@ function ruleBasedReply(raw: string, q: string, products: Product[]): string {
       if (score > best) { best = score; named = prod; }
     }
     if (named) {
-      return `${named.name} comes in sizes: ${named.sizes.join(', ')}. See the Size Guide (/size-guide) for how to measure, or call ${STORE_FACTS.phone} if you are unsure.`;
+      return reply(`${named.name} comes in sizes: ${named.sizes.join(', ')}. See the Size Guide (/size-guide) for how to measure, or call ${STORE_FACTS.phone} if you are unsure.`);
     }
-    return `Sizes in our store: trousers 28–36 (waist, inches), suits, kurtas and abayas S / M / L / XL, kids 2–3Y, 4–5Y, 6–7Y, 8–9Y (age). See the Size Guide (/size-guide) for how to measure. If you tell me a product name I can give you its exact sizes.`;
+    return reply(`Sizes in our store: trousers 28–36 (waist, inches), suits, kurtas and abayas S / M / L / XL, kids 2–3Y, 4–5Y, 6–7Y, 8–9Y (age). See the Size Guide (/size-guide) for how to measure. If you tell me a product name I can give you its exact sizes.`);
   }
   // --- Categories ---
   const catMatch = (['women', 'men', 'kids', 'abaya'] as const).find((c) => q.includes(c) || q.includes(c === 'kids' ? 'children' : c));
@@ -154,9 +298,9 @@ function ruleBasedReply(raw: string, q: string, products: Product[]): string {
     if (catMatch) {
       const catName = catMatch === 'women' ? 'Women' : catMatch === 'men' ? 'Men' : catMatch === 'kids' ? 'Kids' : 'Abaya';
       list = products.filter((p) => p.category === catName);
-      if (!list.length) return `We do not have any ${catName} styles listed right now. ${contactLine()}`;
+      if (!list.length) return reply(`We do not have any ${catName} styles listed right now. ${contactLine()}`);
       const lines = list.slice(0, 6).map(productLine).join('\n');
-      return `Here are our ${catName} styles (${list.length} in total — see them all at /category/${catMatch}):\n${lines}`;
+      return reply(`Here are our ${catName} styles (${list.length} in total — see them all at /category/${catMatch}):\n${lines}`);
     }
     // General product search: match words against name/category/description.
     const words = q.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !['what', 'have', 'your', 'does', 'with', 'show', 'tell', 'about', 'price', 'much', 'cost'].includes(w));
@@ -166,33 +310,36 @@ function ruleBasedReply(raw: string, q: string, products: Product[]): string {
       .sort((a, b) => b.score - a.score)
       .slice(0, 5);
     if (scored.length) {
-      return `Here is what I found:\n${scored.map((s) => productLine(s.p)).join('\n')}\nSee the full shop at /shop.`;
+      return reply(`Here is what I found:\n${scored.map((s) => productLine(s.p)).join('\n')}\nSee the full shop at /shop.`);
     }
-    return `We have ${products.length} styles across Women, Men, Kids and Abaya — from ${formatPKR(Math.min(...products.map((p) => p.price)))} to ${formatPKR(Math.max(...products.map((p) => p.price)))}. Tell me what you are looking for (for example "kids winter set" or "abaya") and I will list matching styles. Or browse the full shop at /shop.`;
+    return reply(`We have ${products.length} styles across Women, Men, Kids and Abaya — from ${formatPKR(Math.min(...products.map((p) => p.price)))} to ${formatPKR(Math.max(...products.map((p) => p.price)))}. Tell me what you are looking for (for example "kids winter set" or "abaya") and I will list matching styles. Or browse the full shop at /shop.`);
   }
   // --- Sale / discount / offers ---
   if (/(sale|discount|offer|off|deal|cheap|under 999|under 1999)/.test(q)) {
     const onSale = products.filter((p) => p.compareAt && p.compareAt > p.price).sort((a, b) => (b.compareAt! - b.price) - (a.compareAt! - a.price));
     const under999 = products.filter((p) => p.price <= 999);
-    return `Our Winter Sale is on — up to 33% off selected styles. ${onSale.length} styles are discounted (see them all at /sale). Best Buys Under PKR 999: ${under999.length} styles, from ${formatPKR(Math.min(...under999.map((p) => p.price)))}. Delivery is ${formatPKR(DELIVERY_FEE)}, free over ${formatPKR(FREE_DELIVERY_THRESHOLD)}.`;
+    return reply(`Our Winter Sale is on — up to 33% off selected styles. ${onSale.length} styles are discounted (see them all at /sale). Best Buys Under PKR 999: ${under999.length} styles, from ${formatPKR(Math.min(...under999.map((p) => p.price)))}. Delivery is ${formatPKR(DELIVERY_FEE)}, free over ${formatPKR(FREE_DELIVERY_THRESHOLD)}.`);
   }
   // --- Greetings / help ---
   if (/^(hi|hello|hey|salam|assalam|aoa)\b/.test(q) || q.includes('help')) {
-    return `Hello! I am Ibrahim's Assistant. I can help with products, prices, sizes, delivery charges, Cash on Delivery, exchanges, and tracking your order. Try asking: "What are the delivery charges?", "Do you have kids wear?", or "How do I track my order?"`;
+    return reply(`Hello! I am Ibrahim's Assistant. I can find products, add them to your bag, and help with prices, sizes, delivery charges, Cash on Delivery, exchanges, and tracking your order. Try asking: "Add the cargo trousers in size 32 to my bag", "What's in my bag?", or "What is your exchange policy?"`);
   }
 
-  return `I am not sure about that — I can only answer from our store's real products, prices, delivery, exchange and order information. Try asking about delivery charges, sizes, a product, or tracking an order. ${contactLine()}`;
+  return reply(`I am not sure about that — I can only answer from our store's real products, prices, delivery, exchange and order information. Try asking about delivery charges, sizes, a product, or tracking an order. ${contactLine()}`);
 }
 
 /* ---------------- handler ---------------- */
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { message?: string };
+    const body = (await req.json()) as { message?: string; cart?: unknown; wishlist?: unknown };
     const raw = (body.message || '').trim();
     const q = raw.toLowerCase();
     if (!raw) return NextResponse.json({ reply: 'Please type a question — for example, "What are the delivery charges?" or "Do you have kids wear?"' });
     if (raw.length > 500) return NextResponse.json({ reply: 'Please keep your question a bit shorter so I can help.' });
+
+    const cart = sanitizeCart(body.cart);
+    const wishlist = sanitizeWishlist(body.wishlist);
 
     const store = await getStoreAsync();
     const products = store.products;
@@ -213,10 +360,10 @@ export async function POST(req: Request) {
       });
     }
 
-    // --- Real AI first; rule-based engine on any failure. ---
-    const aiReply = await askOpenRouter(raw, products);
-    if (aiReply) return NextResponse.json({ reply: aiReply });
-    return NextResponse.json({ reply: ruleBasedReply(raw, q, products) });
+    // --- Real AI first (with tools); rule-based engine on any failure. ---
+    const aiResult = await askOpenRouter(raw, products, cart, wishlist);
+    if (aiResult) return NextResponse.json(aiResult);
+    return NextResponse.json(ruleBasedReply(raw, q, products, cart));
   } catch {
     return NextResponse.json({ reply: `Sorry, something went wrong on my side. Please try again, or call us on ${STORE_FACTS.phone}.` }, { status: 200 });
   }

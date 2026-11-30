@@ -1,28 +1,43 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useShop } from '@/lib/site';
+import { formatPKR } from '@/lib/types';
+import type { Product } from '@/lib/types';
 
 interface Msg { from: 'user' | 'bot'; text: string }
 
+interface ChatAction {
+  type: 'add_to_bag';
+  productId: string;
+  size: string;
+  qty: number;
+  product: Product;
+}
+
 const SUGGESTIONS = [
-  'What are the delivery charges?',
+  'Add the cargo trousers in size 32 to my bag',
+  "What's in my bag?",
+  'What is your exchange policy?',
   'Do you have kids wear?',
-  'How do I track my order?',
-  'What sizes does the cargo trouser come in?',
 ];
 
 export default function ChatWidget() {
+  const { cart, wishlist, addToCart, setDrawerOpen } = useShop();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { from: 'bot', text: "Hello! I am Ibrahim's Assistant. Ask me about products, prices, sizes, delivery, Cash on Delivery, exchanges, or tracking your order." },
+    { from: 'bot', text: "Hello! I am Ibrahim's Assistant. I can find products, add them to your bag, and answer questions about delivery, sizes, exchanges, or tracking your order." },
   ]);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const timeouts = useRef<number[]>([]);
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
   }, [messages, open]);
+
+  useEffect(() => () => { timeouts.current.forEach((t) => window.clearTimeout(t)); }, []);
 
   async function send(text: string) {
     const msg = text.trim();
@@ -34,10 +49,37 @@ export default function ChatWidget() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg }),
+        body: JSON.stringify({
+          message: msg,
+          // The assistant knows what is already in the bag/wishlist, so it
+          // never suggests adding a duplicate blindly.
+          cart: cart.map((l) => ({
+            productId: l.productId,
+            name: l.name,
+            price: l.price,
+            size: l.size,
+            colour: l.colour,
+            qty: l.qty,
+          })),
+          wishlist,
+        }),
       });
-      const data = (await res.json()) as { reply?: string };
+      const data = (await res.json()) as { reply?: string; actions?: ChatAction[] };
       setMessages((m) => [...m, { from: 'bot', text: data.reply || 'Sorry, I could not answer that. Please call us on 0321-0066789.' }]);
+      // Execute add-to-bag actions in the customer's own browser, using the
+      // same addToCart the product cards use, then open the bag drawer so
+      // the customer sees the item — mirroring the card's "Added ✓" flow.
+      const actions = (data.actions || []).filter((a) => a.type === 'add_to_bag' && a.product);
+      if (actions.length) {
+        for (const a of actions) {
+          addToCart(a.product, a.size, undefined, a.qty);
+        }
+        const addedLines = actions.map(
+          (a) => `✓ ${a.product.name} (size ${a.size}) × ${a.qty} — ${formatPKR(a.product.price * a.qty)}`,
+        );
+        setMessages((m) => [...m, { from: 'bot', text: `Added to your bag:\n${addedLines.join('\n')}` }]);
+        timeouts.current.push(window.setTimeout(() => setDrawerOpen(true), 700));
+      }
     } catch {
       setMessages((m) => [...m, { from: 'bot', text: 'Sorry, I could not reach the store just now. Please try again, or call us on 0321-0066789.' }]);
     } finally {
