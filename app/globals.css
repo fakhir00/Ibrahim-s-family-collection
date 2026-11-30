@@ -197,3 +197,158 @@ input, select, textarea { min-height: 44px; }
 @media (max-width: 640px) {
   .chat-panel { width: calc(100vw - 32px); height: min(480px, calc(100vh - 110px)); }
 }
+
+/* ==================================================================
+   Motion + polish — brand colours only (navy / gold / red / ivory).
+   All entrance animations use `backwards` fill: the animated state only
+   applies while the animation runs, so hover transforms keep working
+   afterwards. Nothing is hidden without JS: reveal elements are visible
+   by default and only animate when JS adds `.is-in` in view.
+   ================================================================== */
+
+/* ---- keyframes ---- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+@keyframes hero-tag-in { from { opacity: 0; transform: translateY(-10px) rotate(10deg); } to { opacity: 1; transform: translateY(0) rotate(6deg); } }
+@keyframes underline-draw { from { background-size: 0% 4px; } to { background-size: 100% 4px; } }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes overlay-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chat-rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fab-pulse {
+  0% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 0 rgba(242,243,92,.55); }
+  70% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 14px rgba(242,243,92,0); }
+  100% { box-shadow: 0 8px 24px rgba(16,15,46,.35), 0 0 0 0 rgba(242,243,92,0); }
+}
+@keyframes bag-pop { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+@keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes check-pop { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes success-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* ---- scroll reveal (JS adds .is-in when in view; visible by default) ---- */
+.reveal.is-in { animation: reveal-up .6s cubic-bezier(.22,.61,.36,1) backwards; }
+.product-grid > .reveal { display: flex; }
+.product-grid > .reveal > a { display: flex; flex: 1; }
+.product-grid > .reveal > a > .card { flex: 1; }
+.perks-grid > .reveal { display: flex; }
+.perks-grid > .reveal > div { flex: 1; }
+
+/* ---- hero entrance ---- */
+.hero-full-bg { animation: hero-zoom 8s cubic-bezier(.22,.61,.36,1) both; }
+.banner-bg { animation: hero-zoom 8s cubic-bezier(.22,.61,.36,1) both; }
+.hero-card-anim { animation: fade-up .7s cubic-bezier(.22,.61,.36,1) .05s backwards; }
+.hero-anim { animation: fade-up .7s cubic-bezier(.22,.61,.36,1) backwards; }
+.anim-d1 { animation-delay: .08s; }
+.anim-d2 { animation-delay: .16s; }
+.anim-d3 { animation-delay: .24s; }
+.anim-d4 { animation-delay: .32s; }
+.anim-d5 { animation-delay: .4s; }
+.hero-tag { animation: hero-tag-in .6s cubic-bezier(.22,.61,.36,1) .3s backwards; }
+.hero-underline {
+  background-image: linear-gradient(#c9a227, #c9a227);
+  background-size: 0% 4px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  padding-bottom: 2px;
+  animation: underline-draw .8s ease .55s both;
+}
+
+/* ---- buttons: lift + shadow on hover, press on active ---- */
+.btn { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.97); }
+.btn-navy:hover { box-shadow: 0 10px 22px rgba(16,15,46,.35); }
+.btn-gold:hover { box-shadow: 0 10px 22px rgba(201,162,39,.45); }
+.btn-red:hover { box-shadow: 0 10px 22px rgba(192,49,40,.4); }
+.btn-ghost:hover { border-color: var(--gold); background: #f4efe6; box-shadow: 0 6px 16px rgba(16,15,46,.12); }
+.btn-added { background: var(--gold-light); color: var(--navy); }
+
+/* ---- nav: gold underline sweep on hover / active ---- */
+.site-nav .chip { position: relative; }
+.site-nav .chip::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px;
+  background: var(--gold); transform: scaleX(0); transform-origin: left center;
+  transition: transform .25s ease; border-radius: 2px;
+}
+.site-nav .chip:hover::after { transform: scaleX(1); }
+.site-nav .chip.active::after { background: var(--navy); transform: scaleX(1); }
+
+/* ---- header search focus ring ---- */
+.site-header-search { transition: box-shadow .2s ease; }
+.site-header-search:focus-within { box-shadow: 0 0 0 3px rgba(242,243,92,.55); }
+
+/* ---- header bag count pop ---- */
+.bag-count { display: inline-block; }
+.bag-count.bag-pop { animation: bag-pop .45s ease; }
+
+/* ---- product cards: entrance, image zoom, hover actions, price emphasis ---- */
+.product-card.is-in { animation: reveal-up .55s cubic-bezier(.22,.61,.36,1) backwards; }
+.card-media { overflow: hidden; }
+.card-media img, .card-media > div { transition: transform .55s ease; }
+.card:hover .card-media img, .card:hover .card-media > div { transform: scale(1.06); }
+.card-price { transition: color .2s ease; }
+.card:hover .card-price { color: var(--red); }
+.card .sale-tag { transition: transform .2s ease; }
+.card:hover .sale-tag { transform: scale(1.1); }
+@media (hover: hover) and (pointer: fine) {
+  .product-card .card-actions { opacity: 0; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease; }
+  .product-card:hover .card-actions, .product-card:focus-within .card-actions { opacity: 1; transform: translateY(0); }
+}
+.wish-pop svg { animation: heart-pop .45s ease; }
+
+/* ---- category tiles: image zoom + gold underline sweep ---- */
+.cat-tile .card img { transition: transform .55s ease; }
+.cat-tile:hover .card img { transform: scale(1.07); }
+.cat-name { position: relative; display: inline-block; }
+.cat-name::after {
+  content: ''; position: absolute; left: 0; bottom: -4px; height: 3px; width: 100%;
+  background: var(--gold); transform: scaleX(0); transform-origin: left center;
+  transition: transform .3s ease; border-radius: 2px;
+}
+.cat-tile:hover .cat-name::after { transform: scaleX(1); }
+
+/* ---- size / colour chips: smooth selected state ---- */
+.chip { transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease, box-shadow .2s ease; }
+.chip:hover { transform: translateY(-1px); }
+.chip.active { box-shadow: 0 0 0 2px rgba(201,162,39,.4); }
+
+/* ---- product detail image zoom ---- */
+.detail-media { overflow: hidden; }
+.detail-media img, .detail-media > div { transition: transform .6s ease; }
+.detail-media:hover img, .detail-media:hover > div { transform: scale(1.04); }
+
+/* ---- bag drawer + overlay slide in ---- */
+.overlay { animation: overlay-fade .25s ease both; }
+.drawer { animation: drawer-in .32s cubic-bezier(.22,.61,.36,1) both; }
+
+/* ---- forms: smooth focus ---- */
+.field { transition: border-color .2s ease, box-shadow .2s ease; }
+.field:focus { box-shadow: 0 0 0 3px rgba(201,162,39,.28); }
+
+/* ---- checkout success ---- */
+.order-success { animation: success-in .5s cubic-bezier(.22,.61,.36,1) both; }
+.success-check { animation: check-pop .55s cubic-bezier(.34,1.56,.64,1) .15s both; }
+
+/* ---- chat widget: attention pulse, panel rise, message fade ---- */
+.chat-fab { animation: fab-pulse 2.4s ease-out 3; }
+.chat-fab-open { animation: none; }
+.chat-panel { animation: chat-rise .3s cubic-bezier(.22,.61,.36,1) both; }
+.chat-msg { animation: msg-in .3s ease both; }
+
+/* ---- footer: link slide + social lift ---- */
+.footer-link { color: #f2f35c; transition: color .2s ease, padding-left .2s ease; }
+.footer-link:hover { color: #fff; padding-left: 5px; }
+.footer-social { display: inline-block; transition: transform .2s ease; }
+.footer-social:hover { transform: translateY(-2px); }
+
+/* ---- respect users who prefer no motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-track { animation: none !important; }
+}

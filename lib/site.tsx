@@ -12,13 +12,14 @@
  * Brand: navy #100f2e / yellow #f2f35c / red #c03128 only. Cropped wide logo,
  * bare on navy, no duplicate name text next to it.
  */
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, formatPKR } from '@/lib/types';
 import type { Order, Product, Settings } from '@/lib/types';
 import ChatWidget from '@/components/ChatWidget';
+import { useInView } from '@/components/Reveal';
 
 /* ---------------- icons ---------------- */
 export function Icon({ d, size = 20 }: { d: string; size?: number }) {
@@ -254,6 +255,13 @@ export function SiteHeader() {
   const [q, setQ] = useState('');
   const [maxDiscount, setMaxDiscount] = useState(33);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [bagPop, setBagPop] = useState(0);
+  const prevCountRef = useRef(cartCount);
+
+  useEffect(() => {
+    if (cartCount > prevCountRef.current) setBagPop((n) => n + 1);
+    prevCountRef.current = cartCount;
+  }, [cartCount]);
 
   useEffect(() => {
     fetch('/api/products')
@@ -301,7 +309,7 @@ export function SiteHeader() {
             <Icon d={ICONS.heart} size={18} /> Wishlist ({wishlist.length})
           </Link>
           <button className="btn btn-gold" style={{ padding: '6px 12px', fontSize: 14, minHeight: 36 }} onClick={() => setDrawerOpen(true)} aria-label="Open shopping bag">
-            <Icon d={ICONS.bag} size={18} /> Bag ({cartCount})
+            <Icon d={ICONS.bag} size={18} /> Bag (<span key={bagPop} className={bagPop > 0 ? 'bag-count bag-pop' : 'bag-count'}>{cartCount}</span>)
           </button>
           <Link href="/admin" style={{ fontSize: 14, fontWeight: 700, color: '#f2f35c' }}>Admin</Link>
         </div>
@@ -405,7 +413,7 @@ export function SiteFooter() {
   const phone = settings?.phone || '0321-0066789';
   const email = settings?.email || 'info@ibrahimsfc.com';
   const facebook = settings?.facebook || 'https://www.facebook.com/ibrahimsfc.official/';
-  const linkStyle: React.CSSProperties = { color: '#f2f35c', textDecoration: 'none', display: 'block', lineHeight: 2, fontSize: 14 };
+  const linkStyle: React.CSSProperties = { textDecoration: 'none', display: 'block', lineHeight: 2, fontSize: 14 };
   return (
     <footer style={{ background: '#100f2e', color: '#fff' }}>
       <div style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 28 }}>
@@ -415,31 +423,31 @@ export function SiteFooter() {
             Family clothing for Men, Women, Kids and Abaya — serving Faisalabad since 2015.
           </p>
           {facebook && (
-            <a href={facebook} target="_blank" rel="noreferrer" style={{ color: '#f2f35c', fontSize: 14 }}>Facebook — 2,580 followers</a>
+            <a href={facebook} target="_blank" rel="noreferrer" className="footer-social" style={{ color: '#f2f35c', fontSize: 14 }}>Facebook — 2,580 followers</a>
           )}
         </div>
         <div>
           <h3 style={{ fontSize: 17, marginBottom: 10, color: '#fff' }}>Shop</h3>
-          <Link href="/shop" style={linkStyle}>Shop All</Link>
-          <Link href="/category/women" style={linkStyle}>Women</Link>
-          <Link href="/category/men" style={linkStyle}>Men</Link>
-          <Link href="/category/kids" style={linkStyle}>Kids</Link>
-          <Link href="/category/abaya" style={linkStyle}>Abaya</Link>
+          <Link href="/shop" className="footer-link" style={linkStyle}>Shop All</Link>
+          <Link href="/category/women" className="footer-link" style={linkStyle}>Women</Link>
+          <Link href="/category/men" className="footer-link" style={linkStyle}>Men</Link>
+          <Link href="/category/kids" className="footer-link" style={linkStyle}>Kids</Link>
+          <Link href="/category/abaya" className="footer-link" style={linkStyle}>Abaya</Link>
         </div>
         <div>
           <h3 style={{ fontSize: 17, marginBottom: 10, color: '#fff' }}>Help</h3>
-          <Link href="/track" style={linkStyle}>Track Your Order</Link>
-          <Link href="/contact" style={linkStyle}>Contact Us</Link>
-          <Link href="/about" style={linkStyle}>About Us</Link>
-          <Link href="/wishlist" style={linkStyle}>Your Wishlist</Link>
-          <Link href="/sale" style={linkStyle}>Winter Sale</Link>
-          <Link href="/new-arrivals" style={linkStyle}>New Arrivals</Link>
-          <Link href="/faq" style={linkStyle}>FAQ</Link>
-          <Link href="/size-guide" style={linkStyle}>Size Guide</Link>
-          <Link href="/shipping" style={linkStyle}>Shipping &amp; Delivery</Link>
-          <Link href="/returns" style={linkStyle}>Returns &amp; Exchanges</Link>
-          <Link href="/privacy" style={linkStyle}>Privacy Policy</Link>
-          <Link href="/terms" style={linkStyle}>Terms of Service</Link>
+          <Link href="/track" className="footer-link" style={linkStyle}>Track Your Order</Link>
+          <Link href="/contact" className="footer-link" style={linkStyle}>Contact Us</Link>
+          <Link href="/about" className="footer-link" style={linkStyle}>About Us</Link>
+          <Link href="/wishlist" className="footer-link" style={linkStyle}>Your Wishlist</Link>
+          <Link href="/sale" className="footer-link" style={linkStyle}>Winter Sale</Link>
+          <Link href="/new-arrivals" className="footer-link" style={linkStyle}>New Arrivals</Link>
+          <Link href="/faq" className="footer-link" style={linkStyle}>FAQ</Link>
+          <Link href="/size-guide" className="footer-link" style={linkStyle}>Size Guide</Link>
+          <Link href="/shipping" className="footer-link" style={linkStyle}>Shipping &amp; Delivery</Link>
+          <Link href="/returns" className="footer-link" style={linkStyle}>Returns &amp; Exchanges</Link>
+          <Link href="/privacy" className="footer-link" style={linkStyle}>Privacy Policy</Link>
+          <Link href="/terms" className="footer-link" style={linkStyle}>Terms of Service</Link>
           <p style={{ fontSize: 14, lineHeight: 1.9, color: '#cfcfe0', margin: '8px 0 0' }}>
             Cash on Delivery across Pakistan<br />
             Delivery PKR 250 · Free over PKR 5,000<br />
@@ -478,13 +486,38 @@ export function StoreShell({ children }: { children: ReactNode }) {
 }
 
 /* ---------------- product card ---------------- */
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const { addToCart, toggleWishlist, wishlist, setDrawerOpen } = useShop();
   const pct = discountPct(product);
   const wished = wishlist.includes(product.id);
+  const { ref, inView } = useInView<HTMLElement>();
+  const [added, setAdded] = useState(false);
+  const [wishPop, setWishPop] = useState(false);
+  const timeouts = useRef<number[]>([]);
+
+  useEffect(() => () => { timeouts.current.forEach((t) => window.clearTimeout(t)); }, []);
+
+  function handleAdd() {
+    addToCart(product);
+    setAdded(true);
+    timeouts.current.push(window.setTimeout(() => setAdded(false), 1400));
+    // Let the "Added ✓" confirmation show first, then slide the bag open.
+    timeouts.current.push(window.setTimeout(() => setDrawerOpen(true), 700));
+  }
+
+  function handleWish() {
+    toggleWishlist(product.id);
+    setWishPop(true);
+    timeouts.current.push(window.setTimeout(() => setWishPop(false), 450));
+  }
+
   return (
-    <article className="card">
-      <Link href={`/product/${product.id}`} style={{ display: 'block', position: 'relative', textDecoration: 'none' }}>
+    <article
+      ref={ref}
+      className={`card product-card${inView ? ' is-in' : ''}`}
+      style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }}
+    >
+      <Link href={`/product/${product.id}`} className="card-media" style={{ display: 'block', position: 'relative', textDecoration: 'none' }}>
         <ProductImage product={product} height={260} />
         {pct > 0 && <span className="sale-tag" style={{ position: 'absolute', top: 12, left: 12 }}>-{pct}%</span>}
         {product.badge && <span className="gold-label" style={{ position: 'absolute', top: 12, right: 12 }}>{product.badge}</span>}
@@ -495,25 +528,25 @@ export function ProductCard({ product }: { product: Product }) {
           <h3 style={{ fontSize: 18, marginTop: 4 }}>{product.name}</h3>
         </Link>
         <p style={{ margin: '8px 0 0' }}>
-          <strong style={{ fontSize: 18 }}>{formatPKR(product.price)}</strong>
+          <strong className="card-price" style={{ fontSize: 18 }}>{formatPKR(product.price)}</strong>
           {product.compareAt && <span style={{ marginLeft: 8, color: '#6b6a7d', fontSize: 14 }}><s>{formatPKR(product.compareAt)}</s></span>}
         </p>
         <p style={{ fontSize: 13, color: '#6b6a7d', margin: '6px 0 0' }}>
           Sizes: {product.sizes.join(', ')} · {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
         </p>
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+        <div className="card-actions" style={{ display: 'flex', gap: 8, marginTop: 14 }}>
           <button
-            className="btn btn-navy"
+            className={`btn btn-navy${added ? ' btn-added' : ''}`}
             style={{ flex: 1, padding: '10px 12px' }}
             disabled={product.stock <= 0}
-            onClick={() => { addToCart(product); setDrawerOpen(true); }}
+            onClick={handleAdd}
           >
-            <Icon d={ICONS.bag} size={16} /> Add to Bag
+            {added ? (<><Icon d={ICONS.check} size={16} /> Added ✓</>) : (<><Icon d={ICONS.bag} size={16} /> Add to Bag</>)}
           </button>
           <button
-            className="btn btn-ghost"
+            className={`btn btn-ghost${wishPop ? ' wish-pop' : ''}`}
             style={{ padding: '10px 12px', color: wished ? '#c03128' : '#100f2e', borderColor: wished ? '#c03128' : '#100f2e' }}
-            onClick={() => toggleWishlist(product.id)}
+            onClick={handleWish}
             aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
           >
             <Icon d={ICONS.heart} size={16} />

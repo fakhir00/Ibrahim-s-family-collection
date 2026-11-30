@@ -55,12 +55,12 @@ export default async function CategoryPage({ params }: { params: { slug: string 
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: category, path: `/category/${slug}` }])) }} />
       <section style={{ position: 'relative', overflow: 'hidden', background: '#100f2e', color: '#fff' }}>
-        <img src={CATEGORY_IMAGES[category]} alt={`${category} clothing`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.25 }} />
+        <img src={CATEGORY_IMAGES[category]} alt={`${category} clothing`} className="banner-bg" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.25 }} />
         <div style={{ position: 'relative', maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
-          <span className="gold-label">{category} Collection</span>
-          <h1 style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{category}</h1>
-          <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>{CATEGORY_DESCRIPTIONS[category]}</p>
-          <p style={{ color: '#f2f35c', fontWeight: 700, marginTop: 12 }}>{list.length} styles · Cash on Delivery</p>
+          <span className="gold-label hero-anim anim-d1">{category} Collection</span>
+          <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{category}</h1>
+          <p className="hero-anim anim-d3" style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>{CATEGORY_DESCRIPTIONS[category]}</p>
+          <p className="hero-anim anim-d4" style={{ color: '#f2f35c', fontWeight: 700, marginTop: 12 }}>{list.length} styles · Cash on Delivery</p>
         </div>
       </section>
 
@@ -77,7 +77,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
           <p style={{ marginTop: 24 }}>No products in this category yet.</p>
         ) : (
           <div className="product-grid">
-            {list.map((p) => <ProductCard key={p.id} product={p} />)}
+            {list.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
         )}
       </section>

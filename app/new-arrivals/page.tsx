@@ -29,9 +29,9 @@ export default async function NewArrivalsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(CRUMBS) }} />
       <section style={{ background: '#100f2e', color: '#fff' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
-          <span className="gold-label">Fresh for winter</span>
-          <h1 style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>New Arrivals</h1>
-          <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
+          <span className="gold-label hero-anim anim-d1">Fresh for winter</span>
+          <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>New Arrivals</h1>
+          <p className="hero-anim anim-d3" style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
             Our collection is updated for winter — the latest styles for the whole family,
             newest first. Cash on Delivery across Pakistan, delivery PKR 250, free over
             PKR 5,000.
@@ -47,8 +47,8 @@ export default async function NewArrivalsPage() {
           </p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
-            {arrivals.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {arrivals.map((p, i) => (
+              <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>
         )}

@@ -85,7 +85,7 @@ export default function ChatWidget() {
         </div>
       )}
       <button
-        className="chat-fab"
+        className={`chat-fab${open ? ' chat-fab-open' : ''}`}
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? 'Close chat assistant' : 'Open chat assistant'}
       >

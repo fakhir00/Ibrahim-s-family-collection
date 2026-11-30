@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ICONS, Icon, ProductCard, ProductImage, discountPct, useShop } from '@/lib/site';
 import { formatPKR } from '@/lib/types';
@@ -14,6 +14,25 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const [qty, setQty] = useState(1);
   const pct = discountPct(product);
   const wished = wishlist.includes(product.id);
+  const [added, setAdded] = useState(false);
+  const [wishPop, setWishPop] = useState(false);
+  const timeouts = useRef<number[]>([]);
+
+  useEffect(() => () => { timeouts.current.forEach((t) => window.clearTimeout(t)); }, []);
+
+  function handleAdd() {
+    addToCart(product, size, colour, qty);
+    setAdded(true);
+    timeouts.current.push(window.setTimeout(() => setAdded(false), 1400));
+    // Let the "Added ✓" confirmation show first, then slide the bag open.
+    timeouts.current.push(window.setTimeout(() => setDrawerOpen(true), 700));
+  }
+
+  function handleWish() {
+    toggleWishlist(product.id);
+    setWishPop(true);
+    timeouts.current.push(window.setTimeout(() => setWishPop(false), 450));
+  }
 
   return (
     <div style={{ maxWidth: 1180, margin: '0 auto', padding: '28px 16px 48px' }}>
@@ -23,7 +42,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, marginTop: 20 }}>
-        <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
+        <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
           <ProductImage product={product} height={520} />
         </div>
         <div>
@@ -70,13 +89,13 @@ export default function ProductDetail({ product, related }: { product: Product; 
               <button className="chip" style={{ padding: '8px 12px' }} onClick={() => setQty((n) => Math.min(product.stock, n + 1))} aria-label="Increase quantity">+</button>
             </span>
             <button
-              className="btn btn-navy"
+              className={`btn btn-navy${added ? ' btn-added' : ''}`}
               disabled={product.stock <= 0}
-              onClick={() => { addToCart(product, size, colour, qty); setDrawerOpen(true); }}
+              onClick={handleAdd}
             >
-              <Icon d={ICONS.bag} size={18} /> Add to Bag
+              {added ? (<><Icon d={ICONS.check} size={18} /> Added ✓</>) : (<><Icon d={ICONS.bag} size={18} /> Add to Bag</>)}
             </button>
-            <button className="btn btn-ghost" onClick={() => toggleWishlist(product.id)}>
+            <button className={`btn btn-ghost${wishPop ? ' wish-pop' : ''}`} onClick={handleWish}>
               <Icon d={ICONS.heart} size={18} /> {wished ? 'Saved in Wishlist' : 'Save to Wishlist'}
             </button>
           </div>
@@ -93,7 +112,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
         <section style={{ marginTop: 48 }}>
           <h2 style={{ fontSize: 28 }}>You may also like — {product.category}</h2>
           <div className="product-grid">
-            {related.map((p) => <ProductCard key={p.id} product={p} />)}
+            {related.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
         </section>
       )}

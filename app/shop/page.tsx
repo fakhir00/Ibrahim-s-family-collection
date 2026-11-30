@@ -104,7 +104,7 @@ function ShopInner() {
           <p style={{ marginTop: 24 }}>No products match — try a different filter or search.</p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16, marginTop: 20 }}>
-            {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+            {filtered.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
         )}
       </section>

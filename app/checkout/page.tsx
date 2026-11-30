@@ -64,8 +64,8 @@ export default function CheckoutPage() {
 
       <section style={{ maxWidth: 1180, margin: '0 auto', padding: '28px 16px 48px' }}>
         {placedOrder ? (
-          <div className="card" style={{ maxWidth: 640, margin: '0 auto', padding: 32, textAlign: 'center' }}>
-            <span style={{ display: 'inline-flex', color: '#100f2e', background: '#f4efe6', borderRadius: '50%', padding: 14 }}>
+          <div className="card order-success" style={{ maxWidth: 640, margin: '0 auto', padding: 32, textAlign: 'center' }}>
+            <span className="success-check" style={{ display: 'inline-flex', color: '#100f2e', background: '#f4efe6', borderRadius: '50%', padding: 14 }}>
               <Icon d={ICONS.check} size={32} />
             </span>
             <h2 style={{ fontSize: 28, marginTop: 14 }}>Order placed — thank you!</h2>
