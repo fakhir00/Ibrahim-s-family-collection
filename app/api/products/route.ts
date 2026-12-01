@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getProductsAsync, saveProductAsync } from '@/lib/store';
+import { parseCommaList } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function GET() {
@@ -15,14 +16,15 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
+    const sizes = parseCommaList(body.sizes);
     const product: Product = {
       id: 'p' + Date.now().toString(36),
       name: body.name,
       price: body.price,
       compareAt: body.compareAt,
       category: body.category,
-      sizes: Array.isArray(body.sizes) && body.sizes.length ? body.sizes : ['One Size'],
-      colours: Array.isArray(body.colours) && body.colours.length ? body.colours : [],
+      sizes: sizes.length ? sizes : ['One Size'],
+      colours: parseCommaList(body.colours),
       stock: typeof body.stock === 'number' ? body.stock : 0,
       image: body.image || '',
       badge: body.badge,

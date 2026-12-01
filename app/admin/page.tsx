@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { formatPKR } from '@/lib/types';
+import { formatPKR, parseCommaList } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
 
 type Tab = 'dashboard' | 'products' | 'orders' | 'customers' | 'settings';
@@ -31,6 +31,15 @@ export default function AdminPage() {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState<Omit<Product, 'id'>>(EMPTY_PRODUCT);
+  // Sizes/colours are edited as RAW TEXT and parsed only on submit.
+  // Parsing on every keystroke (split + re-join into the input value)
+  // strips the commas/spaces as they are typed, so "S, M, L, XL"
+  // collapsed to "SMLXL" (bug found 2026-12-01).
+  const [sizesText, setSizesText] = useState('One Size');
+  const [coloursText, setColoursText] = useState('');
+  const [deleteArmed, setDeleteArmed] = useState<string | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteNote, setDeleteNote] = useState('');
   const [settingsForm, setSettingsForm] = useState<Settings | null>(null);
   const [savedNote, setSavedNote] = useState('');
   const [currentPw, setCurrentPw] = useState('');
@@ -92,11 +101,17 @@ export default function AdminPage() {
 
   async function saveProduct(e: React.FormEvent) {
     e.preventDefault();
+    const sizes = parseCommaList(sizesText);
+    const payload: Omit<Product, 'id'> = {
+      ...form,
+      sizes: sizes.length ? sizes : ['One Size'],
+      colours: parseCommaList(coloursText),
+    };
     const url = editing ? `/api/products/${editing.id}` : '/api/products';
     const res = await fetch(url, {
       method: editing ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) {
       setError('Could not save product.');
@@ -104,13 +119,38 @@ export default function AdminPage() {
     }
     setEditing(null);
     setForm(EMPTY_PRODUCT);
+    setSizesText('One Size');
+    setColoursText('');
     refresh();
   }
 
-  async function deleteProduct(id: string) {
-    if (!window.confirm('Delete this product?')) return;
-    await fetch(`/api/products/${id}`, { method: 'DELETE' });
-    refresh();
+  async function deleteProduct(id: string, name: string) {
+    // Two-step in-page confirm (no window.confirm): the native dialog
+    // never surfaced in the 2026-12-01 browser test, so the click silently
+    // did nothing. First click arms, second click deletes for real.
+    if (deleteArmed !== id) {
+      setDeleteArmed(id);
+      setDeleteNote('');
+      return;
+    }
+    setDeleteArmed(null);
+    setDeleteBusy(true);
+    setDeleteNote('');
+    try {
+      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error || `Could not delete ${name} (server returned ${res.status}).`);
+        return;
+      }
+      setDeleteNote(`Deleted ${name}.`);
+      setTimeout(() => setDeleteNote(''), 5000);
+      refresh();
+    } catch {
+      setError(`Could not delete ${name}. Is the server running?`);
+    } finally {
+      setDeleteBusy(false);
+    }
   }
 
   async function setOrderStatus(order: Order, status: OrderStatus) {
@@ -249,6 +289,7 @@ export default function AdminPage() {
         {!loading && tab === 'products' && (
           <div>
             <h2 style={{ fontSize: 24 }}>Products ({products.length})</h2>
+            {deleteNote && <p style={{ color: '#100f2e', fontWeight: 700, marginTop: 8 }}>{deleteNote}</p>}
             <form onSubmit={saveProduct} className="card" style={{ padding: 20, marginTop: 14, display: 'grid', gap: 12 }}>
               <h3 style={{ fontSize: 18 }}>{editing ? `Edit: ${editing.name}` : 'Add a Product'}</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
@@ -261,8 +302,8 @@ export default function AdminPage() {
                     {(['Women', 'Men', 'Kids', 'Abaya'] as const).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
-                <div><label className="lbl">Sizes (comma separated)</label><input className="field" value={form.sizes.join(', ')} onChange={(e) => setForm({ ...form, sizes: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} /></div>
-                <div><label className="lbl">Colours (comma separated)</label><input className="field" value={form.colours.join(', ')} onChange={(e) => setForm({ ...form, colours: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} /></div>
+                <div><label className="lbl">Sizes (comma separated)</label><input className="field" value={sizesText} onChange={(e) => setSizesText(e.target.value)} placeholder="e.g. S, M, L, XL" /></div>
+                <div><label className="lbl">Colours (comma separated)</label><input className="field" value={coloursText} onChange={(e) => setColoursText(e.target.value)} placeholder="e.g. Black, White" /></div>
                 <div><label className="lbl">Stock</label><input className="field" type="number" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })} /></div>
                 <div><label className="lbl">Image URL</label><input className="field" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://…" /></div>
                 <div><label className="lbl">Badge (optional)</label><input className="field" value={form.badge || ''} onChange={(e) => setForm({ ...form, badge: e.target.value })} placeholder="e.g. Winter Sale" /></div>
@@ -270,16 +311,23 @@ export default function AdminPage() {
               <div><label className="lbl">Description</label><textarea className="field" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button className="btn btn-navy" type="submit">{editing ? 'Save Changes' : 'Add Product'}</button>
-                {editing && <button className="btn btn-ghost" type="button" onClick={() => { setEditing(null); setForm(EMPTY_PRODUCT); }}>Cancel</button>}
+                {editing && <button className="btn btn-ghost" type="button" onClick={() => { setEditing(null); setForm(EMPTY_PRODUCT); setSizesText('One Size'); setColoursText(''); }}>Cancel</button>}
               </div>
             </form>
             <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
               {products.map((p) => (
                 <div key={p.id} className="card" style={{ padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <span><strong>{p.name}</strong> · {p.category} · {formatPKR(p.price)}{p.compareAt ? ` (was ${formatPKR(p.compareAt)})` : ''} · Stock {p.stock}</span>
+                  <span><strong>{p.name}</strong> · {p.category} · {formatPKR(p.price)}{p.compareAt ? ` (was ${formatPKR(p.compareAt)})` : ''} · Stock {p.stock} · Sizes {p.sizes.join(', ')}</span>
                   <span style={{ display: 'flex', gap: 8 }}>
-                    <button className="btn btn-ghost" style={{ padding: '7px 12px' }} onClick={() => { setEditing(p); setForm({ ...p }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
-                    <button className="btn btn-red" style={{ padding: '7px 12px' }} onClick={() => deleteProduct(p.id)}>Delete</button>
+                    <button className="btn btn-ghost" style={{ padding: '7px 12px' }} onClick={() => { setEditing(p); setForm({ ...p }); setSizesText(p.sizes.join(', ')); setColoursText(p.colours.join(', ')); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
+                    {deleteArmed === p.id ? (
+                      <>
+                        <button className="btn btn-red" style={{ padding: '7px 12px' }} disabled={deleteBusy} onClick={() => deleteProduct(p.id, p.name)}>Confirm Delete</button>
+                        <button className="btn btn-ghost" style={{ padding: '7px 12px' }} disabled={deleteBusy} onClick={() => setDeleteArmed(null)}>Cancel</button>
+                      </>
+                    ) : (
+                      <button className="btn btn-red" style={{ padding: '7px 12px' }} onClick={() => deleteProduct(p.id, p.name)}>Delete</button>
+                    )}
                   </span>
                 </div>
               ))}

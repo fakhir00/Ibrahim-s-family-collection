@@ -58,3 +58,19 @@ export const FREE_DELIVERY_THRESHOLD = 5000;
 export function formatPKR(n: number): string {
   return 'PKR ' + n.toLocaleString('en-PK');
 }
+
+/**
+ * Split a comma-separated string (or pass an array through) into clean
+ * trimmed, non-empty items. "S, M, L, XL" stays ["S", "M", "L", "XL"].
+ *
+ * NOTE: never parse a comma list by re-splitting a controlled input's
+ * value on every keystroke — typing the comma re-renders the field with
+ * the separator stripped, so "S, M, L, XL" collapses to "SMLXL" (the
+ * 2026-12-01 admin bug). Keep the raw text in the input and parse it
+ * once, on submit, with this helper.
+ */
+export function parseCommaList(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean);
+  if (typeof v === 'string') return v.split(',').map((s) => s.trim()).filter(Boolean);
+  return [];
+}

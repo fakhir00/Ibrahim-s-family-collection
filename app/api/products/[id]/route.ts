@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { deleteProductAsync, getProductsAsync, saveProductAsync } from '@/lib/store';
+import { parseCommaList } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -11,6 +12,13 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
     const updated: Product = { ...existing, ...body, id: params.id };
+    // Sizes/colours must stay arrays — a stray string ("SMLXL") would
+    // render as one size chip. Normalise any string the same way as POST.
+    if (body.sizes !== undefined) {
+      const sizes = parseCommaList(body.sizes);
+      updated.sizes = sizes.length ? sizes : ['One Size'];
+    }
+    if (body.colours !== undefined) updated.colours = parseCommaList(body.colours);
     await saveProductAsync(updated);
     return NextResponse.json(updated);
   } catch {
