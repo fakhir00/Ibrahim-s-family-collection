@@ -111,7 +111,7 @@ label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--navy
 /* Logo sizes — cropped wide logo (376x144, aspect ~2.61:1) is the brand name, so it
    stands alone with no text next to it. Height-driven: width follows the aspect. */
 .site-logo { height: 44px; width: auto; }
-.footer-logo { height: 44px; width: auto; }
+.footer-logo { height: 60px; width: auto; }
 .admin-logo { height: 44px; width: auto; }
 
 /* Full-bleed hero + scrolling ticker */
@@ -340,11 +340,36 @@ input, select, textarea { min-height: 44px; }
 .chat-panel { animation: chat-rise .3s cubic-bezier(.22,.61,.36,1) both; }
 .chat-msg { animation: msg-in .3s ease both; }
 
-/* ---- footer: link slide + social lift ---- */
-.footer-link { color: #f2f35c; transition: color .2s ease, padding-left .2s ease; }
-.footer-link:hover { color: #fff; padding-left: 5px; }
-.footer-social { display: inline-block; transition: transform .2s ease; }
-.footer-social:hover { transform: translateY(-2px); }
+/* ---- footer: clean 4-column layout, trust strip, policy bottom bar ---- */
+.site-footer { background: #100f2e; color: #fff; border-top: 2px solid #f2f35c; }
+.footer-trust { border-bottom: 1px solid rgba(255,255,255,.12); }
+.footer-trust-inner { max-width: 1180px; margin: 0 auto; padding: 18px 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 36px; }
+.footer-trust-item { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: #cfcfe0; white-space: nowrap; }
+.footer-grid { max-width: 1180px; margin: 0 auto; padding: 56px 16px 40px; display: grid; grid-template-columns: 1.25fr 1fr 1fr 1.25fr; gap: 40px; }
+.footer-heading { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #f2f35c; margin: 0 0 18px; }
+.footer-heading::after { content: ''; display: block; width: 28px; height: 2px; background: #f2f35c; margin-top: 8px; }
+.footer-tagline { color: #cfcfe0; line-height: 1.7; font-size: 14px; margin: 14px 0 6px; max-width: 260px; }
+.footer-link { display: block; color: #cfcfe0; font-size: 14.5px; line-height: 2.1; text-decoration: none; transition: color .2s ease, padding-left .2s ease; }
+.footer-link:hover { color: #f2f35c; padding-left: 5px; }
+.footer-social { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; border: 1px solid #f2f35c; color: #f2f35c; border-radius: 999px; padding: 9px 16px; font-size: 14px; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+.footer-social:hover { background: rgba(242,243,92,.12); transform: translateY(-2px); }
+.footer-contact { font-size: 14.5px; line-height: 1.8; color: #cfcfe0; margin: 0 0 12px; }
+.footer-contact-link { color: #f2f35c; text-decoration: none; }
+.footer-contact-link:hover { text-decoration: underline; }
+.footer-bottom { max-width: 1180px; margin: 0 auto; border-top: 1px solid rgba(242,243,92,.35); padding: 18px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: #cfcfe0; }
+.footer-legal { display: flex; align-items: center; gap: 10px; }
+.footer-legal a { color: #cfcfe0; text-decoration: none; font-size: 13px; }
+.footer-legal a:hover { color: #f2f35c; }
+.footer-dot { color: rgba(207,207,224,.6); }
+@media (min-width: 641px) and (max-width: 1020px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; padding: 44px 16px 32px; }
+  .footer-trust-inner { justify-content: flex-start; gap: 10px 20px; }
+  .footer-trust-item { white-space: normal; }
+  .footer-bottom { flex-direction: column; text-align: center; gap: 8px; }
+}
 
 /* ---- respect users who prefer no motion ---- */
 @media (prefers-reduced-motion: reduce) {

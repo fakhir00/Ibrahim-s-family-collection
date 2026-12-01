@@ -413,61 +413,83 @@ export function SiteFooter() {
   const phone = settings?.phone || '0321-0066789';
   const email = settings?.email || 'info@ibrahimsfc.com';
   const facebook = settings?.facebook || 'https://www.facebook.com/ibrahimsfc.official/';
-  const linkStyle: React.CSSProperties = { textDecoration: 'none', display: 'block', lineHeight: 2, fontSize: 14 };
+  const tel = `tel:${phone.replace(/[^0-9+]/g, '')}`;
+  const trustIcon = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: '#f2f35c', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
-    <footer style={{ background: '#100f2e', color: '#fff' }}>
-      <div style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 28 }}>
+    <footer className="site-footer">
+      <div className="footer-trust">
+        <div className="footer-trust-inner">
+          <span className="footer-trust-item">
+            <svg {...trustIcon} aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></svg>
+            Cash on Delivery across Pakistan
+          </span>
+          <span className="footer-trust-item">
+            <svg {...trustIcon} aria-hidden="true"><path d="M1 8h13v8H1z" /><path d="M14 11h4l3 3v2h-7z" /><circle cx="6" cy="18.5" r="1.8" /><circle cx="17.5" cy="18.5" r="1.8" /></svg>
+            Free delivery over PKR 5,000
+          </span>
+          <span className="footer-trust-item">
+            <svg {...trustIcon} aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></svg>
+            7-day in-store exchange
+          </span>
+          <span className="footer-trust-item">
+            <svg {...trustIcon} aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+            Since 2015, Faisalabad
+          </span>
+        </div>
+      </div>
+      <div className="footer-grid">
         <div>
-          <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={115} height={44} className="footer-logo" style={{ objectFit: 'contain' }} />
-          <p style={{ color: '#cfcfe0', lineHeight: 1.6, fontSize: 14, marginTop: 12 }}>
+          <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={160} height={61} className="footer-logo" style={{ objectFit: 'contain' }} />
+          <p className="footer-tagline">
             Family clothing for Men, Women, Kids and Abaya — serving Faisalabad since 2015.
           </p>
+          <Link href="/about" className="footer-link">About Us</Link>
           {facebook && (
-            <a href={facebook} target="_blank" rel="noreferrer" className="footer-social" style={{ color: '#f2f35c', fontSize: 14 }}>Facebook — 2,580 followers</a>
+            <a href={facebook} target="_blank" rel="noreferrer" className="footer-social">
+              <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+              Follow us — 2,580 followers
+            </a>
           )}
         </div>
+        <nav aria-label="Shop">
+          <h3 className="footer-heading">Shop</h3>
+          <Link href="/shop" className="footer-link">Shop All</Link>
+          <Link href="/category/women" className="footer-link">Women</Link>
+          <Link href="/category/men" className="footer-link">Men</Link>
+          <Link href="/category/kids" className="footer-link">Kids</Link>
+          <Link href="/category/abaya" className="footer-link">Abaya</Link>
+          <Link href="/sale" className="footer-link">Winter Sale</Link>
+          <Link href="/new-arrivals" className="footer-link">New Arrivals</Link>
+        </nav>
+        <nav aria-label="Help">
+          <h3 className="footer-heading">Help</h3>
+          <Link href="/track" className="footer-link">Track Your Order</Link>
+          <Link href="/contact" className="footer-link">Contact Us</Link>
+          <Link href="/wishlist" className="footer-link">Your Wishlist</Link>
+          <Link href="/faq" className="footer-link">FAQ</Link>
+          <Link href="/size-guide" className="footer-link">Size Guide</Link>
+          <Link href="/shipping" className="footer-link">Shipping &amp; Delivery</Link>
+          <Link href="/returns" className="footer-link">Returns &amp; Exchanges</Link>
+        </nav>
         <div>
-          <h3 style={{ fontSize: 17, marginBottom: 10, color: '#fff' }}>Shop</h3>
-          <Link href="/shop" className="footer-link" style={linkStyle}>Shop All</Link>
-          <Link href="/category/women" className="footer-link" style={linkStyle}>Women</Link>
-          <Link href="/category/men" className="footer-link" style={linkStyle}>Men</Link>
-          <Link href="/category/kids" className="footer-link" style={linkStyle}>Kids</Link>
-          <Link href="/category/abaya" className="footer-link" style={linkStyle}>Abaya</Link>
-        </div>
-        <div>
-          <h3 style={{ fontSize: 17, marginBottom: 10, color: '#fff' }}>Help</h3>
-          <Link href="/track" className="footer-link" style={linkStyle}>Track Your Order</Link>
-          <Link href="/contact" className="footer-link" style={linkStyle}>Contact Us</Link>
-          <Link href="/about" className="footer-link" style={linkStyle}>About Us</Link>
-          <Link href="/wishlist" className="footer-link" style={linkStyle}>Your Wishlist</Link>
-          <Link href="/sale" className="footer-link" style={linkStyle}>Winter Sale</Link>
-          <Link href="/new-arrivals" className="footer-link" style={linkStyle}>New Arrivals</Link>
-          <Link href="/faq" className="footer-link" style={linkStyle}>FAQ</Link>
-          <Link href="/size-guide" className="footer-link" style={linkStyle}>Size Guide</Link>
-          <Link href="/shipping" className="footer-link" style={linkStyle}>Shipping &amp; Delivery</Link>
-          <Link href="/returns" className="footer-link" style={linkStyle}>Returns &amp; Exchanges</Link>
-          <Link href="/privacy" className="footer-link" style={linkStyle}>Privacy Policy</Link>
-          <Link href="/terms" className="footer-link" style={linkStyle}>Terms of Service</Link>
-          <p style={{ fontSize: 14, lineHeight: 1.9, color: '#cfcfe0', margin: '8px 0 0' }}>
-            Cash on Delivery across Pakistan<br />
-            Delivery PKR 250 · Free over PKR 5,000<br />
-            7-day exchange in store
-          </p>
-        </div>
-        <div>
-          <h3 style={{ fontSize: 17, marginBottom: 10, color: '#fff' }}>Visit the Store</h3>
-          <p style={{ fontSize: 14, lineHeight: 1.7, color: '#cfcfe0', margin: 0 }}>
+          <h3 className="footer-heading">Visit the Store</h3>
+          <p className="footer-contact">
             {address}
             <br />{hours}
           </p>
-          <p style={{ fontSize: 14, lineHeight: 1.9, color: '#cfcfe0', margin: '10px 0 0' }}>
-            Phone: <a href="tel:03210066789" style={{ color: '#f2f35c' }}>{phone}</a><br />
-            Email: <a href="mailto:info@ibrahimsfc.com" style={{ color: '#f2f35c' }}>{email}</a>
+          <p className="footer-contact">
+            Phone: <a href={tel} className="footer-contact-link">{phone}</a><br />
+            Email: <a href={`mailto:${email}`} className="footer-contact-link">{email}</a>
           </p>
         </div>
       </div>
-      <div style={{ borderTop: '1px solid rgba(242,243,92,.35)', textAlign: 'center', padding: '14px 16px', fontSize: 13, color: '#cfcfe0' }}>
-        © {new Date().getFullYear()} Ibrahim&rsquo;s Family Collection · ibrahimsfc.com · Stitched with care in Faisalabad
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} Ibrahim&rsquo;s Family Collection · ibrahimsfc.com · Stitched with care in Faisalabad</span>
+        <nav className="footer-legal" aria-label="Legal">
+          <Link href="/privacy">Privacy Policy</Link>
+          <span className="footer-dot" aria-hidden="true">·</span>
+          <Link href="/terms">Terms of Service</Link>
+        </nav>
       </div>
     </footer>
   );
