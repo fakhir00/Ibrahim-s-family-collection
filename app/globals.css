@@ -134,7 +134,11 @@ label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--navy
 }
 
 /* ---- responsive: no horizontal overflow, 44px touch targets ---- */
+/* overflow-x: clip (not hidden) so position: sticky on the header keeps working — hidden turns body into a scroll container and breaks sticky. */
 html, body { overflow-x: hidden; }
+@supports (overflow: clip) {
+  html, body { overflow-x: clip; }
+}
 button, a { min-height: 0; }
 .btn, .chip, button { min-height: 44px; }
 .chip { min-height: 30px; }
