@@ -110,7 +110,7 @@ label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--navy
 
 /* Logo sizes — cropped wide logo (376x144, aspect ~2.61:1) is the brand name, so it
    stands alone with no text next to it. Height-driven: width follows the aspect. */
-.site-logo { height: 44px; width: auto; }
+.site-logo { height: 52px; width: auto; }
 .footer-logo { height: 60px; width: auto; }
 .admin-logo { height: 44px; width: auto; }
 
@@ -169,8 +169,12 @@ input, select, textarea { min-height: 44px; }
 .hamburger span { display: block; width: 20px; height: 2px; background: #fff; border-radius: 2px; }
 @media (max-width: 768px) {
   .hamburger { display: inline-flex; }
-  .site-nav { display: none !important; }
+  .site-nav { display: none !important; flex-direction: column; align-items: stretch; gap: 0; padding: 4px 16px 12px; }
   .site-nav.open { display: flex !important; }
+  .nav-link { padding: 12px 2px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .nav-link::after { display: none; }
+  .nav-track { margin-left: 0; }
+  .site-header-search { order: 3; flex: 1 1 100% !important; min-width: 0 !important; }
   .site-logo { height: 40px; width: auto; }
   .footer-logo, .admin-logo { height: 40px; width: auto; }
 }
@@ -264,23 +268,27 @@ input, select, textarea { min-height: 44px; }
 .btn-ghost:hover { border-color: var(--gold); background: #f4efe6; box-shadow: 0 8px 20px rgba(16,15,46,.16); }
 .btn-added { background: var(--gold-light); color: var(--navy); }
 
-/* ---- nav: gold underline sweep on hover / active ---- */
-.site-nav .chip { position: relative; }
-.site-nav .chip::after {
-  content: ''; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px;
-  background: var(--gold); transform: scaleX(0); transform-origin: left center;
-  transition: transform .25s ease; border-radius: 2px;
-}
-.site-nav .chip:hover::after { transform: scaleX(1); }
-.site-nav .chip.active::after { background: var(--navy); transform: scaleX(1); }
+/* ---- header: icon buttons with count badges ---- */
+.header-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; flex-shrink: 0; color: #fff; background: transparent; border: 1.5px solid rgba(255,255,255,.6); border-radius: 10px; text-decoration: none; transition: border-color .2s ease, color .2s ease; }
+.header-icon-btn:hover { border-color: #f2f35c; color: #f2f35c; }
+.header-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #f2f35c; color: #100f2e; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; }
+.header-bag-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; min-height: 44px; flex-shrink: 0; background: var(--gold-light); color: var(--navy); border: none; border-radius: 10px; font-weight: 700; font-size: 14px; transition: background-color .2s ease, transform .15s ease; }
+.header-bag-btn:hover { background: var(--gold); }
+.header-bag-btn .header-badge { position: static; background: #100f2e; color: #f2f35c; }
+.header-badge.bag-pop { animation: bag-pop .45s ease; }
+
+/* ---- nav bar: text links with gold underline ---- */
+.site-nav { max-width: 1180px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 24px; border-top: 1px solid rgba(255,255,255,.12); }
+.nav-link { position: relative; display: inline-block; padding: 11px 2px; font-size: 14.5px; font-weight: 600; color: #e8e8f0; text-decoration: none; transition: color .2s ease; }
+.nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold-light); transform: scaleX(0); transform-origin: left center; transition: transform .25s ease; border-radius: 2px 2px 0 0; }
+.nav-link:hover { color: #fff; }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+.nav-link.active { color: #f2f35c; }
+.nav-track { margin-left: auto; }
 
 /* ---- header search focus ring ---- */
 .site-header-search { transition: box-shadow .2s ease; }
 .site-header-search:focus-within { box-shadow: 0 0 0 3px rgba(242,243,92,.55); }
-
-/* ---- header bag count pop ---- */
-.bag-count { display: inline-block; }
-.bag-count.bag-pop { animation: bag-pop .45s ease; }
 
 /* ---- product cards: entrance, image zoom, hover actions, price emphasis ---- */
 .product-card.is-in { animation: reveal-up .55s cubic-bezier(.22,.61,.36,1) backwards; }
