@@ -168,9 +168,6 @@ export default async function Home() {
             <Link href="/shop" className="btn btn-gold">Browse All Products</Link>
           </div>
         </Reveal>
-        <p style={{ fontSize: 13, color: '#6b6a7d', marginTop: 16, textAlign: 'center' }}>
-          {settings?.address || 'ABC Road, Near Ideal Bakery, Faisalabad'} · {settings?.phone || '0321-0066789'} · {settings?.hours || '10:00 AM to 8:00 PM Mon–Sat, closed Sundays'}
-        </p>
       </section>
     </StoreShell>
   );
