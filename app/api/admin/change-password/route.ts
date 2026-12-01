@@ -11,7 +11,7 @@ import { isDatabaseBacked, setAdminPasswordHashOverride } from '@/lib/store';
  * must be at least 12 characters.
  *
  * Persistence:
- * - If a database is connected (DATABASE_URL set), the new bcrypt hash is
+ * - If a database is connected (TURSO_DATABASE_URL set), the new bcrypt hash is
  *   stored in the settings table and takes precedence over the
  *   ADMIN_PASSWORD_HASH env var from then on.
  * - Without a database the hash cannot be persisted by the server: the

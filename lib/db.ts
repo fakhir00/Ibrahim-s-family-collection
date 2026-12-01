@@ -1,39 +1,38 @@
-import { Pool } from 'pg';
+import { createClient, type Client } from '@libsql/client';
 import { DEFAULT_SETTINGS, STARTER_PRODUCTS } from './products';
 import type { Order, Product, Settings } from './types';
 
 /**
- * Postgres layer for Ibrahim's Family Collection.
+ * Turso (libSQL) layer for Ibrahim's Family Collection.
  *
- * Uses DATABASE_URL when set (Vercel Postgres / any Postgres, e.g. Neon).
- * When DATABASE_URL is not set, lib/store.ts falls back to the JSON file +
- * in-memory store — this module is simply never called in that case.
+ * Uses TURSO_DATABASE_URL + TURSO_AUTH_TOKEN when set (Vercel env vars,
+ * Production + Preview + Development). When TURSO_DATABASE_URL is not set,
+ * lib/store.ts falls back to the JSON file + in-memory store — this module
+ * is simply never called in that case.
  *
  * Tables are auto-created on first use (CREATE TABLE IF NOT EXISTS) and
  * seeded from STARTER_PRODUCTS / DEFAULT_SETTINGS when empty, so a fresh
  * database behaves exactly like the previous file-backed store.
+ *
+ * NOTE: Turso is a shared database — unlike the old per-instance /tmp file,
+ * every server instance reads and writes the same rows, so admin-added
+ * products and orders survive restarts and are visible on every page.
  */
 
-let pool: Pool | null = null;
+let client: Client | null = null;
 
 export function isDbConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(process.env.TURSO_DATABASE_URL);
 }
 
-export function getPool(): Pool {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      // Hosted Postgres (Neon / Vercel) terminates TLS with certs Node does
-      // not trust by default; this matches the standard Vercel/Neon setup.
-      ssl: { rejectUnauthorized: false },
-      max: 5,
-    });
-    pool.on('error', () => {
-      // Idle-client errors must not crash the server; the next query retries.
+export function getClient(): Client {
+  if (!client) {
+    client = createClient({
+      url: process.env.TURSO_DATABASE_URL as string,
+      authToken: process.env.TURSO_AUTH_TOKEN,
     });
   }
-  return pool;
+  return client;
 }
 
 let schemaReady: Promise<void> | null = null;
@@ -41,16 +40,18 @@ let schemaReady: Promise<void> | null = null;
 export function ensureSchema(): Promise<void> {
   if (!schemaReady) {
     schemaReady = (async () => {
-      const db = getPool();
-      await db.query(`
+      const db = getClient();
+      // JSON arrays (sizes, colours, order items) are stored as TEXT holding
+      // a JSON string — libSQL has no JSONB type.
+      await db.executeMultiple(`
         CREATE TABLE IF NOT EXISTS products (
           id TEXT PRIMARY KEY,
           name TEXT NOT NULL,
           price INTEGER NOT NULL,
           compare_at INTEGER,
           category TEXT NOT NULL,
-          sizes JSONB NOT NULL DEFAULT '[]'::jsonb,
-          colours JSONB NOT NULL DEFAULT '[]'::jsonb,
+          sizes TEXT NOT NULL DEFAULT '[]',
+          colours TEXT NOT NULL DEFAULT '[]',
           stock INTEGER NOT NULL DEFAULT 0,
           image TEXT NOT NULL DEFAULT '',
           badge TEXT,
@@ -62,12 +63,12 @@ export function ensureSchema(): Promise<void> {
           phone TEXT NOT NULL,
           address TEXT NOT NULL,
           city TEXT NOT NULL,
-          items JSONB NOT NULL DEFAULT '[]'::jsonb,
+          items TEXT NOT NULL DEFAULT '[]',
           subtotal INTEGER NOT NULL,
           delivery INTEGER NOT NULL,
           total INTEGER NOT NULL,
           status TEXT NOT NULL DEFAULT 'Pending',
-          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
         CREATE TABLE IF NOT EXISTS settings (
           id INTEGER PRIMARY KEY,
@@ -84,23 +85,23 @@ export function ensureSchema(): Promise<void> {
         );
       `);
       // Seed products when the table is empty.
-      const { rows } = await db.query('SELECT COUNT(*)::int AS n FROM products');
-      if (rows[0].n === 0) {
+      const count = await db.execute('SELECT COUNT(*) AS n FROM products');
+      if (Number(count.rows[0]?.n ?? 0) === 0) {
         for (const p of STARTER_PRODUCTS) {
-          await db.query(
+          await db.execute(
             `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, badge, description)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+             VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
             [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, p.badge ?? null, p.description],
           );
         }
       }
       // Seed settings row (id = 1) when missing.
-      const s = await db.query('SELECT COUNT(*)::int AS n FROM settings WHERE id = 1');
-      if (s.rows[0].n === 0) {
+      const s = await db.execute('SELECT COUNT(*) AS n FROM settings WHERE id = 1');
+      if (Number(s.rows[0]?.n ?? 0) === 0) {
         const d = DEFAULT_SETTINGS;
-        await db.query(
+        await db.execute(
           `INSERT INTO settings (id, store_name, phone, email, address, hours, facebook, instagram, youtube, tiktok)
-           VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+           VALUES (1,?,?,?,?,?,?,?,?,?)`,
           [d.storeName, d.phone, d.email, d.address, d.hours, d.facebook, d.instagram, d.youtube, d.tiktok],
         );
       }
@@ -143,19 +144,30 @@ function rowToProduct(r: Record<string, unknown>): Product {
 }
 
 function rowToOrder(r: Record<string, unknown>): Order {
-  const items = Array.isArray(r.items) ? r.items : [];
+  // items is stored as a JSON string of OrderItem[].
+  let parsed: Order['items'] = [];
+  if (typeof r.items === 'string') {
+    try {
+      const v = JSON.parse(r.items);
+      if (Array.isArray(v)) parsed = v as Order['items'];
+    } catch {
+      parsed = [];
+    }
+  } else if (Array.isArray(r.items)) {
+    parsed = r.items as Order['items'];
+  }
   return {
     id: String(r.id),
     customer: String(r.customer),
     phone: String(r.phone),
     address: String(r.address),
     city: String(r.city),
-    items: items as Order['items'],
+    items: parsed,
     subtotal: Number(r.subtotal),
     delivery: Number(r.delivery),
     total: Number(r.total),
     status: String(r.status) as Order['status'],
-    createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    createdAt: String(r.created_at),
   };
 }
 
@@ -175,66 +187,65 @@ function rowToSettings(r: Record<string, unknown>): Settings {
 
 export async function dbGetProducts(): Promise<Product[]> {
   await ensureSchema();
-  const { rows } = await getPool().query('SELECT * FROM products ORDER BY id');
-  return rows.map(rowToProduct);
+  const rs = await getClient().execute('SELECT * FROM products ORDER BY id');
+  return rs.rows.map((r) => rowToProduct(r as unknown as Record<string, unknown>));
 }
 
 export async function dbUpsertProduct(p: Product): Promise<void> {
   await ensureSchema();
-  await getPool().query(
+  await getClient().execute(
     `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, badge, description)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT (id) DO UPDATE SET
-       name = EXCLUDED.name, price = EXCLUDED.price, compare_at = EXCLUDED.compare_at,
-       category = EXCLUDED.category, sizes = EXCLUDED.sizes, colours = EXCLUDED.colours,
-       stock = EXCLUDED.stock, image = EXCLUDED.image, badge = EXCLUDED.badge,
-       description = EXCLUDED.description`,
+       name = excluded.name, price = excluded.price, compare_at = excluded.compare_at,
+       category = excluded.category, sizes = excluded.sizes, colours = excluded.colours,
+       stock = excluded.stock, image = excluded.image, badge = excluded.badge,
+       description = excluded.description`,
     [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, p.badge ?? null, p.description],
   );
 }
 
 export async function dbDeleteProduct(id: string): Promise<boolean> {
   await ensureSchema();
-  const { rowCount } = await getPool().query('DELETE FROM products WHERE id = $1', [id]);
-  return (rowCount ?? 0) > 0;
+  const rs = await getClient().execute('DELETE FROM products WHERE id = ?', [id]);
+  return (rs.rowsAffected ?? 0) > 0;
 }
 
 export async function dbGetOrders(): Promise<Order[]> {
   await ensureSchema();
-  const { rows } = await getPool().query('SELECT * FROM orders ORDER BY created_at DESC');
-  return rows.map(rowToOrder);
+  const rs = await getClient().execute('SELECT * FROM orders ORDER BY created_at DESC');
+  return rs.rows.map((r) => rowToOrder(r as unknown as Record<string, unknown>));
 }
 
 export async function dbGetOrder(id: string): Promise<Order | null> {
   await ensureSchema();
-  const { rows } = await getPool().query('SELECT * FROM orders WHERE id = $1', [id]);
-  return rows.length ? rowToOrder(rows[0]) : null;
+  const rs = await getClient().execute('SELECT * FROM orders WHERE id = ?', [id]);
+  return rs.rows.length ? rowToOrder(rs.rows[0] as unknown as Record<string, unknown>) : null;
 }
 
 /** Insert the order and decrement stock in one transaction (re-checks stock). */
 export async function dbPlaceOrder(order: Order): Promise<void> {
   await ensureSchema();
-  const client = await getPool().connect();
+  const tx = await getClient().transaction('write');
   try {
-    await client.query('BEGIN');
     for (const item of order.items) {
-      const { rows } = await client.query(
-        'SELECT stock FROM products WHERE id = $1 FOR UPDATE',
-        [item.productId],
-      );
-      if (!rows.length) throw new Error(`Product not found: ${item.productId}`);
-      if (Number(rows[0].stock) < item.qty) {
+      const rs = await tx.execute({
+        sql: 'SELECT stock FROM products WHERE id = ?',
+        args: [item.productId],
+      });
+      if (!rs.rows.length) throw new Error(`Product not found: ${item.productId}`);
+      if (Number(rs.rows[0].stock) < item.qty) {
         throw new Error(`Not enough stock for ${item.name}`);
       }
-      await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [
-        item.qty,
-        item.productId,
-      ]);
+      await tx.execute({
+        sql: 'UPDATE products SET stock = stock - ? WHERE id = ?',
+        args: [item.qty, item.productId],
+      });
     }
-    await client.query(
-      `INSERT INTO orders (id, customer, phone, address, city, items, subtotal, delivery, total, status, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-      [
+    await tx.execute({
+      sql: `INSERT INTO orders (id, customer, phone, address, city, items, subtotal, delivery, total, status, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      args: [
         order.id,
         order.customer,
         order.phone,
@@ -247,37 +258,37 @@ export async function dbPlaceOrder(order: Order): Promise<void> {
         order.status,
         order.createdAt,
       ],
-    );
-    await client.query('COMMIT');
+    });
+    await tx.commit();
   } catch (err) {
-    await client.query('ROLLBACK');
+    await tx.rollback();
     throw err;
   } finally {
-    client.release();
+    tx.close();
   }
 }
 
 export async function dbUpdateOrderStatus(id: string, status: string): Promise<Order | null> {
   await ensureSchema();
-  const { rows } = await getPool().query(
-    'UPDATE orders SET status = $1 WHERE id = $2 RETURNING *',
+  const rs = await getClient().execute(
+    'UPDATE orders SET status = ? WHERE id = ? RETURNING *',
     [status, id],
   );
-  return rows.length ? rowToOrder(rows[0]) : null;
+  return rs.rows.length ? rowToOrder(rs.rows[0] as unknown as Record<string, unknown>) : null;
 }
 
 export async function dbGetSettings(): Promise<Settings> {
   await ensureSchema();
-  const { rows } = await getPool().query('SELECT * FROM settings WHERE id = 1');
-  if (!rows.length) return { ...DEFAULT_SETTINGS };
-  return rowToSettings(rows[0]);
+  const rs = await getClient().execute('SELECT * FROM settings WHERE id = 1');
+  if (!rs.rows.length) return { ...DEFAULT_SETTINGS };
+  return rowToSettings(rs.rows[0] as unknown as Record<string, unknown>);
 }
 
 export async function dbSaveSettings(s: Settings): Promise<void> {
   await ensureSchema();
-  await getPool().query(
-    `UPDATE settings SET store_name=$1, phone=$2, email=$3, address=$4, hours=$5,
-       facebook=$6, instagram=$7, youtube=$8, tiktok=$9 WHERE id = 1`,
+  await getClient().execute(
+    `UPDATE settings SET store_name=?, phone=?, email=?, address=?, hours=?,
+       facebook=?, instagram=?, youtube=?, tiktok=? WHERE id = 1`,
     [s.storeName, s.phone, s.email, s.address, s.hours, s.facebook, s.instagram, s.youtube, s.tiktok],
   );
 }
@@ -288,17 +299,17 @@ export async function dbSaveSettings(s: Settings): Promise<void> {
  */
 export async function dbGetAdminPasswordHash(): Promise<string | null> {
   await ensureSchema();
-  const { rows } = await getPool().query(
+  const rs = await getClient().execute(
     'SELECT admin_password_hash FROM settings WHERE id = 1',
   );
-  const v = rows[0]?.admin_password_hash;
+  const v = rs.rows[0]?.admin_password_hash;
   return typeof v === 'string' && v.length > 0 ? v : null;
 }
 
 export async function dbSetAdminPasswordHash(hash: string): Promise<void> {
   await ensureSchema();
-  await getPool().query(
-    'UPDATE settings SET admin_password_hash = $1 WHERE id = 1',
+  await getClient().execute(
+    'UPDATE settings SET admin_password_hash = ? WHERE id = 1',
     [hash],
   );
 }

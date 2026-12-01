@@ -247,8 +247,8 @@ export default function AdminPage() {
 
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '24px 16px 48px' }}>
         <p style={{ fontSize: 13, color: '#6b6a7d', background: '#fff', border: '1px solid #e8e6df', borderRadius: 10, padding: '10px 14px' }}>
-          Note: when a database is connected (DATABASE_URL set — see README-DB-SETUP.md),
-          orders and product edits are stored in Postgres and survive restarts. Without it
+          Note: when a database is connected (TURSO_DATABASE_URL set — see README-DB-SETUP.md),
+          orders and product edits are stored in Turso and survive restarts. Without it
           they are kept in the server&rsquo;s memory (and mirrored in this browser) and can
           be lost if the server restarts.
         </p>

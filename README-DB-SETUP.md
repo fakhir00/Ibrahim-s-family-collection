@@ -1,5 +1,11 @@
 # Ibrahim's Family Collection — Database & Admin Login Setup
 
+> SUPERSEDED 2026-12-01: the store now uses **Turso** (libSQL), not Vercel
+> Postgres. `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` are set in Vercel
+> (Production + Preview + Development) and the code in `lib/db.ts` reads
+> them. Do NOT follow the Postgres steps below — they are kept for history
+> only. The admin-login part (Part 2) still applies.
+
 One-time setup, in two parts. **No passwords or keys are written in this file**
 — only the *names* of the env vars. The actual values live in the Vercel
 Dashboard (already set there) and in the local `.env.local` file (gitignored).

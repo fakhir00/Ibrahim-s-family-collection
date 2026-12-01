@@ -59,9 +59,9 @@ function persist() {
 
 /**
  * Sync file/memory store — kept for any server code that still calls it.
- * NOTE: when DATABASE_URL is set, the async functions below are the source
- * of truth and the sync store is only a fallback; do not mix the two paths
- * for writes in the same process.
+ * NOTE: when TURSO_DATABASE_URL is set, the async functions below are the
+ * source of truth and the sync store is only a fallback; do not mix the two
+ * paths for writes in the same process.
  */
 export function getStore(): StoreData {
   if (!cache) {
@@ -79,12 +79,12 @@ export function resetStore() {
   persist();
 }
 
-/** True when the store is backed by Postgres (DATABASE_URL is set). */
+/** True when the store is backed by Turso (TURSO_DATABASE_URL is set). */
 export function isDatabaseBacked(): boolean {
   return isDbConfigured();
 }
 
-/** Async read of the whole store: Postgres when configured, else file/memory. */
+/** Async read of the whole store: Turso when configured, else file/memory. */
 export async function getStoreAsync(): Promise<StoreData> {
   if (!isDbConfigured()) return getStore();
   const [products, orders, settings] = await Promise.all([
