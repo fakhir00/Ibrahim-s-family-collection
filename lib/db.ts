@@ -55,6 +55,7 @@ export function ensureSchema(): Promise<void> {
           stock INTEGER NOT NULL DEFAULT 0,
           image TEXT NOT NULL DEFAULT '',
           images TEXT NOT NULL DEFAULT '{}',
+          gallery TEXT NOT NULL DEFAULT '{}',
           badge TEXT,
           description TEXT NOT NULL DEFAULT ''
         );
@@ -94,14 +95,19 @@ export function ensureSchema(): Promise<void> {
       } catch {
         /* column already exists */
       }
+      try {
+        await db.execute(`ALTER TABLE products ADD COLUMN gallery TEXT NOT NULL DEFAULT '{}'`);
+      } catch {
+        /* column already exists */
+      }
       // Seed products when the table is empty.
       const count = await db.execute('SELECT COUNT(*) AS n FROM products');
       if (Number(count.rows[0]?.n ?? 0) === 0) {
         for (const p of STARTER_PRODUCTS) {
           await db.execute(
-            `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, images, badge, description)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-            [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), p.badge ?? null, p.description],
+            `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, images, gallery, badge, description)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+            [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description],
           );
         }
       }
@@ -156,6 +162,26 @@ function asStringMap(v: unknown): Record<string, string> {
   return {};
 }
 
+function asStringArrayMap(v: unknown): Record<string, string[]> {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const out: Record<string, string[]> = {};
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      const shots = Array.isArray(val) ? val.map(String).filter(Boolean) : [];
+      if (shots.length) out[k] = shots;
+    }
+    return out;
+  }
+  if (typeof v === 'string') {
+    try {
+      const parsed = JSON.parse(v);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return asStringArrayMap(parsed);
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
 function rowToProduct(r: Record<string, unknown>): Product {
   return {
     id: String(r.id),
@@ -168,6 +194,7 @@ function rowToProduct(r: Record<string, unknown>): Product {
     stock: Number(r.stock),
     image: String(r.image ?? ''),
     images: asStringMap(r.images),
+    gallery: asStringArrayMap(r.gallery),
     badge: r.badge == null ? undefined : String(r.badge),
     description: String(r.description ?? ''),
   };
@@ -224,14 +251,14 @@ export async function dbGetProducts(): Promise<Product[]> {
 export async function dbUpsertProduct(p: Product): Promise<void> {
   await ensureSchema();
   await getClient().execute(
-    `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, images, badge, description)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+    `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, images, gallery, badge, description)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT (id) DO UPDATE SET
        name = excluded.name, price = excluded.price, compare_at = excluded.compare_at,
        category = excluded.category, sizes = excluded.sizes, colours = excluded.colours,
        stock = excluded.stock, image = excluded.image, images = excluded.images,
-       badge = excluded.badge, description = excluded.description`,
-    [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), p.badge ?? null, p.description],
+       gallery = excluded.gallery, badge = excluded.badge, description = excluded.description`,
+    [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description],
   );
 }
 

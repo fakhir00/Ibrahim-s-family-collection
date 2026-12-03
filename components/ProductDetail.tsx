@@ -14,10 +14,16 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const [qty, setQty] = useState(1);
   const pct = discountPct(product);
   const wished = wishlist.includes(product.id);
-  // Per-colour photo: picking a colour swaps the picture to that colour's
-  // photo (admin sets them as Colour=image URL). Falls back to the main
-  // image when the colour has no photo.
-  const shownImage = (colour && product.images?.[colour]) || product.image;
+  // Per-colour photo set: [Model Try On, Flatlay, In Use]. Picking a colour
+  // resets to the first shot; the thumbnails switch shots within the colour.
+  const GALLERY_LABELS = ['Model Try On', 'Flatlay', 'In Use'];
+  const [shot, setShot] = useState(0);
+  const shots = (colour && product.gallery?.[colour]) || [];
+  const shownImage = shots[shot] || (colour && product.images?.[colour]) || product.image;
+  function pickColour(c: string) {
+    setColour(c);
+    setShot(0);
+  }
   const [added, setAdded] = useState(false);
   const [wishPop, setWishPop] = useState(false);
   const timeouts = useRef<number[]>([]);
@@ -46,8 +52,28 @@ export default function ProductDetail({ product, related }: { product: Product; 
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, marginTop: 20 }}>
-        <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
-          <ProductImage product={{ ...product, image: shownImage }} height={520} />
+        <div>
+          <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
+            <ProductImage product={{ ...product, image: shownImage }} height={520} />
+          </div>
+          {shots.length > 1 && (
+            <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
+              {shots.map((src, i) => (
+                <button
+                  key={i}
+                  onClick={() => setShot(i)}
+                  aria-label={GALLERY_LABELS[i] || `Photo ${i + 1}`}
+                  style={{
+                    flex: 1, padding: 0, border: shot === i ? '2px solid #c9a227' : '1px solid #e8e6df',
+                    borderRadius: 10, overflow: 'hidden', background: '#fff', cursor: 'pointer',
+                  }}
+                >
+                  <img src={src} alt={GALLERY_LABELS[i] || `Photo ${i + 1}`} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />
+                  <span style={{ display: 'block', fontSize: 12, fontWeight: 700, padding: '6px 2px', color: '#100f2e' }}>{GALLERY_LABELS[i] || `Photo ${i + 1}`}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <span className="gold-label">{product.category}</span>
@@ -77,7 +103,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
               <label className="lbl">Colour</label>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {product.colours.map((c) => (
-                  <button key={c} className={`chip ${colour === c ? 'active' : ''}`} onClick={() => setColour(c)}>{c}</button>
+                  <button key={c} className={`chip ${colour === c ? 'active' : ''}`} onClick={() => pickColour(c)}>{c}</button>
                 ))}
               </div>
             </div>

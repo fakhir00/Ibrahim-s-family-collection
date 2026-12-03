@@ -12,6 +12,8 @@ export interface Product {
   image: string;
   /** Per-colour photo, e.g. { 'Olive Green': '/api/product-image/bear-jacket-olive' }. The product page shows the photo for the selected colour, falling back to `image`. */
   images?: Record<string, string>;
+  /** Per-colour photo set, e.g. { 'Olive Green': ['…/tryon', '…/flatlay', '…/inuse'] } — [Model Try On, Flatlay, In Use]. Shown as thumbnails under the main photo; picking a colour resets to the first shot. */
+  gallery?: Record<string, string[]>;
   badge?: string;
   description: string;
 }
@@ -108,5 +110,45 @@ export function colourImagesToText(images?: Record<string, string>): string {
   if (!images) return '';
   return Object.entries(images)
     .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+}
+
+/**
+ * Parse a per-colour gallery from the admin form or an API body.
+ * Accepts an object ({ 'Olive Green': ['url1', 'url2', 'url3'] }) or the
+ * textarea format, one colour per line, shots separated by `|`:
+ *   Olive Green=/url-tryon | /url-flatlay | /url-inuse
+ * Returns {} for anything else.
+ */
+export function parseColourGallery(v: unknown): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      const key = String(k).trim();
+      const shots = Array.isArray(val)
+        ? val.map((x) => String(x).trim()).filter(Boolean)
+        : typeof val === 'string'
+          ? val.split('|').map((x) => x.trim()).filter(Boolean)
+          : [];
+      if (key && shots.length) out[key] = shots;
+    }
+    return out;
+  }
+  if (typeof v === 'string') {
+    for (const line of v.split('\n')) {
+      const m = line.match(/^\s*([^=:\n]+?)\s*[=:]\s*(.+?)\s*$/);
+      if (!m) continue;
+      const shots = m[2].split('|').map((x) => x.trim()).filter(Boolean);
+      if (shots.length) out[m[1].trim()] = shots;
+    }
+  }
+  return out;
+}
+
+/** Serialise a per-colour gallery back to the admin textarea format. */
+export function colourGalleryToText(gallery?: Record<string, string[]>): string {
+  if (!gallery) return '';
+  return Object.entries(gallery)
+    .map(([k, v]) => `${k}=${v.join(' | ')}`)
     .join('\n');
 }
