@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getProductsAsync, saveProductAsync } from '@/lib/store';
 import { parseCommaList } from '@/lib/types';
 import type { Product } from '@/lib/types';
@@ -31,6 +32,9 @@ export async function POST(req: Request) {
       description: body.description || '',
     };
     await saveProductAsync(product);
+    // Purge list renders so the new product shows up immediately.
+    revalidatePath('/shop');
+    revalidatePath('/');
     return NextResponse.json(product, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });

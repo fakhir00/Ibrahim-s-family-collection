@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { deleteProductAsync, getProductsAsync, saveProductAsync } from '@/lib/store';
 import { parseCommaList } from '@/lib/types';
 import type { Product } from '@/lib/types';
@@ -20,6 +21,13 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     }
     if (body.colours !== undefined) updated.colours = parseCommaList(body.colours);
     await saveProductAsync(updated);
+    // Purge any cached render of this product (a deleted/edited product's
+    // page must not keep serving after the change — observed live Dec 1:
+    // a deleted test product's page kept returning 200 from a cached render
+    // even after a redeploy, while the catalogue API already showed it gone).
+    revalidatePath(`/product/${params.id}`);
+    revalidatePath('/shop');
+    revalidatePath('/');
     return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
@@ -27,6 +35,12 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 }
 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+  // Purge any cached render of this product page FIRST, even if the row is
+  // already gone (a delete attempt means this URL must stop serving it —
+  // the ghost render of a deleted product is purged by this call).
+  revalidatePath(`/product/${params.id}`);
+  revalidatePath('/shop');
+  revalidatePath('/');
   const deleted = await deleteProductAsync(params.id);
   if (!deleted) {
     return NextResponse.json({ error: 'Product not found' }, { status: 404 });
