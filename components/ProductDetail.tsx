@@ -69,7 +69,6 @@ export default function ProductDetail({ product, related }: { product: Product; 
                   }}
                 >
                   <img src={src} alt={GALLERY_LABELS[i] || `Photo ${i + 1}`} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />
-                  <span style={{ display: 'block', fontSize: 12, fontWeight: 700, padding: '6px 2px', color: '#100f2e' }}>{GALLERY_LABELS[i] || `Photo ${i + 1}`}</span>
                 </button>
               ))}
             </div>
