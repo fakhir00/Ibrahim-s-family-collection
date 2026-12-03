@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { deleteProductAsync, getProductsAsync, saveProductAsync } from '@/lib/store';
-import { parseCommaList } from '@/lib/types';
+import { parseColourImages, parseCommaList } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -20,6 +20,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       updated.sizes = sizes.length ? sizes : ['One Size'];
     }
     if (body.colours !== undefined) updated.colours = parseCommaList(body.colours);
+    if (body.images !== undefined) updated.images = parseColourImages(body.images);
     await saveProductAsync(updated);
     // Purge any cached render of this product (a deleted/edited product's
     // page must not keep serving after the change — observed live Dec 1:

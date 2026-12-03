@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { formatPKR, parseCommaList } from '@/lib/types';
+import { colourImagesToText, formatPKR, parseColourImages, parseCommaList } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
 
 type Tab = 'dashboard' | 'products' | 'orders' | 'customers' | 'settings';
@@ -37,6 +37,8 @@ export default function AdminPage() {
   // collapsed to "SMLXL" (bug found 2026-12-01).
   const [sizesText, setSizesText] = useState('One Size');
   const [coloursText, setColoursText] = useState('');
+  // Per-colour photos, one per line: Colour=/image-url (raw text, parsed on submit).
+  const [imagesText, setImagesText] = useState('');
   const [deleteArmed, setDeleteArmed] = useState<string | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteNote, setDeleteNote] = useState('');
@@ -106,6 +108,7 @@ export default function AdminPage() {
       ...form,
       sizes: sizes.length ? sizes : ['One Size'],
       colours: parseCommaList(coloursText),
+      images: parseColourImages(imagesText),
     };
     const url = editing ? `/api/products/${editing.id}` : '/api/products';
     const res = await fetch(url, {
@@ -121,6 +124,7 @@ export default function AdminPage() {
     setForm(EMPTY_PRODUCT);
     setSizesText('One Size');
     setColoursText('');
+    setImagesText('');
     refresh();
   }
 
@@ -308,10 +312,11 @@ export default function AdminPage() {
                 <div><label className="lbl">Image URL</label><input className="field" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://…" /></div>
                 <div><label className="lbl">Badge (optional)</label><input className="field" value={form.badge || ''} onChange={(e) => setForm({ ...form, badge: e.target.value })} placeholder="e.g. Winter Sale" /></div>
               </div>
+              <div><label className="lbl">Colour photos (optional, one per line: Colour=/image-url) — picking a colour on the product page shows its photo</label><textarea className="field" rows={2} value={imagesText} onChange={(e) => setImagesText(e.target.value)} placeholder={'Chocolate Brown=/api/product-image/bear-jacket-brown\nOlive Green=/api/product-image/bear-jacket-olive'} /></div>
               <div><label className="lbl">Description</label><textarea className="field" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button className="btn btn-navy" type="submit">{editing ? 'Save Changes' : 'Add Product'}</button>
-                {editing && <button className="btn btn-ghost" type="button" onClick={() => { setEditing(null); setForm(EMPTY_PRODUCT); setSizesText('One Size'); setColoursText(''); }}>Cancel</button>}
+                {editing && <button className="btn btn-ghost" type="button" onClick={() => { setEditing(null); setForm(EMPTY_PRODUCT); setSizesText('One Size'); setColoursText(''); setImagesText(''); }}>Cancel</button>}
               </div>
             </form>
             <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
@@ -319,7 +324,7 @@ export default function AdminPage() {
                 <div key={p.id} className="card" style={{ padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   <span><strong>{p.name}</strong> · {p.category} · {formatPKR(p.price)}{p.compareAt ? ` (was ${formatPKR(p.compareAt)})` : ''} · Stock {p.stock} · Sizes {p.sizes.join(', ')}</span>
                   <span style={{ display: 'flex', gap: 8 }}>
-                    <button className="btn btn-ghost" style={{ padding: '7px 12px' }} onClick={() => { setEditing(p); setForm({ ...p }); setSizesText(p.sizes.join(', ')); setColoursText(p.colours.join(', ')); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
+                    <button className="btn btn-ghost" style={{ padding: '7px 12px' }} onClick={() => { setEditing(p); setForm({ ...p }); setSizesText(p.sizes.join(', ')); setColoursText(p.colours.join(', ')); setImagesText(colourImagesToText(p.images)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
                     {deleteArmed === p.id ? (
                       <>
                         <button className="btn btn-red" style={{ padding: '7px 12px' }} disabled={deleteBusy} onClick={() => deleteProduct(p.id, p.name)}>Confirm Delete</button>

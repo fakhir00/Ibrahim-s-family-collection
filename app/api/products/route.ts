@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getProductsAsync, saveProductAsync } from '@/lib/store';
-import { parseCommaList } from '@/lib/types';
+import { parseColourImages, parseCommaList } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function GET() {
@@ -28,6 +28,7 @@ export async function POST(req: Request) {
       colours: parseCommaList(body.colours),
       stock: typeof body.stock === 'number' ? body.stock : 0,
       image: body.image || '',
+      images: parseColourImages(body.images),
       badge: body.badge,
       description: body.description || '',
     };

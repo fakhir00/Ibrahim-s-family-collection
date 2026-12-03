@@ -14,6 +14,10 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const [qty, setQty] = useState(1);
   const pct = discountPct(product);
   const wished = wishlist.includes(product.id);
+  // Per-colour photo: picking a colour swaps the picture to that colour's
+  // photo (admin sets them as Colour=image URL). Falls back to the main
+  // image when the colour has no photo.
+  const shownImage = (colour && product.images?.[colour]) || product.image;
   const [added, setAdded] = useState(false);
   const [wishPop, setWishPop] = useState(false);
   const timeouts = useRef<number[]>([]);
@@ -43,7 +47,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, marginTop: 20 }}>
         <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
-          <ProductImage product={product} height={520} />
+          <ProductImage product={{ ...product, image: shownImage }} height={520} />
         </div>
         <div>
           <span className="gold-label">{product.category}</span>

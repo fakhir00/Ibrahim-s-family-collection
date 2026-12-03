@@ -10,6 +10,8 @@ export interface Product {
   colours: string[];
   stock: number;
   image: string;
+  /** Per-colour photo, e.g. { 'Olive Green': '/api/product-image/bear-jacket-olive' }. The product page shows the photo for the selected colour, falling back to `image`. */
+  images?: Record<string, string>;
   badge?: string;
   description: string;
 }
@@ -73,4 +75,38 @@ export function parseCommaList(v: unknown): string[] {
   if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean);
   if (typeof v === 'string') return v.split(',').map((s) => s.trim()).filter(Boolean);
   return [];
+}
+
+/**
+ * Parse per-colour images from the admin form or an API body.
+ * Accepts an object ({ 'Olive Green': '/api/product-image/…' }) or the
+ * textarea format, one per line:  Colour=/url  (or Colour: /url).
+ * Returns {} for anything else. Keys keep their exact colour spelling so
+ * they match the product's `colours` list.
+ */
+export function parseColourImages(v: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      const key = String(k).trim();
+      const url = String(val ?? '').trim();
+      if (key && url) out[key] = url;
+    }
+    return out;
+  }
+  if (typeof v === 'string') {
+    for (const line of v.split('\n')) {
+      const m = line.match(/^\s*([^=:\n]+?)\s*[=:]\s*(\S+)\s*$/);
+      if (m) out[m[1].trim()] = m[2].trim();
+    }
+  }
+  return out;
+}
+
+/** Serialise per-colour images back to the admin textarea format. */
+export function colourImagesToText(images?: Record<string, string>): string {
+  if (!images) return '';
+  return Object.entries(images)
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
 }
