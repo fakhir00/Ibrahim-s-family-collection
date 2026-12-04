@@ -3,6 +3,8 @@ import { PRODUCT_IMAGES } from '@/lib/product-images';
 import { BATCH1_IMAGES } from '@/lib/product-images-batch1';
 import { POMELLI1_IMAGES } from '@/lib/product-images-pomelli1';
 import { POMELLI2_IMAGES } from '@/lib/product-images-pomelli2';
+import { POMELLI3_IMAGES } from '@/lib/product-images-pomelli3';
+import { POMELLI4_IMAGES } from '@/lib/product-images-pomelli4';
 
 /**
  * Serves product photos as real JPEGs.
@@ -14,11 +16,13 @@ import { POMELLI2_IMAGES } from '@/lib/product-images-pomelli2';
  * lib/product-images-pomelli1.ts / -pomelli2.ts (Pomelli Photoshoot
  * Model Try On / Flatlay / In Use shots, Dec 4; split in two because
  * one 6.8 MB file exceeds the push transport limit — HTTP 413, Dec 4)
+ * and lib/product-images-pomelli3.ts / -pomelli4.ts (batch 3 + 4 shots,
+ * Dec 4, new account fakhirbaig847@gmail.com; same split, 19 shots each)
  * and this route decodes them on demand. Used for per-colour product
  * photos, e.g. /api/product-image/bear-jacket-olive
  */
 export async function GET(_req: Request, { params }: { params: { name: string } }) {
-  const dataUri = PRODUCT_IMAGES[params.name] ?? BATCH1_IMAGES[params.name] ?? POMELLI1_IMAGES[params.name] ?? POMELLI2_IMAGES[params.name];
+  const dataUri = PRODUCT_IMAGES[params.name] ?? BATCH1_IMAGES[params.name] ?? POMELLI1_IMAGES[params.name] ?? POMELLI2_IMAGES[params.name] ?? POMELLI3_IMAGES[params.name] ?? POMELLI4_IMAGES[params.name];
   if (!dataUri) {
     return NextResponse.json({ error: 'Image not found' }, { status: 404 });
   }
