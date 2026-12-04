@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { deleteProductAsync, getProductsAsync, saveProductAsync } from '@/lib/store';
-import { parseColourGallery, parseColourImages, parseCommaList, productUrl } from '@/lib/types';
+import { parseColourGallery, parseColourImages, parseCommaList, productUrl, slugify } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -22,6 +22,12 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     if (body.colours !== undefined) updated.colours = parseCommaList(body.colours);
     if (body.images !== undefined) updated.images = parseColourImages(body.images);
     if (body.gallery !== undefined) updated.gallery = parseColourGallery(body.gallery);
+    // Keep the URL in step with the name: a renamed product gets a fresh
+    // slug from its new name (Dec 4, 2026 — the owner wants supplier codes
+    // out of both the title and the URL). An explicit slug in the body wins.
+    if (body.name !== undefined && body.slug === undefined) {
+      updated.slug = slugify(updated.name);
+    }
     await saveProductAsync(updated);
     // Purge any cached render of this product (a deleted/edited product's
     // page must not keep serving after the change — observed live Dec 1:
