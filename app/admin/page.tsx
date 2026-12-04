@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { colourGalleryToText, colourImagesToText, formatPKR, parseColourGallery, parseColourImages, parseCommaList } from '@/lib/types';
+import { BATCH_PRODUCTS } from '@/lib/batch-products';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
 
 type Tab = 'dashboard' | 'products' | 'orders' | 'customers' | 'settings';
@@ -51,6 +52,45 @@ export default function AdminPage() {
   const [newPw, setNewPw] = useState('');
   const [pwNote, setPwNote] = useState('');
   const [pwError, setPwError] = useState('');
+  // One-click import of the 28 batch-1 poster products (Dec 4). Posts
+  // each payload to POST /api/products with a pause between calls: the
+  // server id is 'p' + Date.now() in base 36, so two posts in the same
+  // millisecond would share an id and the second would overwrite the
+  // first. Skips names already on the store, so a second click is safe.
+  const [importBusy, setImportBusy] = useState(false);
+  const [importNote, setImportNote] = useState('');
+
+  async function importBatch() {
+    setImportBusy(true);
+    setImportNote('');
+    try {
+      const existing = new Set(products.map((p) => p.name));
+      let added = 0;
+      let skipped = 0;
+      for (const payload of BATCH_PRODUCTS) {
+        if (existing.has(payload.name)) { skipped += 1; continue; }
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          setImportNote(`Stopped at ${payload.name} (server returned ${res.status}). ${added} added, ${skipped} already on the store.`);
+          await refresh();
+          return;
+        }
+        existing.add(payload.name);
+        added += 1;
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      setImportNote(`Batch import done: ${added} added, ${skipped} already on the store.`);
+      await refresh();
+    } catch {
+      setImportNote('Import failed — is the server running?');
+    } finally {
+      setImportBusy(false);
+    }
+  }
 
   async function refresh() {
     try {
@@ -298,6 +338,12 @@ export default function AdminPage() {
         {!loading && tab === 'products' && (
           <div>
             <h2 style={{ fontSize: 24 }}>Products ({products.length})</h2>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+              <button className="btn btn-navy" type="button" onClick={importBatch} disabled={importBusy}>
+                {importBusy ? 'Importing…' : `Import batch (${BATCH_PRODUCTS.length} poster products)`}
+              </button>
+              {importNote && <span style={{ color: '#100f2e', fontWeight: 700 }}>{importNote}</span>}
+            </div>
             {deleteNote && <p style={{ color: '#100f2e', fontWeight: 700, marginTop: 8 }}>{deleteNote}</p>}
             <form onSubmit={saveProduct} className="card" style={{ padding: 20, marginTop: 14, display: 'grid', gap: 12 }}>
               <h3 style={{ fontSize: 18 }}>{editing ? `Edit: ${editing.name}` : 'Add a Product'}</h3>

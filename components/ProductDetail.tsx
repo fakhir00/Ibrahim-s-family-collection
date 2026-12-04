@@ -31,6 +31,39 @@ export default function ProductDetail({ product, related }: { product: Product; 
   function scrollToPhoto() {
     mediaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // Photo arrows + swipe (Dec 4): the gallery has several shots per
+  // colour, so the main photo gets prev/next arrows and a touch swipe.
+  // They only change the shot — no auto-scroll, the customer is already
+  // looking at the photo. Wraps around at both ends.
+  function prevShot() {
+    if (shots.length > 1) setShot((s) => (s - 1 + shots.length) % shots.length);
+  }
+  function nextShot() {
+    if (shots.length > 1) setShot((s) => (s + 1) % shots.length);
+  }
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  function onTouchStart(e: React.TouchEvent) {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) nextShot(); else prevShot();
+    }
+  }
+  const arrowBtn = (side: 'left' | 'right'): React.CSSProperties => ({
+    position: 'absolute', top: '50%', [side]: 10, transform: 'translateY(-50%)',
+    width: 44, height: 44, borderRadius: '50%', border: '1px solid #e8e6df',
+    background: 'rgba(255,255,255,0.92)', color: '#100f2e', fontSize: 26,
+    lineHeight: 1, cursor: 'pointer', boxShadow: '0 2px 8px rgba(16,15,46,0.18)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
+  });
   function pickColour(c: string) {
     setColour(c);
     setShot(0);
@@ -65,8 +98,25 @@ export default function ProductDetail({ product, related }: { product: Product; 
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, marginTop: 20 }}>
         <div ref={mediaRef} style={{ scrollMarginTop: 76 }}>
-          <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
+          <div
+            className="detail-media"
+            style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df', position: 'relative', touchAction: 'pan-y' }}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
             <ProductImage product={{ ...product, image: shownImage }} height={520} />
+            {shots.length > 1 && (
+              <>
+                <button onClick={prevShot} aria-label="Previous photo" style={arrowBtn('left')}>‹</button>
+                <button onClick={nextShot} aria-label="Next photo" style={arrowBtn('right')}>›</button>
+                <span style={{
+                  position: 'absolute', bottom: 10, right: 10, background: 'rgba(16,15,46,0.75)',
+                  color: '#fff', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999,
+                }}>
+                  {shot + 1} / {shots.length}
+                </span>
+              </>
+            )}
           </div>
           {shots.length > 1 && (
             <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
