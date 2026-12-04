@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 /**
  * Admin-only cache purge (middleware requires login for /api/admin/*).
  *
- * GET /api/admin/revalidate?path=/product/<id> — purges the cached render
+ * GET /api/admin/revalidate?path=/product/<slug> — purges the cached render
  * of that path, plus /shop and / (list renders). This is the fix for the
  * Dec 1 ghost page: a deleted product's detail page kept serving 200 from
  * a cached render even after a redeploy, because nothing had ever asked

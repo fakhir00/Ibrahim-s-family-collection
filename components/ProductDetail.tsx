@@ -20,9 +20,23 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const [shot, setShot] = useState(0);
   const shots = (colour && product.gallery?.[colour]) || [];
   const shownImage = shots[shot] || (colour && product.images?.[colour]) || product.image;
+  // On a phone the toggles sit below the photo: tapping one changes a
+  // picture the customer can no longer see. If the photo is off-screen,
+  // scroll it back into view so the change is visible. On desktop the
+  // photo sits beside the toggles, already visible, so nothing moves.
+  const mediaRef = useRef<HTMLDivElement>(null);
+  function scrollToPhoto() {
+    const el = mediaRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
   function pickColour(c: string) {
     setColour(c);
     setShot(0);
+    scrollToPhoto();
   }
   const [added, setAdded] = useState(false);
   const [wishPop, setWishPop] = useState(false);
@@ -52,7 +66,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, marginTop: 20 }}>
-        <div>
+        <div ref={mediaRef}>
           <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
             <ProductImage product={{ ...product, image: shownImage }} height={520} />
           </div>
@@ -61,7 +75,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
               {shots.map((src, i) => (
                 <button
                   key={i}
-                  onClick={() => setShot(i)}
+                  onClick={() => { setShot(i); scrollToPhoto(); }}
                   aria-label={GALLERY_LABELS[i] || `Photo ${i + 1}`}
                   style={{
                     flex: 1, padding: 0, border: shot === i ? '2px solid #c9a227' : '1px solid #e8e6df',

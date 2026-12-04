@@ -7,6 +7,8 @@
  * no invented reviews, testimonials, awards or customer counts.
  */
 
+import { productUrl } from './types';
+
 export const SITE_URL = 'https://ibrahim-s-family-collection.vercel.app';
 export const SITE_NAME = "Ibrahim's Family Collection";
 export const HERO_IMAGE =
@@ -66,6 +68,7 @@ export function websiteJsonLd() {
 
 export function productJsonLd(product: {
   id: string;
+  slug?: string;
   name: string;
   price: number;
   compareAt?: number;
@@ -74,6 +77,7 @@ export function productJsonLd(product: {
   description: string;
   stock: number;
 }) {
+  const url = `${SITE_URL}${productUrl(product)}`;
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -81,10 +85,10 @@ export function productJsonLd(product: {
     description: product.description,
     image: product.image,
     category: product.category,
-    url: `${SITE_URL}/product/${product.id}`,
+    url,
     offers: {
       '@type': 'Offer',
-      url: `${SITE_URL}/product/${product.id}`,
+      url,
       priceCurrency: 'PKR',
       price: product.price,
       availability:

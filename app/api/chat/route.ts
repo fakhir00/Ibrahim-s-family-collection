@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getStoreAsync, getOrderAsync } from '@/lib/store';
-import { formatPKR, DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from '@/lib/types';
+import { formatPKR, DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, productUrl } from '@/lib/types';
 import type { Product } from '@/lib/types';
 import {
   STORE_FACTS,
@@ -56,7 +56,7 @@ function contactLine(): string {
 
 function productLine(p: Product): string {
   const sale = p.compareAt && p.compareAt > p.price ? ` (was ${formatPKR(p.compareAt)})` : '';
-  return `• ${p.name} — ${formatPKR(p.price)}${sale}, ${p.category}, sizes ${p.sizes.join(', ') || 'One Size'}, colours ${p.colours.join(', ') || '—'}, ${p.stock > 0 ? `${p.stock} in stock` : 'out of stock'}. See it here: /product/${p.id}`;
+  return `• ${p.name} — ${formatPKR(p.price)}${sale}, ${p.category}, sizes ${p.sizes.join(', ') || 'One Size'}, colours ${p.colours.join(', ') || '—'}, ${p.stock > 0 ? `${p.stock} in stock` : 'out of stock'}. See it here: ${productUrl(p)}`;
 }
 
 
@@ -69,7 +69,7 @@ function buildSystemPrompt(products: Product[], cart: CartLineIn[], wishlist: st
   const catalog = products
     .map((p) => {
       const sale = p.compareAt && p.compareAt > p.price ? ` (was ${formatPKR(p.compareAt)})` : '';
-      return `- ${p.name} — ${formatPKR(p.price)}${sale}, ${p.category}, sizes: ${p.sizes.join(', ') || 'One Size'}, colours: ${p.colours.join(', ') || '—'}, ${p.stock > 0 ? `${p.stock} in stock` : 'out of stock'}, /product/${p.id}`;
+      return `- ${p.name} — ${formatPKR(p.price)}${sale}, ${p.category}, sizes: ${p.sizes.join(', ') || 'One Size'}, colours: ${p.colours.join(', ') || '—'}, ${p.stock > 0 ? `${p.stock} in stock` : 'out of stock'}, ${productUrl(p)}`;
     })
     .join('\n');
   return [

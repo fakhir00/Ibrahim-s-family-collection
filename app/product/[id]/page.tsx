@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
 import { SITE_URL, jsonLdString, productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { productSlug, productUrl } from '@/lib/types';
+import type { Product } from '@/lib/types';
 import ProductDetail from '@/components/ProductDetail';
 
 /**
@@ -11,26 +12,38 @@ import ProductDetail from '@/components/ProductDetail';
  * product added through the admin could 404: the page must never be
  * prerendered/cached from the build-time seed catalogue, because the live
  * store (admin-added products included) is the only source of truth.
- * NOTE: with no durable database yet, the store lives in /tmp on the
- * server instance that took the write — full cross-instance consistency
- * arrives with the Turso database (separate job); this guarantees the
- * page itself never serves a stale build-time snapshot.
  */
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
 
+/**
+ * Product URLs use the product name, not the internal code:
+ * /product/kids-bear-hood-winter-puffer-jacket-with-teddy-bag.
+ * An old /product/<id> link still resolves — it permanently redirects
+ * to the name URL, so bookmarks, bag links and old chatbot links keep
+ * working. (The route folder stays [id] because the push route cannot
+ * delete files — the param simply holds a slug now.)
+ */
+function findProduct(products: Product[], param: string): { product: Product; viaId: boolean } | null {
+  const bySlug = products.find((p) => productSlug(p) === param);
+  if (bySlug) return { product: bySlug, viaId: false };
+  const byId = products.find((p) => p.id === param);
+  return byId ? { product: byId, viaId: true } : null;
+}
+
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const store = await getStoreAsync();
-  const product = store.products.find((p) => p.id === params.id);
-  if (!product) return { title: 'Product not found' };
+  const found = findProduct(store.products, params.id);
+  if (!found) return { title: 'Product not found' };
+  const { product } = found;
   return {
     title: `${product.name} — ${product.price.toLocaleString('en-PK')} PKR`,
     description: `${product.name} (${product.category}) — PKR ${product.price.toLocaleString('en-PK')}. ${product.description} Cash on Delivery across Pakistan.`,
-    alternates: { canonical: `/product/${product.id}` },
+    alternates: { canonical: productUrl(product) },
     openGraph: {
       title: product.name,
       description: product.description,
-      url: `${SITE_URL}/product/${product.id}`,
+      url: `${SITE_URL}${productUrl(product)}`,
       images: [{ url: product.image }],
     },
   };
@@ -38,14 +51,17 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 
 export default async function ProductPage({ params }: { params: { id: string } }) {
   const store = await getStoreAsync();
-  const product = store.products.find((p) => p.id === params.id);
-  if (!product) notFound();
+  const found = findProduct(store.products, params.id);
+  if (!found) notFound();
+  const { product, viaId } = found;
+  // Old code-style URL: send it to the name URL for good.
+  if (viaId) permanentRedirect(productUrl(product));
   const related = store.products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
 
   return (
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productJsonLd(product)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: product.category, path: `/category/${product.category.toLowerCase()}` }, { name: product.name, path: `/product/${product.id}` }])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: product.category, path: `/category/${product.category.toLowerCase()}` }, { name: product.name, path: productUrl(product) }])) }} />
       <ProductDetail product={product} related={related} />
     </StoreShell>
   );

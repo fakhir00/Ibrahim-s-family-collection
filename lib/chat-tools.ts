@@ -14,7 +14,7 @@
  * directly without the HTTP layer.
  */
 import { getOrderAsync } from './store';
-import { formatPKR, DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from './types';
+import { formatPKR, DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, productUrl } from './types';
 import type { Product } from './types';
 
 export const STORE_FACTS = {
@@ -66,7 +66,7 @@ export function compactProduct(p: Product) {
     sizes: p.sizes,
     colours: p.colours,
     stock: p.stock,
-    link: `/product/${p.id}`,
+    link: productUrl(p),
   };
 }
 

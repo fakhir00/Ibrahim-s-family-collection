@@ -2,6 +2,10 @@ export type Category = 'Women' | 'Men' | 'Kids' | 'Abaya';
 
 export interface Product {
   id: string;
+  /** URL slug from the product name, e.g. 'kids-bear-hood-winter-puffer-jacket-with-teddy-bag'.
+   * The product page lives at /product/<slug>; `id` is only the internal
+   * key (bag lines, orders) and old /product/<id> links redirect here. */
+  slug?: string;
   name: string;
   price: number;
   compareAt?: number;
@@ -61,6 +65,33 @@ export const FREE_DELIVERY_THRESHOLD = 5000;
 
 export function formatPKR(n: number): string {
   return 'PKR ' + n.toLocaleString('en-PK');
+}
+
+/**
+ * URL-friendly slug from a product name:
+ * "Kids Bear-Hood Winter Puffer Jacket with Teddy Bag"
+ * → "kids-bear-hood-winter-puffer-jacket-with-teddy-bag".
+ * Lowercase, non-alphanumerics become hyphens, runs collapse, no
+ * leading/trailing hyphens. Returns '' for a name with no letters/digits.
+ */
+export function slugify(name: string): string {
+  return String(name ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** The slug a product answers to: its stored slug, else its name, else its id. */
+export function productSlug(p: { id: string; slug?: string; name: string }): string {
+  return p.slug?.trim() || slugify(p.name) || p.id;
+}
+
+/** The product page URL: /product/<name-slug>. */
+export function productUrl(p: { id: string; slug?: string; name: string }): string {
+  return `/product/${productSlug(p)}`;
 }
 
 /**

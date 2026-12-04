@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { STARTER_PRODUCTS } from '@/lib/products';
 import { SITE_URL } from '@/lib/seo';
+import { productUrl } from '@/lib/types';
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
@@ -38,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     })),
     ...STARTER_PRODUCTS.map((p) => ({
-      url: `${SITE_URL}/product/${p.id}`,
+      url: `${SITE_URL}${productUrl(p)}`,
       lastModified: now,
       changeFrequency: 'weekly' as const,
       priority: 0.7,

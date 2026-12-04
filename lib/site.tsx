@@ -16,7 +16,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, formatPKR } from '@/lib/types';
+import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, formatPKR, productUrl } from '@/lib/types';
 import type { Order, Product, Settings } from '@/lib/types';
 import ChatWidget from '@/components/ChatWidget';
 import { useInView } from '@/components/Reveal';
@@ -542,14 +542,14 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       className={`card product-card${inView ? ' is-in' : ''}`}
       style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }}
     >
-      <Link href={`/product/${product.id}`} className="card-media" style={{ display: 'block', position: 'relative', textDecoration: 'none' }}>
+      <Link href={productUrl(product)} className="card-media" style={{ display: 'block', position: 'relative', textDecoration: 'none' }}>
         <ProductImage product={product} height={260} />
         {pct > 0 && <span className="sale-tag" style={{ position: 'absolute', top: 12, left: 12 }}>-{pct}%</span>}
         {product.badge && <span className="gold-label" style={{ position: 'absolute', top: 12, right: 12 }}>{product.badge}</span>}
       </Link>
       <div style={{ padding: 16 }}>
         <div style={{ fontSize: 12, color: '#6b6a7d', fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase' }}>{product.category}</div>
-        <Link href={`/product/${product.id}`} style={{ textDecoration: 'none' }}>
+        <Link href={productUrl(product)} style={{ textDecoration: 'none' }}>
           <h3 style={{ fontSize: 18, marginTop: 4 }}>{product.name}</h3>
         </Link>
         <p style={{ margin: '8px 0 0' }}>

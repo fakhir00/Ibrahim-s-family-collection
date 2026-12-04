@@ -1,5 +1,6 @@
 import { createClient, type Client } from '@libsql/client';
 import { DEFAULT_SETTINGS, STARTER_PRODUCTS } from './products';
+import { slugify } from './types';
 import type { Order, Product, Settings } from './types';
 
 /**
@@ -46,6 +47,7 @@ export function ensureSchema(): Promise<void> {
       await db.executeMultiple(`
         CREATE TABLE IF NOT EXISTS products (
           id TEXT PRIMARY KEY,
+          slug TEXT NOT NULL DEFAULT '',
           name TEXT NOT NULL,
           price INTEGER NOT NULL,
           compare_at INTEGER,
@@ -100,6 +102,11 @@ export function ensureSchema(): Promise<void> {
       } catch {
         /* column already exists */
       }
+      try {
+        await db.execute(`ALTER TABLE products ADD COLUMN slug TEXT NOT NULL DEFAULT ''`);
+      } catch {
+        /* column already exists */
+      }
       // Seed products when the table is empty.
       const count = await db.execute('SELECT COUNT(*) AS n FROM products');
       if (Number(count.rows[0]?.n ?? 0) === 0) {
@@ -110,6 +117,24 @@ export function ensureSchema(): Promise<void> {
             [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description],
           );
         }
+      }
+      // Backfill slugs for products created before slug URLs (Dec 2026):
+      // slug = URL-friendly product name; a duplicate name gets -2, -3, …
+      // Runs after seeding so a fresh database gets slugs too.
+      const existing = await db.execute('SELECT id, name, slug FROM products');
+      const usedSlugs = new Set<string>();
+      for (const r of existing.rows) {
+        const s = String(r.slug ?? '');
+        if (s) usedSlugs.add(s);
+      }
+      for (const r of existing.rows) {
+        if (String(r.slug ?? '')) continue;
+        const base = slugify(String(r.name)) || String(r.id);
+        let slug = base;
+        let n = 2;
+        while (usedSlugs.has(slug)) slug = `${base}-${n++}`;
+        usedSlugs.add(slug);
+        await db.execute('UPDATE products SET slug = ? WHERE id = ?', [slug, String(r.id)]);
       }
       // Seed settings row (id = 1) when missing.
       const s = await db.execute('SELECT COUNT(*) AS n FROM settings WHERE id = 1');
@@ -185,6 +210,7 @@ function asStringArrayMap(v: unknown): Record<string, string[]> {
 function rowToProduct(r: Record<string, unknown>): Product {
   return {
     id: String(r.id),
+    slug: String(r.slug ?? '') || undefined,
     name: String(r.name),
     price: Number(r.price),
     compareAt: r.compare_at == null ? undefined : Number(r.compare_at),
@@ -250,15 +276,24 @@ export async function dbGetProducts(): Promise<Product[]> {
 
 export async function dbUpsertProduct(p: Product): Promise<void> {
   await ensureSchema();
+  // Slug: stored slug wins, else the name; a slug already used by another
+  // product gets -2, -3, … so two same-named products never share a URL.
+  const takenRs = await getClient().execute('SELECT slug FROM products WHERE id != ?', [p.id]);
+  const used = new Set(takenRs.rows.map((r) => String(r.slug ?? '')).filter(Boolean));
+  const base = p.slug?.trim() || slugify(p.name) || p.id;
+  let slug = base;
+  let n = 2;
+  while (used.has(slug)) slug = `${base}-${n++}`;
+  p.slug = slug;
   await getClient().execute(
-    `INSERT INTO products (id, name, price, compare_at, category, sizes, colours, stock, image, images, gallery, badge, description)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `INSERT INTO products (id, slug, name, price, compare_at, category, sizes, colours, stock, image, images, gallery, badge, description)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT (id) DO UPDATE SET
-       name = excluded.name, price = excluded.price, compare_at = excluded.compare_at,
+       slug = excluded.slug, name = excluded.name, price = excluded.price, compare_at = excluded.compare_at,
        category = excluded.category, sizes = excluded.sizes, colours = excluded.colours,
        stock = excluded.stock, image = excluded.image, images = excluded.images,
        gallery = excluded.gallery, badge = excluded.badge, description = excluded.description`,
-    [p.id, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description],
+    [p.id, slug, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description],
   );
 }
 
