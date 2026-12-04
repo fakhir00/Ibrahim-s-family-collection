@@ -21,17 +21,15 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const shots = (colour && product.gallery?.[colour]) || [];
   const shownImage = shots[shot] || (colour && product.images?.[colour]) || product.image;
   // On a phone the toggles sit below the photo: tapping one changes a
-  // picture the customer can no longer see. If the photo is off-screen,
-  // scroll it back into view so the change is visible. On desktop the
-  // photo sits beside the toggles, already visible, so nothing moves.
+  // picture the customer can no longer see, so every toggle tap scrolls
+  // the photo back into view. (A "scroll only if off-screen" check does
+  // NOT work: the sticky header covers the photo's top edge while its
+  // rect still reads as on-screen, so the tap looked dead — Dec 4.)
+  // scroll-margin-top on the media column lands the photo just below
+  // the sticky header instead of underneath it.
   const mediaRef = useRef<HTMLDivElement>(null);
   function scrollToPhoto() {
-    const el = mediaRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    mediaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function pickColour(c: string) {
     setColour(c);
@@ -66,7 +64,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, marginTop: 20 }}>
-        <div ref={mediaRef}>
+        <div ref={mediaRef} style={{ scrollMarginTop: 76 }}>
           <div className="detail-media" style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df' }}>
             <ProductImage product={{ ...product, image: shownImage }} height={520} />
           </div>
