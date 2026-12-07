@@ -10,7 +10,22 @@ import type { Product } from '@/lib/types';
 export default function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
   const { addToCart, toggleWishlist, wishlist, setDrawerOpen } = useShop();
   const [size, setSize] = useState(product.sizes[0] || 'One Size');
-  const [colour, setColour] = useState(product.colours[0] || '');
+  // Open on the MAIN colour — the one whose photo is the product's main
+  // image (the Pomelli try-on) and that has a gallery. Opening on
+  // colours[0] showed a strip-thumb for products whose main colour is
+  // not first in the list (Dec 7: e.g. Lavender is 2nd for c66199,
+  // Beige is 4th for s09/s03). Falls back to colours[0] for products
+  // with no gallery at all (the original sample products).
+  function mainColour(p: Product): string {
+    for (const c of p.colours) {
+      if (p.images?.[c] && p.images[c] === p.image) return c;
+    }
+    for (const c of p.colours) {
+      if (p.gallery?.[c]?.length) return c;
+    }
+    return p.colours[0] || '';
+  }
+  const [colour, setColour] = useState(mainColour(product));
   const [qty, setQty] = useState(1);
   const pct = discountPct(product);
   const wished = wishlist.includes(product.id);
