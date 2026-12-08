@@ -14,6 +14,7 @@ import { POMELLI_REDO6_IMAGES } from '@/lib/product-images-pomelli-redo6';
 import { POMELLI_REDO7_IMAGES } from '@/lib/product-images-pomelli-redo7';
 import { POMELLI_REDO8_IMAGES } from '@/lib/product-images-pomelli-redo8';
 import { POMELLI_REDO9_IMAGES } from '@/lib/product-images-pomelli-redo9';
+import { POMELLI_REDO10_IMAGES } from '@/lib/product-images-pomelli-redo10';
 
 /**
  * Serves product photos as real JPEGs.
@@ -31,7 +32,7 @@ import { POMELLI_REDO9_IMAGES } from '@/lib/product-images-pomelli-redo9';
  * photos, e.g. /api/product-image/bear-jacket-olive
  */
 export async function GET(_req: Request, { params }: { params: { name: string } }) {
-  const dataUri = PRODUCT_IMAGES[params.name] ?? BATCH1_IMAGES[params.name] ?? POMELLI1_IMAGES[params.name] ?? POMELLI2_IMAGES[params.name] ?? POMELLI3_IMAGES[params.name] ?? POMELLI4_IMAGES[params.name] ?? POMELLI_REDO1_IMAGES[params.name] ?? POMELLI_REDO2_IMAGES[params.name] ?? POMELLI_REDO3_IMAGES[params.name] ?? POMELLI_REDO4_IMAGES[params.name] ?? POMELLI_REDO5_IMAGES[params.name] ?? POMELLI_REDO6_IMAGES[params.name] ?? POMELLI_REDO7_IMAGES[params.name] ?? POMELLI_REDO8_IMAGES[params.name] ?? POMELLI_REDO9_IMAGES[params.name];
+  const dataUri = PRODUCT_IMAGES[params.name] ?? BATCH1_IMAGES[params.name] ?? POMELLI1_IMAGES[params.name] ?? POMELLI2_IMAGES[params.name] ?? POMELLI3_IMAGES[params.name] ?? POMELLI4_IMAGES[params.name] ?? POMELLI_REDO1_IMAGES[params.name] ?? POMELLI_REDO2_IMAGES[params.name] ?? POMELLI_REDO3_IMAGES[params.name] ?? POMELLI_REDO4_IMAGES[params.name] ?? POMELLI_REDO5_IMAGES[params.name] ?? POMELLI_REDO6_IMAGES[params.name] ?? POMELLI_REDO7_IMAGES[params.name] ?? POMELLI_REDO8_IMAGES[params.name] ?? POMELLI_REDO9_IMAGES[params.name] ?? POMELLI_REDO10_IMAGES[params.name];
   if (!dataUri) {
     return NextResponse.json({ error: 'Image not found' }, { status: 404 });
   }
