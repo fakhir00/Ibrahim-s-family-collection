@@ -61,7 +61,7 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-export function ProductImage({ product, height = 260 }: { product: Product; height?: number }) {
+export function ProductImage({ product, height = 260, fit = 'cover' }: { product: Product; height?: number; fit?: 'cover' | 'contain' }) {
   const [failed, setFailed] = useState(false);
   if (failed || !product.image) {
     return (
@@ -87,7 +87,7 @@ export function ProductImage({ product, height = 260 }: { product: Product; heig
     <img
       src={product.image}
       alt={product.name}
-      style={{ width: '100%', height, objectFit: 'cover' }}
+      style={{ width: '100%', height, objectFit: fit }}
       loading="lazy"
       onError={() => setFailed(true)}
     />

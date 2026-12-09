@@ -151,11 +151,11 @@ export default function ProductDetail({ product, related }: { product: Product; 
         <div ref={mediaRef} style={{ scrollMarginTop: 76 }}>
           <div
             className="detail-media"
-            style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df', position: 'relative', touchAction: 'pan-y' }}
+            style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #e8e6df', background: '#fff', position: 'relative', touchAction: 'pan-y' }}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
-            <ProductImage product={{ ...product, image: shownImage }} height={520} />
+            <ProductImage product={{ ...product, image: shownImage }} height={520} fit="contain" />
             {shots.length > 1 && (
               <>
                 <button onClick={prevShot} aria-label="Previous photo" style={arrowBtn('left')}>‹</button>
