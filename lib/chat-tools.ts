@@ -70,6 +70,103 @@ export function compactProduct(p: Product) {
   };
 }
 
+export interface ChatProductCard {
+  id: string;
+  name: string;
+  price: number;
+  compareAt: number | null;
+  category: string;
+  image: string;
+  link: string;
+}
+
+/** The compact card the chat widget renders under a reply: photo, name, price, link. */
+export function chatCardFor(p: Product): ChatProductCard {
+  return {
+    id: p.id,
+    name: p.name,
+    price: p.price,
+    compareAt: p.compareAt ?? null,
+    category: p.category,
+    image: p.image,
+    link: productUrl(p),
+  };
+}
+
+/* ---------------- similar-product matching (vague descriptions) ---------------- */
+
+/**
+ * Synonyms so a vague description still finds the right styles: a customer
+ * who types "something warm for my kid" or "a coat" means winter puffer
+ * jackets, even though none of those exact words is in a product name.
+ * Only words the store actually sells are mapped — never invent a category.
+ */
+const SYNONYMS: Record<string, string[]> = {
+  warm: ['winter', 'puffer', 'hoodie', 'sweater', 'jacket'],
+  warmest: ['winter', 'puffer', 'hoodie'],
+  coat: ['jacket', 'puffer'],
+  jacket: ['puffer', 'hoodie', 'coat'],
+  winter: ['puffer', 'hoodie', 'warm'],
+  cold: ['winter', 'puffer', 'hoodie'],
+  baby: ['kids'],
+  toddler: ['kids'],
+  little: ['kids'],
+  boy: ['kids'],
+  girl: ['kids'],
+  child: ['kids'],
+  kid: ['kids'],
+  son: ['kids'],
+  daughter: ['kids'],
+  nephew: ['kids'],
+  niece: ['kids'],
+  gift: ['kids'],
+  shawl: ['dupatta'],
+  dupatta: ['shawl'],
+  suit: ['kurta', 'shalwar'],
+  kurta: ['suit', 'shalwar'],
+  trouser: ['trousers', 'pants'],
+  trousers: ['pants'],
+  pants: ['trousers'],
+  cheap: ['sale'],
+  affordable: ['sale'],
+  offer: ['sale'],
+  sale: ['sale'],
+};
+
+function scoreProduct(p: Product, words: Set<string>): number {
+  const hay = `${p.name} ${p.category} ${p.description}`.toLowerCase();
+  const hayWords = new Set(hay.split(/[^a-z0-9]+/).filter(Boolean));
+  let score = 0;
+  for (const w of words) {
+    if (hayWords.has(w)) score += 2;
+    else if (hay.includes(w)) score += 1;
+    else if ([...hayWords].some((hw) => hw.length > 3 && (hw.startsWith(w) || w.startsWith(hw)))) score += 0.5;
+  }
+  return score;
+}
+
+/**
+ * Closest matches for a vague description ("something warm for my 5 year
+ * old", "blah blah jacket"). Always returns the best the store has — even a
+ * weak match beats telling the customer "we don't have it" with nothing to
+ * show. Age hints ("5 year old", "age 5") point at Kids. In-stock styles
+ * rank first; never returns an out-of-stock style while an in-stock
+ * alternative with the same score exists.
+ */
+export function findSimilarProducts(products: Product[], query: string, limit = 4): Product[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const words = q.split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const expanded = new Set<string>(words);
+  for (const w of words) for (const s of SYNONYMS[w] ?? []) expanded.add(s);
+  if (/\b([2-9])\s*(year|yr|y)\b/.test(q) || /\bage\s*[2-9]\b/.test(q)) expanded.add('kids');
+  const scored = products
+    .map((p) => ({ p, score: scoreProduct(p, expanded) }))
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score || (b.p.stock > 0 ? 1 : 0) - (a.p.stock > 0 ? 1 : 0) || a.p.price - b.p.price);
+  return scored.slice(0, limit).map((s) => s.p);
+}
+
 export function findProduct(products: Product[], query: string): Product | undefined {
   const q = query.trim().toLowerCase();
   if (!q) return undefined;
@@ -147,7 +244,7 @@ export const TOOL_DEFS = [
     type: 'function',
     function: {
       name: 'search_products',
-      description: 'Search the store catalog by words (product name, category or description). Use it to find styles the customer is asking about.',
+      description: 'Search the store catalog by words (product name, category or description). Use it for ANY product question — including a vague description ("something warm for my kid", "a jacket with a bear on it") — it returns the closest matching styles. Always call it before saying the store does not have something.',
       parameters: {
         type: 'object',
         properties: { query: { type: 'string', description: 'Search words, e.g. "kids winter set" or "abaya"' } },
@@ -237,16 +334,10 @@ export async function executeTool(
   const text = (v: unknown) => String(v ?? '').trim();
   switch (name) {
     case 'search_products': {
-      const words = text(args.query).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2);
-      const scored = products
-        .map((p) => ({
-          p,
-          score: words.filter((w) => `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(w)).length,
-        }))
-        .filter((s) => s.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5);
-      return { result: JSON.stringify({ ok: scored.length > 0, count: scored.length, results: scored.map((s) => compactProduct(s.p)) }) };
+      // Synonym-aware: a vague description ("something warm", "a coat")
+      // still finds the closest styles instead of returning nothing.
+      const results = findSimilarProducts(products, text(args.query), 5);
+      return { result: JSON.stringify({ ok: results.length > 0, count: results.length, results: results.map(compactProduct) }) };
     }
     case 'get_product': {
       const p = findProduct(products, text(args.idOrName));

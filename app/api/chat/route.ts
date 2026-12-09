@@ -10,10 +10,13 @@ import {
   collectionsDigest,
   cartDigest,
   findProduct,
+  findSimilarProducts,
+  chatCardFor,
   sanitizeCart,
   sanitizeWishlist,
   type CartLineIn,
   type ChatAction,
+  type ChatProductCard,
 } from '@/lib/chat-tools';
 
 /**
@@ -40,6 +43,8 @@ export const dynamic = 'force-dynamic';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENROUTER_TIMEOUT_MS = 8000;
+/** Free fallback when the paid model fails on credits/rate limits (402/429/5xx). A bad key (401) is not retried — it falls back to the rule-based engine. */
+const FALLBACK_MODEL = 'meta-llama/llama-3.1-8b-instruct:free';
 const SITE_URL = 'https://ibrahim-s-family-collection.vercel.app';
 const MAX_TOOL_ROUNDS = 3;
 
@@ -48,6 +53,8 @@ const MAX_TOOL_ROUNDS = 3;
 interface ChatResult {
   reply: string;
   actions?: ChatAction[];
+  /** Product cards the widget renders under the reply (photo, name, price, link). */
+  products?: ChatProductCard[];
 }
 
 function contactLine(): string {
@@ -57,6 +64,50 @@ function contactLine(): string {
 function productLine(p: Product): string {
   const sale = p.compareAt && p.compareAt > p.price ? ` (was ${formatPKR(p.compareAt)})` : '';
   return `• ${p.name} — ${formatPKR(p.price)}${sale}, ${p.category}, sizes ${p.sizes.join(', ') || 'One Size'}, colours ${p.colours.join(', ') || '—'}, ${p.stock > 0 ? `${p.stock} in stock` : 'out of stock'}. See it here: ${productUrl(p)}`;
+}
+
+/**
+ * Products a reply actually talks about, so the widget can show them as
+ * cards (photo, name, price, link) instead of plain text. Matches product
+ * links (/product/<slug>) and product names in the reply, longest names
+ * first so "Kids Panda Puffer Jacket" wins over a shorter substring.
+ * Caps at 4 cards, in-stock first.
+ */
+function extractMentionedProducts(reply: string, products: Product[]): Product[] {
+  const found = new Map<string, Product>();
+  const lower = reply.toLowerCase();
+  for (const p of products) {
+    if (lower.includes(productUrl(p).toLowerCase())) found.set(p.id, p);
+  }
+  const byName = [...products].sort((a, b) => b.name.length - a.name.length);
+  for (const p of byName) {
+    if (found.size >= 4) break;
+    if (lower.includes(p.name.toLowerCase())) found.set(p.id, p);
+  }
+  return [...found.values()]
+    .sort((a, b) => (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0))
+    .slice(0, 4);
+}
+
+/** True when the customer's message is about finding/buying a product (not delivery, payment, exchange, hours, tracking or the bag). Only then do we attach "closest match" cards to a reply that named no product. */
+function isProductQuestion(q: string): boolean {
+  return !/(deliver|shipping|ship|courier|pay|payment|cod|cash|jazzcash|easypaisa|card|bank|exchange|return|refund|open|hours|timing|address|location|visit|phone|call|contact|email|track|order|bag|cart|basket|checkout)/.test(q);
+}
+
+/** Attach product cards to a finished reply: products it mentions, else the closest matches when the question is a product question. */
+function withProductCards(result: ChatResult, raw: string, q: string, products: Product[], toolProductIds: string[] = []): ChatResult {
+  const mentioned = extractMentionedProducts(result.reply, products);
+  const toolProducts = toolProductIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+  const combined = new Map<string, Product>();
+  for (const p of [...toolProducts, ...mentioned]) combined.set(p.id, p);
+  let cards = [...combined.values()].slice(0, 4);
+  if (!cards.length && isProductQuestion(q)) {
+    cards = findSimilarProducts(products, raw, 4);
+  }
+  if (!cards.length) return result;
+  return { ...result, products: cards.map(chatCardFor) };
 }
 
 
@@ -105,6 +156,8 @@ function buildSystemPrompt(products: Product[], cart: CartLineIn[], wishlist: st
     ``,
     `WHAT YOU CAN DO`,
     `- Answer questions about any product, price, size, colour, stock level, delivery, exchange, sizing, policy or page — from the data above.`,
+    `- When the customer names a product, show it: name it exactly as listed, with its price and its link.`,
+    `- When the customer describes something vaguely ("something warm for my kid", "a jacket with a bear on it", "blah blah") or asks for something the store does not carry by that exact name, ALWAYS use search_products first and show the closest matches from the catalogue — name 2–4 of them with prices and links. Never answer "we don't have that" without listing the closest alternatives. If nothing is even close, say so and point them to the nearest category page.`,
     `- Use the tools to look things up instead of guessing. When the customer asks you to add something to their bag, call add_to_bag with the product and size; the site will add it and show the customer. If the item (same product and size) is already in their bag, say so and ask if they want another one — do not add it again unasked.`,
     `- You may suggest checkout at /checkout and link to it.`,
     ``,
@@ -130,10 +183,10 @@ async function askOpenRouter(
   products: Product[],
   cart: CartLineIn[],
   wishlist: string[],
-): Promise<ChatResult | null> {
+): Promise<{ result: ChatResult | null; toolProductIds: string[] }> {
   const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return null;
-  const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
+  if (!apiKey) return { result: null, toolProductIds: [] };
+  let model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), OPENROUTER_TIMEOUT_MS);
   try {
@@ -142,6 +195,7 @@ async function askOpenRouter(
       { role: 'user', content: message },
     ];
     const actions: ChatAction[] = [];
+    const toolProductIds: string[] = [];
     let lastToolSummary: string | null = null;
 
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -163,12 +217,20 @@ async function askOpenRouter(
         }),
         signal: controller.signal,
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        // Paid model failed on credits/rate limits/server error: one retry
+        // on the free model. A bad key (401) is not retried.
+        if (model !== FALLBACK_MODEL && [402, 429, 500, 502, 503].includes(res.status)) {
+          model = FALLBACK_MODEL;
+          continue;
+        }
+        return { result: null, toolProductIds };
+      }
       const data = (await res.json()) as {
         choices?: { message?: { content?: string | null; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[] } }[];
       };
       const msg = data.choices?.[0]?.message;
-      if (!msg) return null;
+      if (!msg) return { result: null, toolProductIds };
       const toolCalls = (msg.tool_calls?.filter((t) => t.type === 'function') ?? []).map((t) => ({
         id: t.id,
         type: 'function' as const,
@@ -177,8 +239,8 @@ async function askOpenRouter(
       const text = (msg.content || '').trim();
 
       if (!toolCalls.length) {
-        if (text) return { reply: text.slice(0, 1500), actions: actions.length ? actions : undefined };
-        return null;
+        if (text) return { result: { reply: text.slice(0, 1500), actions: actions.length ? actions : undefined }, toolProductIds };
+        return { result: null, toolProductIds };
       }
 
       // Execute the tools, then let the model answer with the real results.
@@ -189,11 +251,16 @@ async function askOpenRouter(
         try { parsed = JSON.parse(call.function.arguments || '{}') as Record<string, unknown>; } catch { /* keep {} */ }
         const exec = await executeTool(call.function.name, parsed, products, cart);
         if (exec.action) actions.push(exec.action);
+        try {
+          const toolOut = JSON.parse(exec.result) as { results?: { id?: string }[]; product?: { id?: string } };
+          for (const r of toolOut.results ?? []) if (r.id) toolProductIds.push(r.id);
+          if (toolOut.product?.id) toolProductIds.push(toolOut.product.id);
+        } catch { /* tool result is not JSON, ignore */ }
         summaries.push(`${call.function.name}: ${exec.result}`);
         messages.push({ role: 'tool', tool_call_id: call.id, content: exec.result });
       }
       lastToolSummary = summaries.join('\n');
-      if (text) return { reply: text.slice(0, 1500), actions: actions.length ? actions : undefined };
+      if (text) return { result: { reply: text.slice(0, 1500), actions: actions.length ? actions : undefined }, toolProductIds };
     }
 
     // Ran out of tool rounds without a final text reply — answer from the
@@ -205,13 +272,13 @@ async function askOpenRouter(
           | null;
         if (parsed?.ok && parsed.results?.length) {
           const lines = parsed.results.map((r) => `• ${r.name} — ${formatPKR(r.price)}. See it here: ${r.link}`).join('\n');
-          return { reply: `Here is what I found:\n${lines}\nSee the full shop at /shop.`, actions: actions.length ? actions : undefined };
+          return { result: { reply: `Here is what I found:\n${lines}\nSee the full shop at /shop.`, actions: actions.length ? actions : undefined }, toolProductIds };
         }
       } catch { /* fall through */ }
     }
-    return null;
+    return { result: null, toolProductIds };
   } catch {
-    return null;
+    return { result: null, toolProductIds: [] };
   } finally {
     clearTimeout(timer);
   }
@@ -361,9 +428,11 @@ export async function POST(req: Request) {
     }
 
     // --- Real AI first (with tools); rule-based engine on any failure. ---
-    const aiResult = await askOpenRouter(raw, products, cart, wishlist);
-    if (aiResult) return NextResponse.json(aiResult);
-    return NextResponse.json(ruleBasedReply(raw, q, products, cart));
+    // Either way the reply goes out with product cards attached, so the
+    // customer always sees the product, not just a text link.
+    const ai = await askOpenRouter(raw, products, cart, wishlist);
+    if (ai.result) return NextResponse.json(withProductCards(ai.result, raw, q, products, ai.toolProductIds));
+    return NextResponse.json(withProductCards(ruleBasedReply(raw, q, products, cart), raw, q, products));
   } catch {
     return NextResponse.json({ reply: `Sorry, something went wrong on my side. Please try again, or call us on ${STORE_FACTS.phone}.` }, { status: 200 });
   }

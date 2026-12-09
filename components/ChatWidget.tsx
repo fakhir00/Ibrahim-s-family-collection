@@ -5,7 +5,17 @@ import { useShop } from '@/lib/site';
 import { formatPKR } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
-interface Msg { from: 'user' | 'bot'; text: string }
+interface Msg { from: 'user' | 'bot'; text: string; products?: ChatProductCard[] }
+
+interface ChatProductCard {
+  id: string;
+  name: string;
+  price: number;
+  compareAt: number | null;
+  category: string;
+  image: string;
+  link: string;
+}
 
 interface ChatAction {
   type: 'add_to_bag';
@@ -16,11 +26,29 @@ interface ChatAction {
 }
 
 const SUGGESTIONS = [
+  'I need something warm for my 5 year old',
   'Add the cargo trousers in size 32 to my bag',
   "What's in my bag?",
   'What is your exchange policy?',
-  'Do you have kids wear?',
 ];
+
+/** Turn site links and full URLs in a bot reply into clickable links. */
+const LINK_RE = /(https?:\/\/[^\s]+|\/product\/[a-z0-9-]+|\/category\/[a-z]+|\/shop|\/sale|\/new-arrivals|\/track|\/contact|\/shipping|\/returns|\/size-guide|\/faq|\/privacy|\/terms|\/checkout|\/wishlist)/gi;
+
+function renderText(text: string) {
+  return text.split('\n').map((line, j) => (
+    <span key={j}>
+      {line.split(LINK_RE).map((part, k) =>
+        part.startsWith('http') || part.startsWith('/') ? (
+          <a key={k} href={part}>{part}</a>
+        ) : (
+          part
+        ),
+      )}
+      <br />
+    </span>
+  ));
+}
 
 export default function ChatWidget() {
   const { cart, wishlist, addToCart, setDrawerOpen } = useShop();
@@ -64,8 +92,8 @@ export default function ChatWidget() {
           wishlist,
         }),
       });
-      const data = (await res.json()) as { reply?: string; actions?: ChatAction[] };
-      setMessages((m) => [...m, { from: 'bot', text: data.reply || 'Sorry, I could not answer that. Please call us on 0321-0066789.' }]);
+      const data = (await res.json()) as { reply?: string; actions?: ChatAction[]; products?: ChatProductCard[] };
+      setMessages((m) => [...m, { from: 'bot', text: data.reply || 'Sorry, I could not answer that. Please call us on 0321-0066789.', products: data.products }]);
       // Execute add-to-bag actions in the customer's own browser, using the
       // same addToCart the product cards use, then open the bag drawer so
       // the customer sees the item — mirroring the card's "Added ✓" flow.
@@ -101,7 +129,26 @@ export default function ChatWidget() {
           <div className="chat-body" ref={bodyRef}>
             {messages.map((m, i) => (
               <div key={i} className={`chat-msg ${m.from === 'user' ? 'chat-user' : 'chat-bot'}`}>
-                {m.text.split('\n').map((line, j) => (<span key={j}>{line}<br /></span>))}
+                {renderText(m.text)}
+                {m.from === 'bot' && m.products?.length ? (
+                  <div className="chat-products">
+                    {m.products.map((p) => (
+                      <a key={p.id} className="chat-product-card" href={p.link}>
+                        {p.image ? (
+                          <img src={p.image} alt={p.name} loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                        ) : null}
+                        <span className="chat-product-info">
+                          <span className="chat-product-name">{p.name}</span>
+                          <span className="chat-product-price">
+                            {formatPKR(p.price)}
+                            {p.compareAt && p.compareAt > p.price ? <s>{formatPKR(p.compareAt)}</s> : null}
+                          </span>
+                        </span>
+                        <span className="chat-product-view">View →</span>
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             ))}
             {busy && <div className="chat-msg chat-bot">Typing…</div>}
