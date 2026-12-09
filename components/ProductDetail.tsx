@@ -155,7 +155,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
-            <ProductImage product={{ ...product, image: shownImage }} height={520} fit="contain" />
+            <ProductImage product={{ ...product, image: shownImage }} square fit="contain" />
             {shots.length > 1 && (
               <>
                 <button onClick={prevShot} aria-label="Previous photo" style={arrowBtn('left')}>‹</button>

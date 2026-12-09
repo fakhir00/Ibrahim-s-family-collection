@@ -61,13 +61,14 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-export function ProductImage({ product, height = 260, fit = 'cover' }: { product: Product; height?: number; fit?: 'cover' | 'contain' }) {
+export function ProductImage({ product, height = 260, fit = 'cover', square = false }: { product: Product; height?: number; fit?: 'cover' | 'contain'; square?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed || !product.image) {
     return (
       <div
         style={{
-          height,
+          height: square ? undefined : height,
+          aspectRatio: square ? '1 / 1' : undefined,
           background: '#100f2e',
           display: 'flex',
           alignItems: 'center',
@@ -87,7 +88,7 @@ export function ProductImage({ product, height = 260, fit = 'cover' }: { product
     <img
       src={product.image}
       alt={product.name}
-      style={{ width: '100%', height, objectFit: fit }}
+      style={square ? { width: '100%', aspectRatio: '1 / 1', height: 'auto', objectFit: fit } : { width: '100%', height, objectFit: fit }}
       loading="lazy"
       onError={() => setFailed(true)}
     />
