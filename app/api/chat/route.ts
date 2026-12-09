@@ -45,7 +45,7 @@ const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENROUTER_TIMEOUT_MS = 8000;
 /** Free fallback when the paid model fails on credits/rate limits (402/429/5xx). A bad key (401) is not retried — it falls back to the rule-based engine. */
 const FALLBACK_MODEL = 'meta-llama/llama-3.1-8b-instruct:free';
-const SITE_URL = 'https://ibrahim-s-family-collection.vercel.app';
+const SITE_URL = 'https://ibrahims.store';
 const MAX_TOOL_ROUNDS = 3;
 
 /* ---------------- shared types ---------------- */
@@ -390,6 +390,17 @@ function ruleBasedReply(raw: string, q: string, products: Product[], cart: CartL
   // --- Greetings / help ---
   if (/^(hi|hello|hey|salam|assalam|aoa)\b/.test(q) || q.includes('help')) {
     return reply(`Hello! I am Ibrahim's Assistant. I can find products, add them to your bag, and help with prices, sizes, delivery charges, Cash on Delivery, exchanges, and tracking your order. Try asking: "Add the cargo trousers in size 32 to my bag", "What's in my bag?", or "What is your exchange policy?"`);
+  }
+
+  // --- General product search: runs even when the question has no category
+  // word ("How much is the Panda jacket?", "something warm for my kid").
+  // The old code only searched inside the category branch, so these fell
+  // through to "I am not sure" even though the store had the answer.
+  if (isProductQuestion(q)) {
+    const similar = findSimilarProducts(products, raw, 5);
+    if (similar.length) {
+      return reply(`Here is what I found:\n${similar.map(productLine).join('\n')}\nSee the full shop at /shop.`);
+    }
   }
 
   return reply(`I am not sure about that — I can only answer from our store's real products, prices, delivery, exchange and order information. Try asking about delivery charges, sizes, a product, or tracking an order. ${contactLine()}`);
