@@ -29,12 +29,40 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const [qty, setQty] = useState(1);
   const pct = discountPct(product);
   const wished = wishlist.includes(product.id);
-  // Per-colour photo set: [Model Try On, Flatlay, In Use]. Picking a colour
-  // resets to the first shot; the thumbnails switch shots within the colour.
-  const GALLERY_LABELS = ['Model Try On', 'Flatlay', 'In Use'];
+  // Combined first-view gallery (Dec 9): the main colour's full
+  // [Model Try On, Flatlay, In Use] set first, then ONE model try-on
+  // per other colour. The customer swipes through every colour on the
+  // first view instead of tapping a colour toggle to see a colour.
+  // (Before Dec 9 the gallery swapped per colour, so a colour could
+  // only be seen by tapping it.) For colours generated under the new
+  // rule only the try-on exists per other colour — that is all this
+  // gallery needs from them. Products already done keep their full
+  // 3-shot galleries in the data; this view shows only their try-on
+  // for non-main colours, by design.
+  const main = mainColour(product);
+  const MAIN_LABELS = ['Model Try On', 'Flatlay', 'In Use'];
+  type GalleryShot = { src: string; label: string; colour: string };
+  const combinedShots: GalleryShot[] = [];
+  const mainGallery = (main && product.gallery?.[main]) || [];
+  mainGallery.forEach((src, i) => combinedShots.push({ src, label: `${main} — ${MAIN_LABELS[i] || `Photo ${i + 1}`}`, colour: main }));
+  if (combinedShots.length === 0 && main && product.images?.[main]) {
+    combinedShots.push({ src: product.images[main], label: `${main} — Model Try On`, colour: main });
+  }
+  for (const c of product.colours) {
+    if (c === main) continue;
+    const src = product.images?.[c];
+    if (src) combinedShots.push({ src, label: `${c} — Model Try On`, colour: c });
+  }
+  if (combinedShots.length === 0) combinedShots.push({ src: product.image, label: 'Photo 1', colour: main });
+  const shots = combinedShots.map((s) => s.src);
   const [shot, setShot] = useState(0);
-  const shots = (colour && product.gallery?.[colour]) || [];
-  const shownImage = shots[shot] || (colour && product.images?.[colour]) || product.image;
+  const shownImage = shots[shot] || product.image;
+  // First gallery position of each colour — tapping a colour jumps the
+  // gallery to that colour's photo instead of swapping the gallery.
+  function colourShotIndex(c: string): number {
+    const i = combinedShots.findIndex((s) => s.colour === c);
+    return i < 0 ? 0 : i;
+  }
   // On a phone the toggles sit below the photo: tapping one changes a
   // picture the customer can no longer see, so every toggle tap scrolls
   // the photo back into view. (A "scroll only if off-screen" check does
@@ -46,10 +74,10 @@ export default function ProductDetail({ product, related }: { product: Product; 
   function scrollToPhoto() {
     mediaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  // Photo arrows + swipe (Dec 4): the gallery has several shots per
-  // colour, so the main photo gets prev/next arrows and a touch swipe.
-  // They only change the shot — no auto-scroll, the customer is already
-  // looking at the photo. Wraps around at both ends.
+  // Photo arrows + swipe (Dec 4): the combined gallery has several shots,
+  // so the main photo gets prev/next arrows and a touch swipe. They only
+  // change the shot — no auto-scroll, the customer is already looking at
+  // the photo. Wraps around at both ends.
   function prevShot() {
     if (shots.length > 1) setShot((s) => (s - 1 + shots.length) % shots.length);
   }
@@ -81,7 +109,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
   });
   function pickColour(c: string) {
     setColour(c);
-    setShot(0);
+    setShot(colourShotIndex(c));
     scrollToPhoto();
   }
   const [added, setAdded] = useState(false);
@@ -139,13 +167,13 @@ export default function ProductDetail({ product, related }: { product: Product; 
                 <button
                   key={i}
                   onClick={() => { setShot(i); scrollToPhoto(); }}
-                  aria-label={GALLERY_LABELS[i] || `Photo ${i + 1}`}
+                  aria-label={combinedShots[i].label}
                   style={{
                     flex: 1, padding: 0, border: shot === i ? '2px solid #c9a227' : '1px solid #e8e6df',
                     borderRadius: 10, overflow: 'hidden', background: '#fff', cursor: 'pointer',
                   }}
                 >
-                  <img src={src} alt={GALLERY_LABELS[i] || `Photo ${i + 1}`} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />
+                  <img src={src} alt={combinedShots[i].label} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />
                 </button>
               ))}
             </div>
