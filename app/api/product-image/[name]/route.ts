@@ -23,6 +23,7 @@ import { POMELLI_REDO15_IMAGES } from '@/lib/product-images-pomelli-redo15';
 import { POMELLI_REDO16_IMAGES } from '@/lib/product-images-pomelli-redo16';
 import { POMELLI_REDO17_IMAGES } from '@/lib/product-images-pomelli-redo17';
 import { POMELLI_REDO18_IMAGES } from '@/lib/product-images-pomelli-redo18';
+import { POMELLI_REDO19_IMAGES } from '@/lib/product-images-pomelli-redo19';
 
 /**
  * Serves product photos as real JPEGs.
@@ -40,7 +41,7 @@ import { POMELLI_REDO18_IMAGES } from '@/lib/product-images-pomelli-redo18';
  * photos, e.g. /api/product-image/bear-jacket-olive
  */
 export async function GET(_req: Request, { params }: { params: { name: string } }) {
-  const dataUri = PRODUCT_IMAGES[params.name] ?? BATCH1_IMAGES[params.name] ?? POMELLI1_IMAGES[params.name] ?? POMELLI2_IMAGES[params.name] ?? POMELLI3_IMAGES[params.name] ?? POMELLI4_IMAGES[params.name] ?? POMELLI_REDO1_IMAGES[params.name] ?? POMELLI_REDO2_IMAGES[params.name] ?? POMELLI_REDO3_IMAGES[params.name] ?? POMELLI_REDO4_IMAGES[params.name] ?? POMELLI_REDO5_IMAGES[params.name] ?? POMELLI_REDO6_IMAGES[params.name] ?? POMELLI_REDO7_IMAGES[params.name] ?? POMELLI_REDO8_IMAGES[params.name] ?? POMELLI_REDO9_IMAGES[params.name] ?? POMELLI_REDO10_IMAGES[params.name] ?? POMELLI_REDO11_IMAGES[params.name] ?? POMELLI_REDO12_IMAGES[params.name] ?? POMELLI_REDO13_IMAGES[params.name] ?? POMELLI_REDO14_IMAGES[params.name] ?? POMELLI_REDO15_IMAGES[params.name] ?? POMELLI_REDO16_IMAGES[params.name] ?? POMELLI_REDO17_IMAGES[params.name] ?? POMELLI_REDO18_IMAGES[params.name];
+  const dataUri = PRODUCT_IMAGES[params.name] ?? BATCH1_IMAGES[params.name] ?? POMELLI1_IMAGES[params.name] ?? POMELLI2_IMAGES[params.name] ?? POMELLI3_IMAGES[params.name] ?? POMELLI4_IMAGES[params.name] ?? POMELLI_REDO1_IMAGES[params.name] ?? POMELLI_REDO2_IMAGES[params.name] ?? POMELLI_REDO3_IMAGES[params.name] ?? POMELLI_REDO4_IMAGES[params.name] ?? POMELLI_REDO5_IMAGES[params.name] ?? POMELLI_REDO6_IMAGES[params.name] ?? POMELLI_REDO7_IMAGES[params.name] ?? POMELLI_REDO8_IMAGES[params.name] ?? POMELLI_REDO9_IMAGES[params.name] ?? POMELLI_REDO10_IMAGES[params.name] ?? POMELLI_REDO11_IMAGES[params.name] ?? POMELLI_REDO12_IMAGES[params.name] ?? POMELLI_REDO13_IMAGES[params.name] ?? POMELLI_REDO14_IMAGES[params.name] ?? POMELLI_REDO15_IMAGES[params.name] ?? POMELLI_REDO16_IMAGES[params.name] ?? POMELLI_REDO17_IMAGES[params.name] ?? POMELLI_REDO18_IMAGES[params.name] ?? POMELLI_REDO19_IMAGES[params.name];
   if (!dataUri) {
     return NextResponse.json({ error: 'Image not found' }, { status: 404 });
   }
