@@ -77,12 +77,20 @@ export default function ProductDetail({ product, related }: { product: Product; 
   // Photo arrows + swipe (Dec 4): the combined gallery has several shots,
   // so the main photo gets prev/next arrows and a touch swipe. They only
   // change the shot — no auto-scroll, the customer is already looking at
-  // the photo. Wraps around at both ends.
+  // the photo. Wraps around at both ends. Going to a shot also selects
+  // that shot's colour (Dec 9): the variant in the bag must match the
+  // photo the customer is looking at — otherwise swiping to Cream and
+  // tapping Add to Bag would order Brown.
+  function goToShot(i: number) {
+    setShot(i);
+    const c = combinedShots[i];
+    if (c) setColour(c.colour);
+  }
   function prevShot() {
-    if (shots.length > 1) setShot((s) => (s - 1 + shots.length) % shots.length);
+    if (shots.length > 1) goToShot((shot - 1 + shots.length) % shots.length);
   }
   function nextShot() {
-    if (shots.length > 1) setShot((s) => (s + 1) % shots.length);
+    if (shots.length > 1) goToShot((shot + 1) % shots.length);
   }
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   function onTouchStart(e: React.TouchEvent) {
@@ -166,7 +174,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
               {shots.map((src, i) => (
                 <button
                   key={i}
-                  onClick={() => { setShot(i); scrollToPhoto(); }}
+                  onClick={() => { goToShot(i); scrollToPhoto(); }}
                   aria-label={combinedShots[i].label}
                   style={{
                     flex: 1, padding: 0, border: shot === i ? '2px solid #c9a227' : '1px solid #e8e6df',
