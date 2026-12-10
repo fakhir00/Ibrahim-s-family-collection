@@ -6,7 +6,7 @@ import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Size Guide',
   description:
-    "Size guide for Ibrahim's Family Collection — trousers waist 28–36 inches, suits, kurtas and abayas S–XL, kids 2–3Y to 8–9Y, plus how to measure.",
+    "Size guide for Ibrahim's Family Collection — trousers waist 28–36 inches, suits, kurtas and abayas S–XL, kids 2–3Y to 8–9Y, shoes EU 36–45, plus how to measure.",
   alternates: { canonical: '/size-guide' },
 };
 
@@ -45,6 +45,11 @@ const ROWS: { item: string; sizes: string; notes: string }[] = [
     item: 'Shawls & dupattas',
     sizes: 'One Size',
     notes: 'Shawls and dupattas are one size, made to fit everyone.',
+  },
+  {
+    item: 'Shoes',
+    sizes: 'EU 36–45',
+    notes: 'European sizes. Running shoes run 40–45, casual shoes 40–44, slip-ons 36–41 — the size list on each product page is the final word.',
   },
 ];
 
@@ -110,6 +115,12 @@ export default function SizeGuidePage() {
             <strong style={{ color: '#100f2e' }}>Kids (by age):</strong> choose the age range
             your child is in now. If your child is between two ranges, or tall for their age,
             choose the larger size.
+          </p>
+          <p style={{ color: '#6b6a7d', lineHeight: 1.8, marginTop: 10 }}>
+            <strong style={{ color: '#100f2e' }}>Shoes (EU sizes):</strong> if you know your UK
+            or US size, match it to the EU number — EU 40 is about UK 6 / US 7, EU 42 about UK
+            8 / US 9, EU 44 about UK 10 / US 11. If you are between two sizes, choose the larger
+            one.
           </p>
           <h2 style={{ fontSize: 24, marginTop: 28 }}>Still unsure?</h2>
           <p style={{ color: '#6b6a7d', lineHeight: 1.8, marginTop: 10 }}>

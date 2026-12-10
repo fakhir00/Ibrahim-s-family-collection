@@ -209,7 +209,7 @@ export function sanitizeWishlist(input: unknown): string[] {
 }
 
 export function collectionsDigest(products: Product[]): string {
-  const counts = (['Women', 'Men', 'Kids', 'Abaya'] as const).map(
+  const counts = (['Women', 'Men', 'Kids', 'Abaya', 'Shoes'] as const).map(
     (c) => `${c} ${products.filter((p) => p.category === c).length}`,
   );
   const onSale = products
@@ -218,7 +218,7 @@ export function collectionsDigest(products: Product[]): string {
   const biggest = onSale[0];
   const newArrivals = products.filter((p) => p.badge === 'New' || Number(p.id.slice(1)) >= 15);
   return [
-    `COLLECTIONS: ${counts.join(' · ')} — ${products.length} styles in total. Browse: /shop (all), /category/women, /category/men, /category/kids, /category/abaya.`,
+    `COLLECTIONS: ${counts.join(' · ')} — ${products.length} styles in total. Browse: /shop (all), /category/women, /category/men, /category/kids, /category/abaya, /category/shoes.`,
     `WINTER SALE (/sale): ${onSale.length} styles discounted, up to 33% off.` +
       (biggest ? ` Biggest saving: ${formatPKR(biggest.compareAt! - biggest.price)} off the ${biggest.name} (${formatPKR(biggest.price)}, was ${formatPKR(biggest.compareAt!)}).` : ''),
     `NEW ARRIVALS (/new-arrivals): ${newArrivals.length} latest styles.`,
@@ -292,10 +292,10 @@ export const TOOL_DEFS = [
     type: 'function',
     function: {
       name: 'list_category',
-      description: 'List the products in one category: women, men, kids, or abaya.',
+      description: 'List the products in one category: women, men, kids, abaya, or shoes.',
       parameters: {
         type: 'object',
-        properties: { slug: { type: 'string', enum: ['women', 'men', 'kids', 'abaya'], description: 'Category slug' } },
+        properties: { slug: { type: 'string', enum: ['women', 'men', 'kids', 'abaya', 'shoes'], description: 'Category slug' } },
         required: ['slug'],
       },
     },
@@ -375,9 +375,9 @@ export async function executeTool(
     }
     case 'list_category': {
       const slug = text(args.slug).toLowerCase();
-      const map: Record<string, string> = { women: 'Women', men: 'Men', kids: 'Kids', abaya: 'Abaya' };
+      const map: Record<string, string> = { women: 'Women', men: 'Men', kids: 'Kids', abaya: 'Abaya', shoes: 'Shoes' };
       const cat = map[slug];
-      if (!cat) return { result: JSON.stringify({ ok: false, error: `Unknown category "${slug}". Use women, men, kids or abaya.` }) };
+      if (!cat) return { result: JSON.stringify({ ok: false, error: `Unknown category "${slug}". Use women, men, kids, abaya or shoes.` }) };
       const list = products.filter((p) => p.category === cat);
       return {
         result: JSON.stringify({

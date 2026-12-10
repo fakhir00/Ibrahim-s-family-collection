@@ -21,7 +21,7 @@ export default function AboutPage() {
             <h2 style={{ fontSize: 28 }}>A store for the whole family</h2>
             <p style={{ color: '#6b6a7d', lineHeight: 1.8, marginTop: 10 }}>
               Since 2015, Ibrahim&rsquo;s Family Collection has dressed families in Faisalabad —
-              women, men and kids, and abaya. Our promise has stayed the same from the
+              women, men and kids, abaya and shoes. Our promise has stayed the same from the
               beginning: quality clothing at prices that respect your budget.
             </p>
             <p style={{ color: '#6b6a7d', lineHeight: 1.8 }}>

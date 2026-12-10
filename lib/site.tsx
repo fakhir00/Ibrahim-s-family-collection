@@ -124,6 +124,7 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Men: 'Kurtas, shalwar kameez, sweaters, shawls and winter essentials for men — classic cuts at family-friendly prices.',
   Kids: 'Warm, comfortable clothing for children — winter sets, kurtas, frocks and party wear in soft, easy-wash fabrics.',
   Abaya: 'Modest abayas in flowing fabrics — plain, embroidered and everyday styles, some with a matching hijab included.',
+  Shoes: 'Running shoes, casual sneakers and slip-ons for the family — comfortable everyday styles in sizes EU 36–45.',
 };
 
 export const CATEGORY_SLUGS: Record<string, string> = {
@@ -131,6 +132,7 @@ export const CATEGORY_SLUGS: Record<string, string> = {
   men: 'Men',
   kids: 'Kids',
   abaya: 'Abaya',
+  shoes: 'Shoes',
 };
 
 /* ---------------- shop state (cart + wishlist) ---------------- */
@@ -245,6 +247,7 @@ const NAV_LINKS: { label: string; href: string }[] = [
   { label: 'Men', href: '/category/men' },
   { label: 'Kids', href: '/category/kids' },
   { label: 'Abaya', href: '/category/abaya' },
+  { label: 'Shoes', href: '/category/shoes' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];

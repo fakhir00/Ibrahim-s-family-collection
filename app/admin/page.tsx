@@ -308,7 +308,7 @@ export default function AdminPage() {
                 <div>
                   <label className="lbl">Category</label>
                   <select className="field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as Product['category'] })}>
-                    {(['Women', 'Men', 'Kids', 'Abaya'] as const).map((c) => <option key={c} value={c}>{c}</option>)}
+                    {(['Women', 'Men', 'Kids', 'Abaya', 'Shoes'] as const).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div><label className="lbl">Sizes (comma separated)</label><input className="field" value={sizesText} onChange={(e) => setSizesText(e.target.value)} placeholder="e.g. S, M, L, XL" /></div>
