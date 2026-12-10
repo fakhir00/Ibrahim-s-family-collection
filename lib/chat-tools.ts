@@ -30,8 +30,8 @@ export const STORE_FACTS = {
 export const SITE_KNOWLEDGE = {
   shipping: `SHIPPING & DELIVERY (/shipping): Delivery is PKR 250 anywhere in Pakistan, FREE on orders over PKR 5,000. Cash on Delivery only — pay in cash when the order arrives, no advance payment, no card needed. Delivered nationwide by courier (Faisalabad, Lahore, Islamabad, Karachi and beyond). After ordering, the store may call to confirm the order. Give a complete address (house number, street, area, city) and a phone number the courier can reach — an incomplete address is the most common reason a delivery is delayed. Track with the order ID at /track.`,
   returns: `RETURNS & EXCHANGES (/returns): 7 days from receiving the order to exchange a wrong-size or faulty item, IN STORE only — bring the item to ${STORE_FACTS.address} (open 10am–8pm, Mon–Sat, closed Sundays) together with the order ID. Items must be unworn and unwashed, in the same condition they arrived in; worn, washed or altered items cannot be exchanged. Faulty items (stitching fault, stain, delivery damage) are exchanged for the same item or, if out of stock, another item of the same value or store credit. NO cash refunds — COD orders are exchanged, never refunded in cash.`,
-  sizes: `SIZE GUIDE (/size-guide): Men's trousers 28, 30, 32, 34, 36 (waist, inches). Suits, kurtas & shalwar kameez S, M, L, XL (some styles S–L only). Abayas S, M, L, XL. Sweaters, jackets & tops S, M, L, XL (some winter styles start at M). Kids wear 2–3Y, 4–5Y, 6–7Y, 8–9Y by age (some styles only to 6–7Y). Shawls & dupattas One Size. How to measure: waist around the natural waistline over normal clothes, tape level, not pulled tight; chest around the fullest part, arms relaxed; if between sizes choose the larger size; kids between two age ranges choose the larger. The size list on each product page is the final word.`,
-  faq: `FAQ (/faq): (1) Delivery is PKR 250 anywhere in Pakistan, free over PKR 5,000. (2) Cash on Delivery is the only payment method — no cards, bank transfers or mobile wallets online. (3) Track an order with the order ID on /track; if the order ID is lost, call ${STORE_FACTS.phone} and the store will look it up. (4) Wrong size or faulty item can be exchanged in store within 7 days — unworn, unwashed, with the order ID; no cash refunds on COD orders. (5) Sizes: trousers 28–36, suits/kurtas/abayas S–XL, kids by age 2–3Y to 8–9Y, shawls/dupattas one size. (6) Where is the store: ${STORE_FACTS.address}, open 10am–8pm Mon–Sat, closed Sundays, phone ${STORE_FACTS.phone}, email ${STORE_FACTS.email}, Facebook ${STORE_FACTS.facebook}.`,
+  sizes: `SIZE GUIDE (/size-guide): Men's trousers 28, 30, 32, 34, 36 (waist, inches). Suits, kurtas & shalwar kameez S, M, L, XL (some styles S–L only). Sweaters, jackets & tops S, M, L, XL (some winter styles start at M). Kids wear 2–3Y, 4–5Y, 6–7Y, 8–9Y by age (some styles only to 6–7Y). Shawls & dupattas One Size. How to measure: waist around the natural waistline over normal clothes, tape level, not pulled tight; chest around the fullest part, arms relaxed; if between sizes choose the larger size; kids between two age ranges choose the larger. The size list on each product page is the final word.`,
+  faq: `FAQ (/faq): (1) Delivery is PKR 250 anywhere in Pakistan, free over PKR 5,000. (2) Cash on Delivery is the only payment method — no cards, bank transfers or mobile wallets online. (3) Track an order with the order ID on /track; if the order ID is lost, call ${STORE_FACTS.phone} and the store will look it up. (4) Wrong size or faulty item can be exchanged in store within 7 days — unworn, unwashed, with the order ID; no cash refunds on COD orders. (5) Sizes: trousers 28–36, suits/kurtas S–XL, kids by age 2–3Y to 8–9Y, shawls/dupattas one size. (6) Where is the store: ${STORE_FACTS.address}, open 10am–8pm Mon–Sat, closed Sundays, phone ${STORE_FACTS.phone}, email ${STORE_FACTS.email}, Facebook ${STORE_FACTS.facebook}.`,
   privacy: `PRIVACY POLICY (/privacy): the store collects only name, phone number and delivery address when a COD order is placed, to pack, hand to the courier and confirm delivery. The bag and wishlist are saved in the customer's own browser (local storage) — they are never sent to the store or stored on its servers. Details are used only to fulfil the order and are shared with nobody except the courier delivering it. Questions about personal data: ${STORE_FACTS.email} or ${STORE_FACTS.phone}.`,
   terms: `TERMS OF SERVICE (/terms): all prices in PKR; Cash on Delivery only. Delivery PKR 250, free over PKR 5,000. An order ID is issued at checkout — keep it, it is how the order is tracked; the store may call to confirm the order and address, and if it cannot reach the customer the order may be delayed or cancelled. Stock shown is what the store has on hand; if an item sells out before packing, the store calls to offer a replacement size/colour or cancel that item. Exchange within 7 days in store, unworn/unwashed, no cash refunds. The store may cancel an order if the item is out of stock, the address is incomplete or undeliverable, or the order cannot be confirmed — the customer owes nothing, no payment is taken before delivery.`,
   contact: `CONTACT (/contact): store at ${STORE_FACTS.address}; hours ${STORE_FACTS.hours}; phone ${STORE_FACTS.phone}; email ${STORE_FACTS.email}; Facebook ${STORE_FACTS.facebook}. The contact form is front-end only — it tells the customer to call the store.`,
@@ -209,7 +209,7 @@ export function sanitizeWishlist(input: unknown): string[] {
 }
 
 export function collectionsDigest(products: Product[]): string {
-  const counts = (['Women', 'Men', 'Kids', 'Abaya', 'Shoes'] as const).map(
+  const counts = (['Women', 'Men', 'Kids', 'Shoes'] as const).map(
     (c) => `${c} ${products.filter((p) => p.category === c).length}`,
   );
   const onSale = products
@@ -218,7 +218,7 @@ export function collectionsDigest(products: Product[]): string {
   const biggest = onSale[0];
   const newArrivals = products.filter((p) => p.badge === 'New' || Number(p.id.slice(1)) >= 15);
   return [
-    `COLLECTIONS: ${counts.join(' · ')} — ${products.length} styles in total. Browse: /shop (all), /category/women, /category/men, /category/kids, /category/abaya, /category/shoes.`,
+    `COLLECTIONS: ${counts.join(' · ')} — ${products.length} styles in total. Browse: /shop (all), /category/women, /category/men, /category/kids, /category/shoes.`,
     `WINTER SALE (/sale): ${onSale.length} styles discounted, up to 33% off.` +
       (biggest ? ` Biggest saving: ${formatPKR(biggest.compareAt! - biggest.price)} off the ${biggest.name} (${formatPKR(biggest.price)}, was ${formatPKR(biggest.compareAt!)}).` : ''),
     `NEW ARRIVALS (/new-arrivals): ${newArrivals.length} latest styles.`,
@@ -247,7 +247,7 @@ export const TOOL_DEFS = [
       description: 'Search the store catalog by words (product name, category or description). Use it for ANY product question — including a vague description ("something warm for my kid", "a jacket with a bear on it") — it returns the closest matching styles. Always call it before saying the store does not have something.',
       parameters: {
         type: 'object',
-        properties: { query: { type: 'string', description: 'Search words, e.g. "kids winter set" or "abaya"' } },
+        properties: { query: { type: 'string', description: 'Search words, e.g. "kids winter set" or "shoes"' } },
         required: ['query'],
       },
     },
@@ -292,10 +292,10 @@ export const TOOL_DEFS = [
     type: 'function',
     function: {
       name: 'list_category',
-      description: 'List the products in one category: women, men, kids, abaya, or shoes.',
+      description: 'List the products in one category: women, men, kids, or shoes.',
       parameters: {
         type: 'object',
-        properties: { slug: { type: 'string', enum: ['women', 'men', 'kids', 'abaya', 'shoes'], description: 'Category slug' } },
+        properties: { slug: { type: 'string', enum: ['women', 'men', 'kids', 'shoes'], description: 'Category slug' } },
         required: ['slug'],
       },
     },
@@ -375,9 +375,9 @@ export async function executeTool(
     }
     case 'list_category': {
       const slug = text(args.slug).toLowerCase();
-      const map: Record<string, string> = { women: 'Women', men: 'Men', kids: 'Kids', abaya: 'Abaya', shoes: 'Shoes' };
+      const map: Record<string, string> = { women: 'Women', men: 'Men', kids: 'Kids', shoes: 'Shoes' };
       const cat = map[slug];
-      if (!cat) return { result: JSON.stringify({ ok: false, error: `Unknown category "${slug}". Use women, men, kids, abaya or shoes.` }) };
+      if (!cat) return { result: JSON.stringify({ ok: false, error: `Unknown category "${slug}". Use women, men, kids or shoes.` }) };
       const list = products.filter((p) => p.category === cat);
       return {
         result: JSON.stringify({

@@ -116,14 +116,12 @@ export const CATEGORY_IMAGES: Record<string, string> = {
   Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
   Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
   Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
-  Abaya: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80&auto=format&fit=crop',
 };
 
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Women: 'Suits, shawls and winter wear for women — embroidered lawn, khaddar, chiffon and warm wool blends, stitched ready to wear.',
   Men: 'Kurtas, shalwar kameez, sweaters, shawls and winter essentials for men — classic cuts at family-friendly prices.',
   Kids: 'Warm, comfortable clothing for children — winter sets, kurtas, frocks and party wear in soft, easy-wash fabrics.',
-  Abaya: 'Modest abayas in flowing fabrics — plain, embroidered and everyday styles, some with a matching hijab included.',
   Shoes: 'Running shoes, casual sneakers and slip-ons for the family — comfortable everyday styles in sizes EU 36–45.',
 };
 
@@ -131,7 +129,6 @@ export const CATEGORY_SLUGS: Record<string, string> = {
   women: 'Women',
   men: 'Men',
   kids: 'Kids',
-  abaya: 'Abaya',
   shoes: 'Shoes',
 };
 
@@ -246,7 +243,6 @@ const NAV_LINKS: { label: string; href: string }[] = [
   { label: 'Women', href: '/category/women' },
   { label: 'Men', href: '/category/men' },
   { label: 'Kids', href: '/category/kids' },
-  { label: 'Abaya', href: '/category/abaya' },
   { label: 'Shoes', href: '/category/shoes' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
@@ -301,7 +297,7 @@ export function SiteHeader() {
               aria-label="Search products"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search suits, kurtas, abayas, kids wear…"
+              placeholder="Search suits, kurtas, kids wear…"
               style={{ border: 'none', outline: 'none', flex: 1, fontSize: 15, background: 'transparent', minHeight: 32 }}
             />
           </form>
@@ -446,7 +442,7 @@ export function SiteFooter() {
         <div>
           <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={160} height={61} className="footer-logo" style={{ objectFit: 'contain' }} />
           <p className="footer-tagline">
-            Family clothing for Men, Women, Kids and Abaya — serving Faisalabad since 2015.
+            Family clothing for Men, Women and Kids — serving Faisalabad since 2015.
           </p>
           <Link href="/about" className="footer-link">About Us</Link>
           {facebook && (
@@ -462,7 +458,6 @@ export function SiteFooter() {
           <Link href="/category/women" className="footer-link">Women</Link>
           <Link href="/category/men" className="footer-link">Men</Link>
           <Link href="/category/kids" className="footer-link">Kids</Link>
-          <Link href="/category/abaya" className="footer-link">Abaya</Link>
           <Link href="/sale" className="footer-link">Winter Sale</Link>
           <Link href="/new-arrivals" className="footer-link">New Arrivals</Link>
         </nav>

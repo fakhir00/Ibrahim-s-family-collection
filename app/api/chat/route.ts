@@ -337,7 +337,7 @@ function ruleBasedReply(raw: string, q: string, products: Product[], cart: CartL
   // --- What's in my bag? ---
   if (/\b(bag|cart|basket)\b/.test(q) && /(what|show|list|in my|my|have|see|check)/.test(q)) {
     if (!cart.length) {
-      return reply(`Your bag is empty right now. Tell me what you are looking for — for example "kids winter set" or "abaya" — and I can find it and add it for you. Or browse the full shop at /shop.`);
+      return reply(`Your bag is empty right now. Tell me what you are looking for — for example "kids winter set" or "shoes" — and I can find it and add it for you. Or browse the full shop at /shop.`);
     }
     const subtotal = cart.reduce((n, l) => n + l.price * l.qty, 0);
     const delivery = subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
@@ -356,14 +356,14 @@ function ruleBasedReply(raw: string, q: string, products: Product[], cart: CartL
     if (named) {
       return reply(`${named.name} comes in sizes: ${named.sizes.join(', ')}. See the Size Guide (/size-guide) for how to measure, or call ${STORE_FACTS.phone} if you are unsure.`);
     }
-    return reply(`Sizes in our store: trousers 28–36 (waist, inches), suits, kurtas and abayas S / M / L / XL, kids 2–3Y, 4–5Y, 6–7Y, 8–9Y (age), shoes EU 36–45. See the Size Guide (/size-guide) for how to measure. If you tell me a product name I can give you its exact sizes.`);
+    return reply(`Sizes in our store: trousers 28–36 (waist, inches), suits and kurtas S / M / L / XL, kids 2–3Y, 4–5Y, 6–7Y, 8–9Y (age), shoes EU 36–45. See the Size Guide (/size-guide) for how to measure. If you tell me a product name I can give you its exact sizes.`);
   }
   // --- Categories ---
-  const catMatch = (['women', 'men', 'kids', 'abaya', 'shoes'] as const).find((c) => q.includes(c) || q.includes(c === 'kids' ? 'children' : c));
-  if (/(women|men|kids|abaya|shoes|children|collection|shop|browse|have|stock|available|show me|looking for)/.test(q) || catMatch) {
+  const catMatch = (['women', 'men', 'kids', 'shoes'] as const).find((c) => q.includes(c) || q.includes(c === 'kids' ? 'children' : c));
+  if (/(women|men|kids|shoes|children|collection|shop|browse|have|stock|available|show me|looking for)/.test(q) || catMatch) {
     let list = products;
     if (catMatch) {
-      const catName = catMatch === 'women' ? 'Women' : catMatch === 'men' ? 'Men' : catMatch === 'kids' ? 'Kids' : catMatch === 'shoes' ? 'Shoes' : 'Abaya';
+      const catName = catMatch === 'women' ? 'Women' : catMatch === 'men' ? 'Men' : catMatch === 'kids' ? 'Kids' : 'Shoes';
       list = products.filter((p) => p.category === catName);
       if (!list.length) return reply(`We do not have any ${catName} styles listed right now. ${contactLine()}`);
       const lines = list.slice(0, 6).map(productLine).join('\n');
@@ -379,7 +379,7 @@ function ruleBasedReply(raw: string, q: string, products: Product[], cart: CartL
     if (scored.length) {
       return reply(`Here is what I found:\n${scored.map((s) => productLine(s.p)).join('\n')}\nSee the full shop at /shop.`);
     }
-    return reply(`We have ${products.length} styles across Women, Men, Kids, Abaya and Shoes — from ${formatPKR(Math.min(...products.map((p) => p.price)))} to ${formatPKR(Math.max(...products.map((p) => p.price)))}. Tell me what you are looking for (for example "kids winter set" or "abaya") and I will list matching styles. Or browse the full shop at /shop.`);
+    return reply(`We have ${products.length} styles across Women, Men, Kids and Shoes — from ${formatPKR(Math.min(...products.map((p) => p.price)))} to ${formatPKR(Math.max(...products.map((p) => p.price)))}. Tell me what you are looking for (for example "kids winter set" or "shoes") and I will list matching styles. Or browse the full shop at /shop.`);
   }
   // --- Sale / discount / offers ---
   if (/(sale|discount|offer|off|deal|cheap|under 999|under 1999)/.test(q)) {

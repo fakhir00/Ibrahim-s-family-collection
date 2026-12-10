@@ -61,7 +61,7 @@ const QA: { q: string; a: React.ReactNode }[] = [
     q: 'How do I choose the right size?',
     a: (
       <>
-        Trousers come in waist sizes 28–36 inches; suits, kurtas and abayas in S, M, L and XL;
+        Trousers come in waist sizes 28–36 inches; suits and kurtas in S, M, L and XL;
         kids wear by age (2–3Y to 8–9Y); shawls and dupattas are one size. The{' '}
         <Link href="/size-guide">Size Guide</Link> explains how to measure, and if you are
         still unsure, call us on <a href="tel:03210066789">0321-0066789</a>.

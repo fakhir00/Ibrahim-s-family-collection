@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     default: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
   },
   description:
-    "Ibrahim's Family Collection — clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    "Ibrahim's Family Collection — clothing for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
   openGraph: {
     type: 'website',
     siteName: "Ibrahim's Family Collection",
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
     description:
-      "Clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+      "Clothing for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
     images: [{ url: HERO_IMAGE, width: 1200, height: 800, alt: "Ibrahim's Family Collection" }],
   },
   twitter: {
     card: 'summary_large_image',
     title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
     description:
-      "Clothing for Men, Women, Kids and Abaya in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+      "Clothing for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
     images: [HERO_IMAGE],
   },
   alternates: {

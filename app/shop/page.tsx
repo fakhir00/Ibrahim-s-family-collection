@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ProductCard, ProductSkeletonGrid, StoreShell } from '@/lib/site';
 import type { Product } from '@/lib/types';
 
-const CATEGORIES = ['Women', 'Men', 'Kids', 'Abaya', 'Shoes'] as const;
+const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;
 
 function ShopInner() {
   const searchParams = useSearchParams();
@@ -56,7 +56,7 @@ function ShopInner() {
           <span className="gold-label">Ibrahim&rsquo;s Family Collection</span>
           <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>Shop All</h1>
           <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
-            The full collection — women, men, kids, abaya and shoes. Cash on Delivery across Pakistan,
+            The full collection — women, men, kids and shoes. Cash on Delivery across Pakistan,
             delivery PKR 250, free on orders over PKR 5,000.
           </p>
         </div>
@@ -69,7 +69,7 @@ function ShopInner() {
             style={{ flex: 1, minWidth: 220 }}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search suits, kurtas, abayas, kids wear…"
+            placeholder="Search suits, kurtas, kids wear…"
             aria-label="Search products"
           />
           <select className="field" style={{ width: 'auto' }} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">

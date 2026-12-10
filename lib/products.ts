@@ -6,7 +6,7 @@ import type { Product, Settings } from './types';
  * owner). The other 23 are plausible sample listings — edit, replace or delete
  * them from the Admin panel (Products tab) or by editing this file.
  * Sample products: p02–p24 (p15–p24 added 2026-11-27 to make the store a
- * full multi-page shop: 3 Women, 3 Men, 2 Kids, 2 Abaya).
+ * full multi-page shop: 3 Women, 3 Men, 2 Kids).
  */
 export const STARTER_PRODUCTS: Product[] = [
   {
@@ -65,20 +65,6 @@ export const STARTER_PRODUCTS: Product[] = [
       'Soft fleece hoodie and trouser set to keep little ones warm. Easy to wash, easy to wear, made for everyday play.',
   },
   {
-    id: 'p05',
-    name: 'Abaya — Plain Black with Gold Stitch Detail',
-    price: 4999,
-    compareAt: 5999,
-    category: 'Abaya',
-    sizes: ['S', 'M', 'L', 'XL'],
-    colours: ['Black'],
-    stock: 12,
-    image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80&auto=format&fit=crop',
-    badge: 'New',
-    description:
-      'Elegant plain black abaya in flowing nidha fabric with a fine gold stitch along the sleeves. Modest, comfortable and easy to carry.',
-  },
-  {
     id: 'p06',
     name: "Women's Printed Lawn Suit — 2 Piece",
     price: 1999,
@@ -115,20 +101,6 @@ export const STARTER_PRODUCTS: Product[] = [
     image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&q=80&auto=format&fit=crop',
     description:
       'A pretty embroidered frock for parties and family gatherings. Soft lining inside so it never itches.',
-  },
-  {
-    id: 'p09',
-    name: 'Abaya — Embroidered Front, Hijab Included',
-    price: 6499,
-    compareAt: 7999,
-    category: 'Abaya',
-    sizes: ['S', 'M', 'L', 'XL'],
-    colours: ['Black', 'Navy'],
-    stock: 8,
-    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80&auto=format&fit=crop',
-    badge: 'Premium',
-    description:
-      'Embroidered-front abaya with a matching hijab included. Flowing fit, premium fabric, made for special occasions.',
   },
   {
     id: 'p10',
@@ -308,34 +280,6 @@ export const STARTER_PRODUCTS: Product[] = [
     badge: 'New',
     description:
       'A cheerful floral party dress for birthdays and family gatherings. Soft lining, twirl-friendly skirt. Sample listing.',
-  },
-  {
-    id: 'p23',
-    name: 'Abaya — Chiffon with Lace Trim',
-    price: 5499,
-    compareAt: 6999,
-    category: 'Abaya',
-    sizes: ['S', 'M', 'L', 'XL'],
-    colours: ['Black', 'Navy'],
-    stock: 9,
-    image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=800&q=80&auto=format&fit=crop',
-    badge: 'New',
-    description:
-      'A flowing chiffon abaya with delicate lace along the sleeves and hem. Light, elegant and modest. Sample listing.',
-  },
-  {
-    id: 'p24',
-    name: 'Abaya — Nidha, Everyday',
-    price: 3999,
-    compareAt: 4999,
-    category: 'Abaya',
-    sizes: ['S', 'M', 'L', 'XL'],
-    colours: ['Black'],
-    stock: 15,
-    image: 'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=800&q=80&auto=format&fit=crop',
-    badge: 'New',
-    description:
-      'An everyday nidha abaya — soft, breathable and easy to wear all day, at home or out. Sample listing.',
   },
 ];
 

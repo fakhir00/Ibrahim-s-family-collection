@@ -28,7 +28,7 @@ export function orgJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      "Family clothing store in Faisalabad since 2015 — Men, Women, Kids and Abaya. Cash on Delivery across Pakistan.",
+      "Family clothing store in Faisalabad since 2015 — Men, Women and Kids. Cash on Delivery across Pakistan.",
     telephone: '+92-321-0066789',
     email: STORE.email,
     foundingDate: '2015',

@@ -6,7 +6,7 @@ import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Size Guide',
   description:
-    "Size guide for Ibrahim's Family Collection — trousers waist 28–36 inches, suits, kurtas and abayas S–XL, kids 2–3Y to 8–9Y, shoes EU 36–45, plus how to measure.",
+    "Size guide for Ibrahim's Family Collection — trousers waist 28–36 inches, suits and kurtas S–XL, kids 2–3Y to 8–9Y, shoes EU 36–45, plus how to measure.",
   alternates: { canonical: '/size-guide' },
 };
 
@@ -25,11 +25,6 @@ const ROWS: { item: string; sizes: string; notes: string }[] = [
     item: 'Suits, kurtas & shalwar kameez',
     sizes: 'S, M, L, XL',
     notes: 'Women\'s suits, men\'s kurtas and shalwar kameez. Some styles run S–L only — the size list on each product page is the final word.',
-  },
-  {
-    item: 'Abayas',
-    sizes: 'S, M, L, XL',
-    notes: 'All abayas in the collection come in S, M, L and XL.',
   },
   {
     item: 'Sweaters, jackets & tops',
@@ -106,10 +101,10 @@ export default function SizeGuidePage() {
             34 or 36 inches.
           </p>
           <p style={{ color: '#6b6a7d', lineHeight: 1.8, marginTop: 10 }}>
-            <strong style={{ color: '#100f2e' }}>Chest (suits, kurtas, abayas, sweaters):</strong>{' '}
+            <strong style={{ color: '#100f2e' }}>Chest (suits, kurtas, sweaters):</strong>{' '}
             measure around the fullest part of your chest, with your arms relaxed at your sides
             and the tape level. If you are between sizes, choose the larger size — our kurtas
-            and abayas are cut for a comfortable fit.
+            and kurtas are cut for a comfortable fit.
           </p>
           <p style={{ color: '#6b6a7d', lineHeight: 1.8, marginTop: 10 }}>
             <strong style={{ color: '#100f2e' }}>Kids (by age):</strong> choose the age range

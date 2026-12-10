@@ -8,7 +8,7 @@ import { jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Winter Sale',
   description:
-    "Winter Sale at Ibrahim's Family Collection, Faisalabad — discounted suits, kurtas, abayas, kids wear and winter essentials, Cash on Delivery across Pakistan.",
+    "Winter Sale at Ibrahim's Family Collection, Faisalabad — discounted suits, kurtas, kids wear and winter essentials, Cash on Delivery across Pakistan.",
   alternates: { canonical: '/sale' },
 };
 

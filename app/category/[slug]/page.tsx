@@ -5,13 +5,12 @@ import { ProductCard, StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
 import { SITE_URL, jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
 
-const SLUGS = ['women', 'men', 'kids', 'abaya', 'shoes'] as const;
+const SLUGS = ['women', 'men', 'kids', 'shoes'] as const;
 
 const CATEGORY_SLUGS: Record<string, string> = {
   women: 'Women',
   men: 'Men',
   kids: 'Kids',
-  abaya: 'Abaya',
   shoes: 'Shoes',
 };
 
@@ -19,7 +18,6 @@ const CATEGORY_IMAGES: Record<string, string> = {
   Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
   Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
   Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
-  Abaya: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80&auto=format&fit=crop',
   Shoes: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop',
 };
 
@@ -27,7 +25,6 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Women: 'Suits, shawls and winter wear for women — embroidered lawn, khaddar, chiffon and warm wool blends, stitched ready to wear.',
   Men: 'Kurtas, shalwar kameez, sweaters, shawls and winter essentials for men — classic cuts at family-friendly prices.',
   Kids: 'Warm, comfortable clothing for children — winter sets, kurtas, frocks and party wear in soft, easy-wash fabrics.',
-  Abaya: 'Modest abayas in flowing fabrics — plain, embroidered and everyday styles, some with a matching hijab included.',
   Shoes: 'Running shoes, casual sneakers and slip-ons for the family — comfortable everyday styles in sizes EU 36–45.',
 };
 

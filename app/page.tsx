@@ -8,16 +8,15 @@ import { SITE_URL, jsonLdString, orgJsonLd, websiteJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
   description:
-    "Ibrahim's Family Collection — clothing and shoes for Men, Women, Kids and Abaya in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
+    "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
   alternates: { canonical: '/' },
 };
 
-const CATEGORIES = ['Women', 'Men', 'Kids', 'Abaya', 'Shoes'] as const;
+const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;
 const CATEGORY_IMAGES: Record<string, string> = {
   Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
   Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
   Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
-  Abaya: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80&auto=format&fit=crop',
   Shoes: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop',
 };
 
@@ -163,7 +162,7 @@ export default async function Home() {
             <div>
               <h2 style={{ fontSize: 28, color: '#fff' }}>The Full Collection — {products.length} products</h2>
               <p style={{ color: '#cfcfe0', marginTop: 6 }}>
-                Women, men, kids and abaya — search, filter by price and sort. Cash on Delivery across Pakistan.
+                Women, men and kids — search, filter by price and sort. Cash on Delivery across Pakistan.
               </p>
             </div>
             <Link href="/shop" className="btn btn-gold">Browse All Products</Link>

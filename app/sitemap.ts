@@ -21,7 +21,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: 'daily' 
   { path: '/size-guide', priority: 0.7, changeFrequency: 'monthly' },
 ];
 
-const CATEGORIES = ['women', 'men', 'kids', 'abaya', 'shoes'];
+const CATEGORIES = ['women', 'men', 'kids', 'shoes'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

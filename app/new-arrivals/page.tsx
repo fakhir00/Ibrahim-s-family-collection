@@ -7,7 +7,7 @@ import { jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'New Arrivals',
   description:
-    "New arrivals at Ibrahim's Family Collection, Faisalabad — the latest winter styles for Men, Women, Kids and Abaya, Cash on Delivery across Pakistan.",
+    "New arrivals at Ibrahim's Family Collection, Faisalabad — the latest winter styles for Men, Women and Kids, Cash on Delivery across Pakistan.",
   alternates: { canonical: '/new-arrivals' },
 };
 
