@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { colourGalleryToText, colourImagesToText, formatPKR, parseColourGallery, parseColourImages, parseCommaList } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
@@ -51,6 +51,9 @@ export default function AdminPage() {
   const [newPw, setNewPw] = useState('');
   const [pwNote, setPwNote] = useState('');
   const [pwError, setPwError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadNote, setUploadNote] = useState('');
 
   async function refresh() {
     try {
@@ -103,6 +106,62 @@ export default function AdminPage() {
     }
     return [...map.values()].sort((a, b) => b.spent - a.spent);
   }, [orders]);
+
+  // --- Image upload (Dec 2026): the panel used to take images only as
+  // pasted links. The file is resized in the browser (max 1024px, JPEG
+  // q85, white background) so stored images stay small and match the
+  // store's 1024px photo standard, then POSTed to /api/admin/upload,
+  // which saves it in Turso and returns a /api/uploaded-image/... URL
+  // that is filled into the Image URL field below.
+  async function resizeImageFile(file: File): Promise<Blob> {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error('Could not read image'));
+        i.src = url;
+      });
+      const max = 1024;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      return blob ?? file;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function uploadImage(file: File) {
+    setUploading(true);
+    setUploadNote('');
+    try {
+      const blob = await resizeImageFile(file);
+      const fd = new FormData();
+      fd.append('file', blob, 'image.jpg');
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setUploadNote(data.error || 'Upload failed.');
+        return;
+      }
+      setForm({ ...form, image: data.url });
+      setUploadNote(`Uploaded — saved as ${data.url}`);
+    } catch {
+      setUploadNote('Upload failed. Is the server running?');
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function saveProduct(e: React.FormEvent) {
     e.preventDefault();
@@ -314,7 +373,30 @@ export default function AdminPage() {
                 <div><label className="lbl">Sizes (comma separated)</label><input className="field" value={sizesText} onChange={(e) => setSizesText(e.target.value)} placeholder="e.g. S, M, L, XL" /></div>
                 <div><label className="lbl">Colours (comma separated)</label><input className="field" value={coloursText} onChange={(e) => setColoursText(e.target.value)} placeholder="e.g. Black, White" /></div>
                 <div><label className="lbl">Stock</label><input className="field" type="number" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })} /></div>
-                <div><label className="lbl">Image URL</label><input className="field" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://…" /></div>
+                <div>
+                  <label className="lbl">Image URL</label>
+                  <input className="field" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://…" />
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      hidden
+                      onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadImage(f); }}
+                    />
+                    <button className="btn btn-ghost" type="button" disabled={uploading} onClick={() => fileInputRef.current?.click()} style={{ padding: '7px 12px' }}>
+                      {uploading ? 'Uploading…' : 'Upload image'}
+                    </button>
+                    {form.image ? (
+                      <img src={form.image} alt="Main product photo preview" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid #e8e6df' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                    ) : null}
+                    {uploadNote ? (
+                      <span style={{ fontSize: 13, color: '#100f2e' }}>{uploadNote}</span>
+                    ) : (
+                      <span style={{ fontSize: 13, color: '#6b6a7d' }}>Upload a photo instead of pasting a link — it is resized to max 1024px and saved on the store. Copy the URL above to use it in the colour lines too.</span>
+                    )}
+                  </div>
+                </div>
                 <div><label className="lbl">Badge (optional)</label><input className="field" value={form.badge || ''} onChange={(e) => setForm({ ...form, badge: e.target.value })} placeholder="e.g. Winter Sale" /></div>
               </div>
               <div><label className="lbl">Colour photos (optional, one per line: Colour=/image-url) — picking a colour on the product page shows its photo</label><textarea className="field" rows={2} value={imagesText} onChange={(e) => setImagesText(e.target.value)} placeholder={'Chocolate Brown=/api/product-image/bear-jacket-brown\nOlive Green=/api/product-image/bear-jacket-olive'} /></div>
