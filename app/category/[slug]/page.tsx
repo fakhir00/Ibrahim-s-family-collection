@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductCard, StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
-import { SITE_URL, jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, jsonLdString, breadcrumbJsonLd, robotsMetadata } from '@/lib/seo';
 
 const SLUGS = ['women', 'men', 'kids', 'shoes'] as const;
 
@@ -30,12 +30,13 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const category = CATEGORY_SLUGS[params.slug.toLowerCase()];
-  if (!category) return { title: 'Category not found' };
+  if (!category) return { title: 'Category not found', robots: robotsMetadata(true) };
   const catTitle = category === 'Shoes' ? 'Shoes' : `${category} Clothing`;
   return {
     title: catTitle,
     description: `${catTitle} at Ibrahim's Family Collection, Faisalabad — ${CATEGORY_DESCRIPTIONS[category]} Cash on Delivery across Pakistan.`,
     alternates: { canonical: `/category/${params.slug.toLowerCase()}` },
+    robots: robotsMetadata(),
     openGraph: {
       type: 'website',
       siteName: "Ibrahim's Family Collection",

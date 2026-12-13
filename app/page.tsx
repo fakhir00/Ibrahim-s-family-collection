@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
 import { Reveal } from '@/components/Reveal';
 import { getStoreAsync } from '@/lib/store';
-import { SITE_URL, jsonLdString, orgJsonLd, websiteJsonLd } from '@/lib/seo';
+import { SITE_URL, jsonLdString, orgJsonLd, robotsMetadata, websiteJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   // Absolute: the layout template would otherwise append the store name twice.
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description:
     "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
   alternates: { canonical: '/' },
+  robots: robotsMetadata(),
   openGraph: {
     type: 'website',
     siteName: "Ibrahim's Family Collection",

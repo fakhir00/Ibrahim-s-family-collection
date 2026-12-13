@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
-import { SITE_URL, absoluteUrl, jsonLdString, productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, absoluteUrl, jsonLdString, productJsonLd, breadcrumbJsonLd, robotsMetadata } from '@/lib/seo';
 import { productSlug, productUrl } from '@/lib/types';
 import type { Product } from '@/lib/types';
 import ProductDetail from '@/components/ProductDetail';
@@ -34,7 +34,7 @@ function findProduct(products: Product[], param: string): { product: Product; vi
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const store = await getStoreAsync();
   const found = findProduct(store.products, params.id);
-  if (!found) return { title: 'Product not found' };
+  if (!found) return { title: 'Product not found', robots: robotsMetadata(true) };
   const { product } = found;
   const description =
     `${product.name} (${product.category}) — PKR ${product.price.toLocaleString('en-PK')}. ` +
@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     // Search engines truncate around 160 chars; keep the price up front.
     description: description.length > 160 ? `${description.slice(0, 157).trimEnd()}…` : description,
     alternates: { canonical: productUrl(product) },
+    robots: robotsMetadata(),
     openGraph: {
       type: 'website',
       siteName: "Ibrahim's Family Collection",

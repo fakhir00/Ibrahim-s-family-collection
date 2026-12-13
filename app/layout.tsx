@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Fraunces, Public_Sans } from 'next/font/google';
 import './globals.css';
 import { ShopProvider } from '@/lib/site';
-import { SITE_URL } from '@/lib/seo';
+import { SITE_URL, robotsMetadata } from '@/lib/seo';
 
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading', weight: ['500', '600', '700'] });
 const publicSans = Public_Sans({ subsets: ['latin'], variable: '--font-body', weight: ['400', '500', '600', '700', '800'] });
@@ -26,16 +26,9 @@ export const metadata: Metadata = {
     'cash on delivery clothing',
     'clothing store Faisalabad',
   ],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  // Sitewide indexing switch (lib/seo.ts SITE_INDEXABLE, owner order
+  // 2026-12-13): noindex/nofollow everywhere until the owner says index.
+  robots: robotsMetadata(),
   openGraph: {
     type: 'website',
     siteName: "Ibrahim's Family Collection",

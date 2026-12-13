@@ -14,6 +14,48 @@ import { productUrl } from './types';
 // owner (Dec 2026) — pointing canonicals/OG/sitemap there told Google the
 // real site lived somewhere else. ibrahimstore.store (no "s") is not us.
 export const SITE_URL = 'https://ibrahims.store';
+
+/**
+ * SITEWIDE INDEXING SWITCH — owner order 2026-12-13: "Set the site as
+ * no index. None of the pages or the main site should be indexed until
+ * I say so."
+ *
+ * false (current): every page emits robots noindex/nofollow, robots.txt
+ * disallows all crawlers with no sitemap line, sitemap.xml is empty, and
+ * next.config.js adds an X-Robots-Tag: noindex, nofollow header to every
+ * response. The store stays fully usable for direct visitors.
+ *
+ * To restore indexing when the owner says so, flip this ONE flag to true
+ * and redeploy — all of the above revert to the 2026-12-13 SEO setup.
+ * (next.config.js reads this flag from this file, so there is no second
+ * switch to keep in sync.)
+ */
+export const SITE_INDEXABLE = false;
+
+/**
+ * Robots metadata honouring SITE_INDEXABLE. `forceNoindex` is for utility
+ * pages (checkout/wishlist/track) that stay noindex even when the site is
+ * indexable.
+ */
+export function robotsMetadata(forceNoindex = false): Metadata['robots'] {
+  if (!SITE_INDEXABLE || forceNoindex) {
+    return {
+      index: false,
+      follow: false,
+      googleBot: { index: false, follow: false },
+    };
+  }
+  return {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  };
+}
 export const SITE_NAME = "Ibrahim's Family Collection";
 export const HERO_IMAGE =
   'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=1200&q=80&auto=format&fit=crop';
@@ -147,7 +189,7 @@ export function pageMetadata(opts: {
     title: opts.title,
     description: opts.description,
     alternates: { canonical: opts.path },
-    ...(opts.noindex ? { robots: { index: false, follow: false } } : {}),
+    robots: robotsMetadata(opts.noindex),
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,

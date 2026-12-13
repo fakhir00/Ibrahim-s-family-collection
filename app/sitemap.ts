@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProductsAsync } from '@/lib/store';
-import { SITE_URL } from '@/lib/seo';
+import { SITE_INDEXABLE, SITE_URL } from '@/lib/seo';
 import { productUrl } from '@/lib/types';
 
 // Regenerate hourly so products added in the admin appear without a redeploy.
@@ -26,6 +26,11 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: 'daily' 
 const CATEGORIES = ['women', 'men', 'kids', 'shoes'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Owner order 2026-12-13: no indexing until he says so. While
+  // SITE_INDEXABLE is false the sitemap advertises no URLs; flipping the
+  // flag in lib/seo.ts repopulates it.
+  if (!SITE_INDEXABLE) return [];
+
   const routes: MetadataRoute.Sitemap = [
     ...STATIC_ROUTES.map((r) => ({
       url: `${SITE_URL}${r.path === '/' ? '' : r.path}`,
