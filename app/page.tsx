@@ -6,10 +6,28 @@ import { getStoreAsync } from '@/lib/store';
 import { SITE_URL, jsonLdString, orgJsonLd, websiteJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+  // Absolute: the layout template would otherwise append the store name twice.
+  title: { absolute: "Ibrahim's Family Collection — Family Clothing, Faisalabad" },
   description:
     "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
   alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    siteName: "Ibrahim's Family Collection",
+    locale: 'en_PK',
+    url: SITE_URL,
+    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+    description:
+      "Clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
+    images: [{ url: `${SITE_URL}/logo.png`, alt: "Ibrahim's Family Collection" }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+    description:
+      "Clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    images: [`${SITE_URL}/logo.png`],
+  },
 };
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;

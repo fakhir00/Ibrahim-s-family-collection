@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Shipping & Delivery',
   description:
     "Nationwide Cash on Delivery across Pakistan from Ibrahim's Family Collection, Faisalabad. Delivery PKR 250, free on orders over PKR 5,000.",
-  alternates: { canonical: '/shipping' },
-};
+  path: '/shipping',
+});
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

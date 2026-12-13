@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
 import { formatPKR } from '@/lib/types';
-import { jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Winter Sale',
   description:
     "Winter Sale at Ibrahim's Family Collection, Faisalabad — discounted suits, kurtas, kids wear and winter essentials, Cash on Delivery across Pakistan.",
-  alternates: { canonical: '/sale' },
-};
+  path: '/sale',
+});
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

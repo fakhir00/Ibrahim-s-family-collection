@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
-import { SITE_URL, jsonLdString, productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, absoluteUrl, jsonLdString, productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import { productSlug, productUrl } from '@/lib/types';
 import type { Product } from '@/lib/types';
 import ProductDetail from '@/components/ProductDetail';
@@ -36,15 +36,28 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   const found = findProduct(store.products, params.id);
   if (!found) return { title: 'Product not found' };
   const { product } = found;
+  const description =
+    `${product.name} (${product.category}) — PKR ${product.price.toLocaleString('en-PK')}. ` +
+    `${product.description} Cash on Delivery across Pakistan.`;
   return {
-    title: `${product.name} — ${product.price.toLocaleString('en-PK')} PKR`,
-    description: `${product.name} (${product.category}) — PKR ${product.price.toLocaleString('en-PK')}. ${product.description} Cash on Delivery across Pakistan.`,
+    title: `${product.name} — PKR ${product.price.toLocaleString('en-PK')}`,
+    // Search engines truncate around 160 chars; keep the price up front.
+    description: description.length > 160 ? `${description.slice(0, 157).trimEnd()}…` : description,
     alternates: { canonical: productUrl(product) },
     openGraph: {
+      type: 'website',
+      siteName: "Ibrahim's Family Collection",
+      locale: 'en_PK',
       title: product.name,
       description: product.description,
       url: `${SITE_URL}${productUrl(product)}`,
-      images: [{ url: product.image }],
+      images: [{ url: absoluteUrl(product.image), alt: product.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.name,
+      description: product.description,
+      images: [absoluteUrl(product.image)],
     },
   };
 }

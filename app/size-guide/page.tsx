@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Size Guide',
   description:
     "Size guide for Ibrahim's Family Collection — trousers waist 28–36 inches, suits and kurtas S–XL, kids 2–3Y to 8–9Y, shoes EU 36–45, plus how to measure.",
-  alternates: { canonical: '/size-guide' },
-};
+  path: '/size-guide',
+});
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

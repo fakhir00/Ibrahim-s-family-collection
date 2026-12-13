@@ -1,9 +1,24 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
+import { breadcrumbJsonLd, jsonLdString, pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'About Us',
+  description:
+    "Ibrahim's Family Collection — a family clothing and shoes store in Faisalabad since 2015. One store for Men, Women and Kids, Cash on Delivery across Pakistan.",
+  path: '/about',
+});
+
+const CRUMBS = breadcrumbJsonLd([
+  { name: 'Home', path: '/' },
+  { name: 'About Us', path: '/about' },
+]);
 
 export default function AboutPage() {
   return (
     <StoreShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(CRUMBS) }} />
       <section style={{ background: '#100f2e', color: '#fff' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
           <span className="gold-label">Since 2015 · Faisalabad</span>

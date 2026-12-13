@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
-import { jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'New Arrivals',
   description:
     "New arrivals at Ibrahim's Family Collection, Faisalabad — the latest winter styles for Men, Women and Kids, Cash on Delivery across Pakistan.",
-  alternates: { canonical: '/new-arrivals' },
-};
+  path: '/new-arrivals',
+});
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

@@ -7,9 +7,13 @@
  * no invented reviews, testimonials, awards or customer counts.
  */
 
+import type { Metadata } from 'next';
 import { productUrl } from './types';
 
-export const SITE_URL = 'https://ibrahim-s-family-collection.vercel.app';
+// The ONLY canonical domain. The old vercel.app domain was removed by the
+// owner (Dec 2026) — pointing canonicals/OG/sitemap there told Google the
+// real site lived somewhere else. ibrahimstore.store (no "s") is not us.
+export const SITE_URL = 'https://ibrahims.store';
 export const SITE_NAME = "Ibrahim's Family Collection";
 export const HERO_IMAGE =
   'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=1200&q=80&auto=format&fit=crop';
@@ -28,7 +32,9 @@ export function orgJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      "Family clothing store in Faisalabad since 2015 — Men, Women and Kids. Cash on Delivery across Pakistan.",
+      "Family clothing and shoes store in Faisalabad since 2015 — Men, Women and Kids. Cash on Delivery across Pakistan.",
+    logo: `${SITE_URL}/logo.png`,
+    image: `${SITE_URL}/logo.png`,
     telephone: '+92-321-0066789',
     email: STORE.email,
     foundingDate: '2015',
@@ -83,8 +89,11 @@ export function productJsonLd(product: {
     '@type': 'Product',
     name: product.name,
     description: product.description,
-    image: product.image,
+    // Rich results require an absolute image URL; stored photos are relative.
+    image: absoluteUrl(product.image),
     category: product.category,
+    sku: product.id,
+    brand: { '@type': 'Brand', name: SITE_NAME },
     url,
     offers: {
       '@type': 'Offer',
@@ -114,4 +123,45 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
 /** Stringify a JSON-LD object for an inline script tag. */
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data);
+}
+
+/** Absolute URL for a site-relative path (product photos are stored relative). */
+export function absoluteUrl(path: string): string {
+  if (!path) return SITE_URL;
+  return path.startsWith('http') ? path : `${SITE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+/**
+ * Per-page metadata with matching Open Graph + Twitter cards, so shared
+ * links show the page's own title/description instead of the layout's.
+ * `path` is the canonical path, e.g. '/faq'.
+ */
+export function pageMetadata(opts: {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+}): Metadata {
+  const url = `${SITE_URL}${opts.path === '/' ? '' : opts.path}`;
+  return {
+    title: opts.title,
+    description: opts.description,
+    alternates: { canonical: opts.path },
+    ...(opts.noindex ? { robots: { index: false, follow: false } } : {}),
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: 'en_PK',
+      url,
+      title: `${opts.title} — ${SITE_NAME}`,
+      description: opts.description,
+      images: [{ url: `${SITE_URL}/logo.png`, alt: SITE_NAME }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${opts.title} — ${SITE_NAME}`,
+      description: opts.description,
+      images: [`${SITE_URL}/logo.png`],
+    },
+  };
 }

@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service',
   description:
     "Terms for shopping at Ibrahim's Family Collection, Faisalabad — prices in PKR, Cash on Delivery, order confirmation, stock and 7-day in-store exchange.",
-  alternates: { canonical: '/terms' },
-};
+  path: '/terms',
+});
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

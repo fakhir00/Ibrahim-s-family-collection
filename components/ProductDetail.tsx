@@ -181,7 +181,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
                     borderRadius: 10, overflow: 'hidden', background: '#fff', cursor: 'pointer',
                   }}
                 >
-                  <img src={src} alt={combinedShots[i].label} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />
+                  <img src={src} alt={`${product.name} — ${combinedShots[i].label}`} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />
                 </button>
               ))}
             </div>

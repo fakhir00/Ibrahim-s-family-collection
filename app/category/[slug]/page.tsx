@@ -37,10 +37,19 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     description: `${catTitle} at Ibrahim's Family Collection, Faisalabad — ${CATEGORY_DESCRIPTIONS[category]} Cash on Delivery across Pakistan.`,
     alternates: { canonical: `/category/${params.slug.toLowerCase()}` },
     openGraph: {
+      type: 'website',
+      siteName: "Ibrahim's Family Collection",
+      locale: 'en_PK',
       title: `${catTitle} — Ibrahim's Family Collection`,
       description: CATEGORY_DESCRIPTIONS[category],
       url: `${SITE_URL}/category/${params.slug.toLowerCase()}`,
-      images: [{ url: CATEGORY_IMAGES[category] }],
+      images: [{ url: CATEGORY_IMAGES[category], alt: `${catTitle} at Ibrahim's Family Collection` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${catTitle} — Ibrahim's Family Collection`,
+      description: CATEGORY_DESCRIPTIONS[category],
+      images: [CATEGORY_IMAGES[category]],
     },
   };
 }

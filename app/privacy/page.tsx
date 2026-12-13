@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
   description:
     "How Ibrahim's Family Collection uses your name, phone and address to fulfil Cash on Delivery orders — and nothing else. No data is sold.",
-  alternates: { canonical: '/privacy' },
-};
+  path: '/privacy',
+});
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Fraunces, Public_Sans } from 'next/font/google';
 import './globals.css';
 import { ShopProvider } from '@/lib/site';
-import { HERO_IMAGE, SITE_URL } from '@/lib/seo';
+import { SITE_URL } from '@/lib/seo';
 
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading', weight: ['500', '600', '700'] });
 const publicSans = Public_Sans({ subsets: ['latin'], variable: '--font-body', weight: ['400', '500', '600', '700', '800'] });
@@ -14,7 +14,28 @@ export const metadata: Metadata = {
     default: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
   },
   description:
-    "Ibrahim's Family Collection — clothing for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+  keywords: [
+    "Ibrahim's Family Collection",
+    'family clothing Faisalabad',
+    'women clothing Pakistan',
+    'men clothing Pakistan',
+    'kids clothing Pakistan',
+    'shoes Pakistan',
+    'winter clothing Pakistan',
+    'cash on delivery clothing',
+    'clothing store Faisalabad',
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: "Ibrahim's Family Collection",
@@ -22,15 +43,15 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
     description:
-      "Clothing for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
-    images: [{ url: HERO_IMAGE, width: 1200, height: 800, alt: "Ibrahim's Family Collection" }],
+      "Clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    images: [{ url: `${SITE_URL}/logo.png`, alt: "Ibrahim's Family Collection" }],
   },
   twitter: {
     card: 'summary_large_image',
     title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
     description:
-      "Clothing for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
-    images: [HERO_IMAGE],
+      "Clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    images: [`${SITE_URL}/logo.png`],
   },
   alternates: {
     canonical: '/',
