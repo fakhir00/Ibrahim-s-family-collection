@@ -5,20 +5,26 @@ import { getContentOverrides, saveContentAsync } from '@/lib/store';
 
 /**
  * Admin content editor API (Dec 2026).
- *   GET /api/admin/content → { content: { key: savedOverride } }
- *   PUT /api/admin/content { entries: { key: value } } → saves overrides
+ *   GET  /api/admin/content → { content: { key: savedOverride } }
+ *   POST /api/admin/content { entries: { key: value } } → saves overrides
  * Protected by middleware (/api/admin/* requires the admin session).
  * Only known field keys are accepted, values are capped at each field's
  * max length, and saving a field empty or back to its default removes
  * the override. After saving, the whole site is revalidated so the new
  * text shows immediately.
+ *
+ * NOTE: save is POST, not PUT — on this Next 14 deployment a PUT to a
+ * route that also exports GET returns 405 (verified live 2026-12-14;
+ * /api/settings had the same bug). force-dynamic keeps the GET fresh.
  */
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const content = await getContentOverrides();
   return NextResponse.json({ content });
 }
 
-export async function PUT(req: Request) {
+export async function POST(req: Request) {
   try {
     const body = (await req.json()) as { entries?: Record<string, unknown> };
     if (!body.entries || typeof body.entries !== 'object') {

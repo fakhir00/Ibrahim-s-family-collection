@@ -95,7 +95,7 @@ export default function AdminPage() {
     setContentError('');
     try {
       const res = await fetch('/api/admin/content', {
-        method: 'PUT',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ entries }),
       });
@@ -331,7 +331,7 @@ export default function AdminPage() {
     e.preventDefault();
     if (!settingsForm) return;
     const res = await fetch('/api/settings', {
-      method: 'PUT',
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(settingsForm),
     });
