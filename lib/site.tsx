@@ -18,6 +18,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, formatPKR, productUrl } from '@/lib/types';
 import type { Order, Product, Settings } from '@/lib/types';
+import { useContent } from '@/lib/content-context';
+import { fillTemplate } from '@/lib/content';
 import ChatWidget from '@/components/ChatWidget';
 import { useInView } from '@/components/Reveal';
 
@@ -237,18 +239,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 }
 
 /* ---------------- header ---------------- */
-const NAV_LINKS: { label: string; href: string }[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Shop', href: '/shop' },
-  { label: 'Women', href: '/category/women' },
-  { label: 'Men', href: '/category/men' },
-  { label: 'Kids', href: '/category/kids' },
-  { label: 'Shoes', href: '/category/shoes' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+// Labels are editable in the admin Content tab (keys in lib/content.ts).
+const NAV_LINKS: { labelKey: string; href: string }[] = [
+  { labelKey: 'site.navHome', href: '/' },
+  { labelKey: 'site.navShop', href: '/shop' },
+  { labelKey: 'site.navWomen', href: '/category/women' },
+  { labelKey: 'site.navMen', href: '/category/men' },
+  { labelKey: 'site.navKids', href: '/category/kids' },
+  { labelKey: 'site.navShoes', href: '/category/shoes' },
+  { labelKey: 'site.navAbout', href: '/about' },
+  { labelKey: 'site.navContact', href: '/contact' },
 ];
 
 export function SiteHeader() {
+  const c = useContent();
   const { cartCount, wishlist, setDrawerOpen } = useShop();
   const router = useRouter();
   const pathname = usePathname();
@@ -281,7 +285,7 @@ export function SiteHeader() {
   return (
     <>
       <div style={{ background: '#f2f35c', color: '#100f2e', textAlign: 'center', padding: '7px 12px', fontSize: 12.5, fontWeight: 600, letterSpacing: '.03em', lineHeight: 1.4 }}>
-        Winter Sale is on — up to {maxDiscount || 33}% off selected styles &nbsp;·&nbsp; Cash on Delivery across Pakistan
+        {fillTemplate(c('site.announcement'), { discount: maxDiscount || 33 })}
       </div>
       <header className="site-header" style={{ background: '#100f2e', position: 'sticky', top: 0, zIndex: 50, boxShadow: '0 6px 24px rgba(16,15,46,.25)' }}>
         <div className="site-header-row" style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -297,7 +301,7 @@ export function SiteHeader() {
               aria-label="Search products"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search suits, kurtas, kids wear…"
+              placeholder={c('site.searchPlaceholder')}
               style={{ border: 'none', outline: 'none', flex: 1, fontSize: 15, background: 'transparent', minHeight: 32 }}
             />
           </form>
@@ -310,7 +314,7 @@ export function SiteHeader() {
             {wishlist.length > 0 && <span className="header-badge">{wishlist.length}</span>}
           </Link>
           <button className="header-bag-btn" onClick={() => setDrawerOpen(true)} aria-label="Open shopping bag">
-            <Icon d={ICONS.bag} size={20} /> <span>Bag</span>
+            <Icon d={ICONS.bag} size={20} /> <span>{c('site.bagLabel')}</span>
             <span key={bagPop} className={`header-badge${bagPop > 0 ? ' bag-pop' : ''}`}>{cartCount}</span>
           </button>
         </div>
@@ -319,12 +323,12 @@ export function SiteHeader() {
             const active = pathname === l.href || (l.href.startsWith('/category/') && pathname === l.href);
             return (
               <Link key={l.href} href={l.href} className={`nav-link ${active ? 'active' : ''}`}>
-                {l.label}
+                {c(l.labelKey)}
               </Link>
             );
           })}
           <Link href="/track" className={`nav-link nav-track ${pathname === '/track' ? 'active' : ''}`}>
-            Track Order
+            {c('site.navTrack')}
           </Link>
         </nav>
       </header>
@@ -335,6 +339,7 @@ export function SiteHeader() {
 
 /* ---------------- bag drawer ---------------- */
 function BagDrawer() {
+  const c = useContent();
   const { cart, cartCount, subtotal, delivery, total, setQty, drawerOpen, setDrawerOpen } = useShop();
   if (!drawerOpen) return null;
   return (
@@ -342,12 +347,12 @@ function BagDrawer() {
       <div className="overlay" onClick={() => setDrawerOpen(false)} />
       <aside className="drawer" aria-label="Shopping bag">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 20px', borderBottom: '1px solid #e8e6df' }}>
-          <h2 style={{ fontSize: 22 }}>Your Bag ({cartCount})</h2>
+          <h2 style={{ fontSize: 22 }}>{fillTemplate(c('site.bagHeading'), { count: cartCount })}</h2>
           <button className="btn btn-ghost" style={{ padding: '8px 10px' }} onClick={() => setDrawerOpen(false)} aria-label="Close bag"><Icon d={ICONS.x} size={18} /></button>
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 20 }}>
           {cart.length === 0 ? (
-            <p style={{ color: '#6b6a7d' }}>Your bag is empty. Add something cosy from the collection.</p>
+            <p style={{ color: '#6b6a7d' }}>{c('site.bagEmpty')}</p>
           ) : (
             cart.map((line, i) => (
               <div key={`${line.productId}-${line.size}-${line.colour}-${i}`} style={{ display: 'flex', gap: 12, marginBottom: 16, borderBottom: '1px solid #e8e6df', paddingBottom: 14 }}>
@@ -391,8 +396,8 @@ function BagDrawer() {
         </div>
         {cart.length > 0 && (
           <div style={{ padding: 20, borderTop: '1px solid #e8e6df', display: 'grid', gap: 10 }}>
-            <Link href="/checkout" className="btn btn-navy" style={{ width: '100%' }} onClick={() => setDrawerOpen(false)}>Checkout — Cash on Delivery</Link>
-            <button className="btn btn-ghost" onClick={() => setDrawerOpen(false)}>Continue Shopping</button>
+            <Link href="/checkout" className="btn btn-navy" style={{ width: '100%' }} onClick={() => setDrawerOpen(false)}>{c('site.bagCheckout')}</Link>
+            <button className="btn btn-ghost" onClick={() => setDrawerOpen(false)}>{c('site.bagContinue')}</button>
           </div>
         )}
       </aside>
@@ -402,6 +407,7 @@ function BagDrawer() {
 
 /* ---------------- footer ---------------- */
 export function SiteFooter() {
+  const c = useContent();
   const [settings, setSettings] = useState<Settings | null>(null);
   useEffect(() => {
     fetch('/api/settings')
@@ -422,19 +428,19 @@ export function SiteFooter() {
         <div className="footer-trust-inner">
           <span className="footer-trust-item">
             <svg {...trustIcon} aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></svg>
-            Cash on Delivery across Pakistan
+            {c('site.trust1')}
           </span>
           <span className="footer-trust-item">
             <svg {...trustIcon} aria-hidden="true"><path d="M1 8h13v8H1z" /><path d="M14 11h4l3 3v2h-7z" /><circle cx="6" cy="18.5" r="1.8" /><circle cx="17.5" cy="18.5" r="1.8" /></svg>
-            Free delivery over PKR 5,000
+            {c('site.trust2')}
           </span>
           <span className="footer-trust-item">
             <svg {...trustIcon} aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></svg>
-            7-day in-store exchange
+            {c('site.trust3')}
           </span>
           <span className="footer-trust-item">
             <svg {...trustIcon} aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-            Since 2015, Faisalabad
+            {c('site.trust4')}
           </span>
         </div>
       </div>
@@ -442,37 +448,37 @@ export function SiteFooter() {
         <div>
           <img src="/logo.png" alt="Ibrahim's Family Collection logo" width={160} height={61} className="footer-logo" style={{ objectFit: 'contain' }} />
           <p className="footer-tagline">
-            Family clothing for Men, Women and Kids — serving Faisalabad since 2015.
+            {c('site.footerTagline')}
           </p>
-          <Link href="/about" className="footer-link">About Us</Link>
+          <Link href="/about" className="footer-link">{c('site.footerAboutLink')}</Link>
           {facebook && (
             <a href={facebook} target="_blank" rel="noreferrer" className="footer-social">
               <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
-              Follow us — 2,580 followers
+              {c('site.footerFacebookText')}
             </a>
           )}
         </div>
         <nav aria-label="Shop">
-          <h3 className="footer-heading">Shop</h3>
-          <Link href="/shop" className="footer-link">Shop All</Link>
-          <Link href="/category/women" className="footer-link">Women</Link>
-          <Link href="/category/men" className="footer-link">Men</Link>
-          <Link href="/category/kids" className="footer-link">Kids</Link>
-          <Link href="/sale" className="footer-link">Winter Sale</Link>
-          <Link href="/new-arrivals" className="footer-link">New Arrivals</Link>
+          <h3 className="footer-heading">{c('site.footerShopHeading')}</h3>
+          <Link href="/shop" className="footer-link">{c('site.footerShopAll')}</Link>
+          <Link href="/category/women" className="footer-link">{c('site.footerWomen')}</Link>
+          <Link href="/category/men" className="footer-link">{c('site.footerMen')}</Link>
+          <Link href="/category/kids" className="footer-link">{c('site.footerKids')}</Link>
+          <Link href="/sale" className="footer-link">{c('site.footerSale')}</Link>
+          <Link href="/new-arrivals" className="footer-link">{c('site.footerNewArrivals')}</Link>
         </nav>
         <nav aria-label="Help">
-          <h3 className="footer-heading">Help</h3>
-          <Link href="/track" className="footer-link">Track Your Order</Link>
-          <Link href="/contact" className="footer-link">Contact Us</Link>
-          <Link href="/wishlist" className="footer-link">Your Wishlist</Link>
-          <Link href="/faq" className="footer-link">FAQ</Link>
-          <Link href="/size-guide" className="footer-link">Size Guide</Link>
-          <Link href="/shipping" className="footer-link">Shipping &amp; Delivery</Link>
-          <Link href="/returns" className="footer-link">Returns &amp; Exchanges</Link>
+          <h3 className="footer-heading">{c('site.footerHelpHeading')}</h3>
+          <Link href="/track" className="footer-link">{c('site.footerTrack')}</Link>
+          <Link href="/contact" className="footer-link">{c('site.footerContact')}</Link>
+          <Link href="/wishlist" className="footer-link">{c('site.footerWishlist')}</Link>
+          <Link href="/faq" className="footer-link">{c('site.footerFaq')}</Link>
+          <Link href="/size-guide" className="footer-link">{c('site.footerSizeGuide')}</Link>
+          <Link href="/shipping" className="footer-link">{c('site.footerShipping')}</Link>
+          <Link href="/returns" className="footer-link">{c('site.footerReturns')}</Link>
         </nav>
         <div>
-          <h3 className="footer-heading">Visit the Store</h3>
+          <h3 className="footer-heading">{c('site.footerVisitHeading')}</h3>
           <p className="footer-contact">
             {address}
             <br />{hours}
@@ -484,11 +490,11 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Ibrahim&rsquo;s Family Collection · ibrahimsfc.com · Stitched with care in Faisalabad</span>
+        <span>{fillTemplate(c('site.footerBottom'), { year: new Date().getFullYear() })}</span>
         <nav className="footer-legal" aria-label="Legal">
-          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/privacy">{c('site.footerPrivacy')}</Link>
           <span className="footer-dot" aria-hidden="true">·</span>
-          <Link href="/terms">Terms of Service</Link>
+          <Link href="/terms">{c('site.footerTerms')}</Link>
           <span className="footer-dot" aria-hidden="true">·</span>
           <Link href="/admin">Admin</Link>
         </nav>

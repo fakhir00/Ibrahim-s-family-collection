@@ -4,10 +4,14 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { StoreShell } from '@/lib/site';
+import { useContent } from '@/lib/content-context';
+import { fillTemplate } from '@/lib/content';
+import { RichText } from '@/components/RichText';
 import { formatPKR } from '@/lib/types';
 import type { Order } from '@/lib/types';
 
 function TrackInner() {
+  const c = useContent();
   const searchParams = useSearchParams();
   const [id, setId] = useState(searchParams.get('id') || '');
   const [order, setOrder] = useState<Order | null>(null);
@@ -61,10 +65,10 @@ function TrackInner() {
     <div>
       <section style={{ background: '#100f2e', color: '#fff' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 16px' }}>
-          <span className="gold-label">Cash on Delivery</span>
-          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>Track Your Order</h1>
+          <span className="gold-label">{c('track.eyebrow')}</span>
+          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>{c('track.heading')}</h1>
           <p style={{ color: '#cfcfe0', fontSize: 16, marginTop: 8 }}>
-            Enter the order ID from your confirmation — it looks like IFC-ABC123.
+            {c('track.intro')}
           </p>
         </div>
       </section>
@@ -83,21 +87,18 @@ function TrackInner() {
             placeholder="IFC-XXXXXX"
             aria-label="Order ID"
           />
-          <button className="btn btn-navy" type="submit" disabled={looking}>{looking ? 'Looking…' : 'Track Order'}</button>
+          <button className="btn btn-navy" type="submit" disabled={looking}>{looking ? 'Looking…' : c('track.button')}</button>
         </form>
         {error && <p style={{ color: '#c03128', marginTop: 12 }}>{error}</p>}
 
         {searched && !order && (
           <div className="card" style={{ maxWidth: 640, padding: 24, marginTop: 16 }}>
-            <h2 style={{ fontSize: 22 }}>Order not found</h2>
+            <h2 style={{ fontSize: 22 }}>{c('track.notFoundHeading')}</h2>
             <p style={{ color: '#6b6a7d', lineHeight: 1.7, marginTop: 8 }}>
-              We could not find an order with ID <strong style={{ color: '#100f2e' }}>{id.trim().toUpperCase()}</strong>.
-              Please check the ID and try again. If you placed the order in a different browser,
-              it may only be visible on the device you ordered from — and orders can be lost
-              if the store&rsquo;s server restarted, because no permanent database is connected yet.
+              <RichText text={fillTemplate(c('track.notFoundText'), { id: id.trim().toUpperCase() })} />
             </p>
             <p style={{ marginTop: 12, fontSize: 14, color: '#6b6a7d' }}>
-              Need help? Call 0321-0066789 (10 AM–8 PM, Mon–Sat).
+              {c('track.helpLine')}
             </p>
           </div>
         )}

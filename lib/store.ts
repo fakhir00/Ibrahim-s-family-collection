@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { cache as reactCache } from 'react';
 import {
   dbDeleteProduct,
   dbGetAdminPasswordHash,
@@ -6,13 +7,16 @@ import {
   dbGetOrders,
   dbGetProducts,
   dbGetSettings,
+  dbGetSiteContent,
   dbPlaceOrder,
   dbSaveSettings,
+  dbSaveSiteContent,
   dbSetAdminPasswordHash,
   dbUpdateOrderStatus,
   dbUpsertProduct,
   isDbConfigured,
 } from './db';
+import { contentValue } from './content';
 import { DEFAULT_SETTINGS, STARTER_PRODUCTS } from './products';
 import type { Order, Product, Settings } from './types';
 
@@ -194,4 +198,32 @@ export async function setAdminPasswordHashOverride(hash: string): Promise<void> 
     throw new Error('No database connected — cannot store the new password hash.');
   }
   await dbSetAdminPasswordHash(hash);
+}
+
+/**
+ * Editable site content overrides (admin Content tab). Cached per
+ * request so the layout and the page share one DB read. Any failure
+ * (no DB, Turso down) falls back to the defaults in lib/content.ts —
+ * the storefront must never break because content could not load.
+ */
+export const getContentOverrides = reactCache(async (): Promise<Record<string, string>> => {
+  if (!isDbConfigured()) return {};
+  try {
+    return await dbGetSiteContent();
+  } catch {
+    return {};
+  }
+});
+
+/** Server-side content lookup: const c = await getContent(); c('home.heroHeading') */
+export async function getContent(): Promise<(key: string) => string> {
+  const overrides = await getContentOverrides();
+  return (key: string) => contentValue(overrides, key);
+}
+
+export async function saveContentAsync(entries: Record<string, string>): Promise<void> {
+  if (!isDbConfigured()) {
+    throw new Error('No database connected — cannot save content.');
+  }
+  await dbSaveSiteContent(entries);
 }

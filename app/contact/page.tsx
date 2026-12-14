@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { ICONS, Icon, StoreShell } from '@/lib/site';
+import { useContent } from '@/lib/content-context';
 import type { Settings } from '@/lib/types';
 
 export default function ContactPage() {
+  const c = useContent();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -41,11 +43,10 @@ export default function ContactPage() {
     <StoreShell>
       <section style={{ background: '#100f2e', color: '#fff' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
-          <span className="gold-label">We&rsquo;d love to hear from you</span>
-          <h1 style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>Contact Us</h1>
+          <span className="gold-label">{c('contact.eyebrow')}</span>
+          <h1 style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{c('contact.heading')}</h1>
           <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
-            Questions about a product, an order, sizes or exchange? Visit the store, call us,
-            or send a message below.
+            {c('contact.intro')}
           </p>
         </div>
       </section>
@@ -53,7 +54,7 @@ export default function ContactPage() {
       <section style={{ maxWidth: 1180, margin: '0 auto', padding: '36px 16px 48px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24 }}>
           <div>
-            <h2 style={{ fontSize: 26 }}>Visit the Store</h2>
+            <h2 style={{ fontSize: 26 }}>{c('contact.visitHeading')}</h2>
             <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
               {[
                 { icon: ICONS.pin, title: 'Address', text: address },
@@ -73,18 +74,17 @@ export default function ContactPage() {
             {facebook && (
               <p style={{ marginTop: 16 }}>
                 <a href={facebook} target="_blank" rel="noreferrer" style={{ color: '#100f2e', fontWeight: 700 }}>
-                  Follow us on Facebook — 2,580 followers
+                  {c('contact.facebookText')}
                 </a>
               </p>
             )}
             <p style={{ color: '#6b6a7d', fontSize: 14, lineHeight: 1.7, marginTop: 8 }}>
-              Cash on Delivery across Pakistan · Delivery PKR 250 · Free on orders over PKR 5,000 ·
-              7-day exchange in store.
+              {c('contact.deliveryLine')}
             </p>
           </div>
 
           <div className="card" style={{ padding: 24 }}>
-            <h2 style={{ fontSize: 26 }}>Send a Message</h2>
+            <h2 style={{ fontSize: 26 }}>{c('contact.formHeading')}</h2>
             {sent ? (
               <div style={{ marginTop: 16 }}>
                 <span style={{ display: 'inline-flex', color: '#100f2e', background: '#f4efe6', borderRadius: '50%', padding: 12 }}>
@@ -102,20 +102,20 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={submit} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
                 <div>
-                  <label className="lbl" htmlFor="ct-name">Your name</label>
-                  <input id="ct-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" />
+                  <label className="lbl" htmlFor="ct-name">{c('contact.nameLabel')}</label>
+                  <input id="ct-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={c('contact.namePlaceholder')} />
                 </div>
                 <div>
-                  <label className="lbl" htmlFor="ct-phone">Phone (optional)</label>
-                  <input id="ct-phone" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03XX-XXXXXXX" />
+                  <label className="lbl" htmlFor="ct-phone">{c('contact.phoneLabel')}</label>
+                  <input id="ct-phone" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={c('contact.phonePlaceholder')} />
                 </div>
                 <div>
-                  <label className="lbl" htmlFor="ct-msg">Message</label>
-                  <textarea id="ct-msg" className="field" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Ask about a product, an order, sizes, exchange…" />
+                  <label className="lbl" htmlFor="ct-msg">{c('contact.messageLabel')}</label>
+                  <textarea id="ct-msg" className="field" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={c('contact.messagePlaceholder')} />
                 </div>
                 {error && <p style={{ color: '#c03128', fontSize: 14, margin: 0 }}>{error}</p>}
                 <div>
-                  <button className="btn btn-navy" type="submit">Send Message</button>
+                  <button className="btn btn-navy" type="submit">{c('contact.sendButton')}</button>
                 </div>
               </form>
             )}

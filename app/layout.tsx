@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Fraunces, Public_Sans } from 'next/font/google';
 import './globals.css';
 import { ShopProvider } from '@/lib/site';
+import { ContentProvider } from '@/lib/content-context';
+import { getContentOverrides } from '@/lib/store';
 import { SITE_URL, robotsMetadata } from '@/lib/seo';
 
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading', weight: ['500', '600', '700'] });
@@ -55,10 +57,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Editable site content overrides (admin Content tab); falls back to
+  // the defaults in lib/content.ts when the DB is unreachable.
+  const contentOverrides = await getContentOverrides();
   return (
     <html lang="en" className={`${fraunces.variable} ${publicSans.variable}`}>
-      <body><ShopProvider>{children}</ShopProvider></body>
+      <body>
+        <ContentProvider overrides={contentOverrides}>
+          <ShopProvider>{children}</ShopProvider>
+        </ContentProvider>
+      </body>
     </html>
   );
 }

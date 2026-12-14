@@ -4,11 +4,13 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ProductCard, ProductSkeletonGrid, StoreShell } from '@/lib/site';
+import { useContent } from '@/lib/content-context';
 import type { Product } from '@/lib/types';
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;
 
 function ShopInner() {
+  const c = useContent();
   const searchParams = useSearchParams();
   const qParam = searchParams.get('q') || '';
   const [products, setProducts] = useState<Product[]>([]);
@@ -53,11 +55,10 @@ function ShopInner() {
     <div>
       <section style={{ background: '#100f2e', color: '#fff' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '36px 16px' }}>
-          <span className="gold-label">Ibrahim&rsquo;s Family Collection</span>
-          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>Shop All</h1>
+          <span className="gold-label">{c('shop.eyebrow')}</span>
+          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>{c('shop.heading')}</h1>
           <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
-            The full collection — women, men, kids and shoes. Cash on Delivery across Pakistan,
-            delivery PKR 250, free on orders over PKR 5,000.
+            {c('shop.intro')}
           </p>
         </div>
       </section>
@@ -69,12 +70,12 @@ function ShopInner() {
             style={{ flex: 1, minWidth: 220 }}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search suits, kurtas, kids wear…"
+            placeholder={c('shop.searchPlaceholder')}
             aria-label="Search products"
           />
           <select className="field" style={{ width: 'auto' }} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
             <option value="All">All categories</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
           </select>
           <select className="field" style={{ width: 'auto' }} value={priceBand} onChange={(e) => setPriceBand(e.target.value)} aria-label="Filter by price">
             <option value="All">All prices</option>
@@ -93,15 +94,15 @@ function ShopInner() {
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
           <Link href="/shop" className={`chip ${category === 'All' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>All</Link>
-          {CATEGORIES.map((c) => (
-            <Link key={c} href={`/category/${c.toLowerCase()}`} className="chip" style={{ textDecoration: 'none' }}>{c}</Link>
+          {CATEGORIES.map((cat) => (
+            <Link key={cat} href={`/category/${cat.toLowerCase()}`} className="chip" style={{ textDecoration: 'none' }}>{cat}</Link>
           ))}
         </div>
 
         {loading ? (
           <ProductSkeletonGrid count={8} />
         ) : filtered.length === 0 ? (
-          <p style={{ marginTop: 24 }}>No products match — try a different filter or search.</p>
+          <p style={{ marginTop: 24 }}>{c('shop.emptyText')}</p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16, marginTop: 20 }}>
             {filtered.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}

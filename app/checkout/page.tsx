@@ -3,10 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ICONS, Icon, StoreShell, useShop } from '@/lib/site';
+import { useContent } from '@/lib/content-context';
+import { fillTemplate } from '@/lib/content';
+import { RichText } from '@/components/RichText';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, formatPKR } from '@/lib/types';
 import type { Order } from '@/lib/types';
 
 export default function CheckoutPage() {
+  const c = useContent();
   const { cart, subtotal, delivery, total, clearCart } = useShop();
   const [form, setForm] = useState({ customer: '', phone: '', address: '', city: '' });
   const [placing, setPlacing] = useState(false);
@@ -56,9 +60,9 @@ export default function CheckoutPage() {
     <StoreShell>
       <section style={{ background: '#100f2e', color: '#fff' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 16px' }}>
-          <span className="gold-label">Cash on Delivery</span>
-          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>Checkout</h1>
-          <p style={{ color: '#cfcfe0', fontSize: 16, marginTop: 8 }}>Pay in cash when your order arrives. No online payment needed.</p>
+          <span className="gold-label">{c('checkout.eyebrow')}</span>
+          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>{c('checkout.heading')}</h1>
+          <p style={{ color: '#cfcfe0', fontSize: 16, marginTop: 8 }}>{c('checkout.intro')}</p>
         </div>
       </section>
 
@@ -68,11 +72,9 @@ export default function CheckoutPage() {
             <span className="success-check" style={{ display: 'inline-flex', color: '#100f2e', background: '#f4efe6', borderRadius: '50%', padding: 14 }}>
               <Icon d={ICONS.check} size={32} />
             </span>
-            <h2 style={{ fontSize: 28, marginTop: 14 }}>Order placed — thank you!</h2>
+            <h2 style={{ fontSize: 28, marginTop: 14 }}>{c('checkout.successHeading')}</h2>
             <p style={{ color: '#6b6a7d', lineHeight: 1.7 }}>
-              Your order <strong style={{ color: '#100f2e' }}>{placedOrder.id}</strong> is confirmed.
-              Please keep <strong style={{ color: '#100f2e' }}>{formatPKR(placedOrder.total)}</strong> ready —
-              you will pay in cash when it arrives.
+              <RichText text={fillTemplate(c('checkout.successText'), { orderId: placedOrder.id, total: formatPKR(placedOrder.total) })} />
             </p>
             <div style={{ border: '1px solid #e8e6df', borderRadius: 12, padding: 16, textAlign: 'left', marginTop: 16, fontSize: 14, lineHeight: 1.9 }}>
               <div><strong>Order:</strong> {placedOrder.id}</div>
@@ -85,34 +87,34 @@ export default function CheckoutPage() {
               <div><strong>Total (COD):</strong> {formatPKR(placedOrder.total)}</div>
             </div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 20, flexWrap: 'wrap' }}>
-              <Link href={`/track?id=${placedOrder.id}`} className="btn btn-navy">Track This Order</Link>
-              <Link href="/shop" className="btn btn-ghost">Continue Shopping</Link>
+              <Link href={`/track?id=${placedOrder.id}`} className="btn btn-navy">{c('checkout.trackButton')}</Link>
+              <Link href="/shop" className="btn btn-ghost">{c('checkout.continueButton')}</Link>
             </div>
           </div>
         ) : cart.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '32px 0' }}>
-            <p style={{ color: '#6b6a7d', lineHeight: 1.7 }}>Your bag is empty — there is nothing to check out yet.</p>
+            <p style={{ color: '#6b6a7d', lineHeight: 1.7 }}>{c('checkout.emptyText')}</p>
             <p style={{ marginTop: 16 }}>
-              <Link href="/shop" className="btn btn-navy">Browse the shop</Link>
+              <Link href="/shop" className="btn btn-navy">{c('checkout.emptyButton')}</Link>
             </p>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, alignItems: 'start' }}>
             <form onSubmit={placeOrder} className="card" style={{ padding: 24, display: 'grid', gap: 12 }}>
-              <h2 style={{ fontSize: 24 }}>Delivery Details</h2>
-              <div><label className="lbl" htmlFor="ck-name">Full name</label><input id="ck-name" className="field" value={form.customer} onChange={(e) => setForm({ ...form, customer: e.target.value })} placeholder="Your full name" /></div>
-              <div><label className="lbl" htmlFor="ck-phone">Phone</label><input id="ck-phone" className="field" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="03XX-XXXXXXX" /></div>
-              <div><label className="lbl" htmlFor="ck-address">Delivery address</label><textarea id="ck-address" className="field" rows={3} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="House, street, area" /></div>
-              <div><label className="lbl" htmlFor="ck-city">City</label><input id="ck-city" className="field" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Faisalabad" /></div>
+              <h2 style={{ fontSize: 24 }}>{c('checkout.formHeading')}</h2>
+              <div><label className="lbl" htmlFor="ck-name">{c('checkout.nameLabel')}</label><input id="ck-name" className="field" value={form.customer} onChange={(e) => setForm({ ...form, customer: e.target.value })} placeholder={c('checkout.namePlaceholder')} /></div>
+              <div><label className="lbl" htmlFor="ck-phone">{c('checkout.phoneLabel')}</label><input id="ck-phone" className="field" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={c('checkout.phonePlaceholder')} /></div>
+              <div><label className="lbl" htmlFor="ck-address">{c('checkout.addressLabel')}</label><textarea id="ck-address" className="field" rows={3} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder={c('checkout.addressPlaceholder')} /></div>
+              <div><label className="lbl" htmlFor="ck-city">{c('checkout.cityLabel')}</label><input id="ck-city" className="field" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder={c('checkout.cityPlaceholder')} /></div>
               <p style={{ fontSize: 13, color: '#6b6a7d', margin: 0 }}>
-                Cash on Delivery only. Delivery {formatPKR(DELIVERY_FEE)} — free on orders over {formatPKR(FREE_DELIVERY_THRESHOLD)}.
+                {fillTemplate(c('checkout.codNote'), { fee: formatPKR(DELIVERY_FEE), threshold: formatPKR(FREE_DELIVERY_THRESHOLD) })}
               </p>
               {formError && <p style={{ color: '#c03128', fontSize: 14, margin: 0 }}>{formError}</p>}
               <button className="btn btn-gold" type="submit" disabled={placing}>{placing ? 'Placing order…' : `Place Order — ${formatPKR(total)}`}</button>
             </form>
 
             <div className="card" style={{ padding: 24 }}>
-              <h2 style={{ fontSize: 24 }}>Order Summary</h2>
+              <h2 style={{ fontSize: 24 }}>{c('checkout.summaryHeading')}</h2>
               <div style={{ display: 'grid', gap: 12, marginTop: 14 }}>
                 {cart.map((line, i) => (
                   <div key={`${line.productId}-${line.size}-${line.colour}-${i}`} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -133,7 +135,7 @@ export default function CheckoutPage() {
                 </div>
               </div>
               <p style={{ fontSize: 13, color: '#6b6a7d', marginTop: 12 }}>
-                Questions? Call 0321-0066789 (10 AM–8 PM, Mon–Sat).
+                {c('checkout.questionsLine')}
               </p>
             </div>
           </div>

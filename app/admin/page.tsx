@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { colourGalleryToText, colourImagesToText, formatPKR, parseColourGallery, parseColourImages, parseCommaList } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
+import { CONTENT_DEFAULTS, CONTENT_PAGES } from '@/lib/content';
 
-type Tab = 'dashboard' | 'products' | 'orders' | 'customers' | 'settings';
+type Tab = 'dashboard' | 'products' | 'content' | 'orders' | 'customers' | 'settings';
 
 const STATUSES: OrderStatus[] = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
 
@@ -54,6 +55,66 @@ export default function AdminPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadNote, setUploadNote] = useState('');
+  // Content tab: saved overrides from the API (null = not loaded yet),
+  // the working copy being edited, and which page is open.
+  const [contentOverrides, setContentOverrides] = useState<Record<string, string> | null>(null);
+  const [contentValues, setContentValues] = useState<Record<string, string>>({});
+  const [contentPageId, setContentPageId] = useState<string | null>(null);
+  const [contentNote, setContentNote] = useState('');
+  const [contentError, setContentError] = useState('');
+  const [contentBusy, setContentBusy] = useState(false);
+
+  async function loadContent() {
+    try {
+      const res = await fetch('/api/admin/content');
+      if (!res.ok) throw new Error('load failed');
+      const data = (await res.json()) as { content: Record<string, string> };
+      setContentOverrides(data.content);
+      setContentValues({ ...CONTENT_DEFAULTS, ...data.content });
+    } catch {
+      setContentError('Could not load the page content. Please refresh and try again.');
+    }
+  }
+
+  useEffect(() => {
+    if (tab === 'content' && contentOverrides === null) loadContent();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  async function saveContentPage(pageId: string) {
+    const page = CONTENT_PAGES.find((p) => p.id === pageId);
+    if (!page) return;
+    const entries: Record<string, string> = {};
+    for (const section of page.sections) {
+      for (const field of section.fields) {
+        entries[field.key] = contentValues[field.key] ?? field.default;
+      }
+    }
+    setContentBusy(true);
+    setContentNote('');
+    setContentError('');
+    try {
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'Could not update the content.');
+      // Refresh the saved overrides so "edited" markers stay truthful.
+      const fresh = await fetch('/api/admin/content');
+      if (fresh.ok) {
+        const freshData = (await fresh.json()) as { content: Record<string, string> };
+        setContentOverrides(freshData.content);
+        setContentValues({ ...CONTENT_DEFAULTS, ...freshData.content });
+      }
+      setContentNote(`Updated — the ${page.label} now shows the new text on the live site.`);
+    } catch (err) {
+      setContentError(err instanceof Error ? err.message : 'Could not update the content.');
+    } finally {
+      setContentBusy(false);
+    }
+  }
 
   async function refresh() {
     try {
@@ -286,6 +347,7 @@ export default function AdminPage() {
   const tabs: { id: Tab; label: string }[] = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'products', label: 'Products' },
+    { id: 'content', label: 'Content' },
     { id: 'orders', label: 'Orders' },
     { id: 'customers', label: 'Customers' },
     { id: 'settings', label: 'Settings' },
@@ -425,6 +487,129 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {!loading && tab === 'content' && (
+          <div>
+            <h2 style={{ fontSize: 24 }}>Page Content</h2>
+            <p style={{ color: '#6b6a7d', marginTop: 6, maxWidth: 760, lineHeight: 1.7 }}>
+              Edit the text on every page of the site — headings, paragraphs and buttons
+              (products are edited in the Products tab). Open a page, change the text in
+              the boxes, then press <strong>Update</strong> and the live page changes right away.
+              Each box shows its character count and the max that still looks good.
+            </p>
+            {contentError && <p style={{ color: '#c03128', marginTop: 10 }}>{contentError}</p>}
+            {contentNote && <p style={{ color: '#100f2e', fontWeight: 700, marginTop: 10 }}>{contentNote}</p>}
+            {contentOverrides === null ? (
+              <p style={{ marginTop: 16 }}>Loading content…</p>
+            ) : contentPageId === null ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14, marginTop: 18 }}>
+                {CONTENT_PAGES.map((page) => {
+                  const fieldCount = page.sections.reduce((n, s) => n + s.fields.length, 0);
+                  const editedCount = page.sections.reduce(
+                    (n, s) => n + s.fields.filter((fld) => contentOverrides[fld.key] !== undefined).length,
+                    0,
+                  );
+                  return (
+                    <button
+                      key={page.id}
+                      className="card"
+                      style={{ padding: 18, textAlign: 'left', cursor: 'pointer', font: 'inherit' }}
+                      onClick={() => { setContentPageId(page.id); setContentNote(''); setContentError(''); }}
+                    >
+                      <strong style={{ display: 'block', fontSize: 17, color: '#100f2e' }}>{page.label}</strong>
+                      <span style={{ display: 'block', fontSize: 13, color: '#6b6a7d', marginTop: 4 }}>
+                        {page.path} · {fieldCount} text boxes
+                        {editedCount > 0 ? ` · ${editedCount} edited` : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (() => {
+              const page = CONTENT_PAGES.find((p) => p.id === contentPageId);
+              if (!page) return null;
+              const updateButton = (
+                <button
+                  className="btn btn-navy"
+                  disabled={contentBusy}
+                  onClick={() => saveContentPage(page.id)}
+                >
+                  {contentBusy ? 'Updating…' : `Update ${page.label}`}
+                </button>
+              );
+              return (
+                <div style={{ marginTop: 18 }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <button className="btn btn-ghost" onClick={() => { setContentPageId(null); setContentNote(''); setContentError(''); }}>
+                      ← All pages
+                    </button>
+                    <h3 style={{ fontSize: 22 }}>{page.label}</h3>
+                    <span style={{ fontSize: 13, color: '#6b6a7d' }}>{page.path}</span>
+                    <span style={{ marginLeft: 'auto' }}>{updateButton}</span>
+                  </div>
+                  {page.sections.map((section) => (
+                    <div key={section.title} className="card" style={{ padding: 20, marginTop: 16 }}>
+                      <h4 style={{ fontSize: 18, color: '#100f2e' }}>{section.title}</h4>
+                      <div style={{ display: 'grid', gap: 16, marginTop: 14 }}>
+                        {section.fields.map((field) => {
+                          const value = contentValues[field.key] ?? field.default;
+                          const edited = value !== field.default;
+                          return (
+                            <div key={field.key}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                                <label className="lbl" htmlFor={`content-${field.key}`} style={{ marginBottom: 0 }}>
+                                  {field.label}
+                                  {edited && <span style={{ color: '#c03128', fontWeight: 700 }}> · edited</span>}
+                                </label>
+                                <span style={{ fontSize: 12, color: value.length >= field.max ? '#c03128' : '#6b6a7d', fontWeight: 700 }}>
+                                  {value.length} / {field.max} characters
+                                </span>
+                              </div>
+                              {field.multiline ? (
+                                <textarea
+                                  id={`content-${field.key}`}
+                                  className="field"
+                                  rows={Math.min(6, Math.max(2, Math.ceil(value.length / 90)))}
+                                  maxLength={field.max}
+                                  value={value}
+                                  onChange={(e) => setContentValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                                />
+                              ) : (
+                                <input
+                                  id={`content-${field.key}`}
+                                  className="field"
+                                  maxLength={field.max}
+                                  value={value}
+                                  onChange={(e) => setContentValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                                />
+                              )}
+                              <div style={{ display: 'flex', gap: 12, alignItems: 'baseline', flexWrap: 'wrap' }}>
+                                {field.hint && <span style={{ fontSize: 12, color: '#6b6a7d' }}>{field.hint}</span>}
+                                {edited && (
+                                  <button
+                                    type="button"
+                                    style={{ background: 'none', border: 'none', padding: 0, fontSize: 12, color: '#c03128', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                                    onClick={() => setContentValues((v) => ({ ...v, [field.key]: field.default }))}
+                                  >
+                                    Reset to original
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                  <div style={{ marginTop: 18, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {updateButton}
+                    <span style={{ fontSize: 13, color: '#6b6a7d' }}>The live page updates as soon as you press Update.</span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 

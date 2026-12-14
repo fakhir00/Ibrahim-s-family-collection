@@ -94,6 +94,10 @@ export function ensureSchema(): Promise<void> {
           size INTEGER NOT NULL DEFAULT 0,
           created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
+        CREATE TABLE IF NOT EXISTS site_content (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        );
       `);
       // Migration: products created before the per-colour images feature
       // (Dec 2026) lack the `images` column — CREATE TABLE IF NOT EXISTS
@@ -433,4 +437,33 @@ export async function dbGetUploadedImage(name: string): Promise<{ mime: string; 
   const rs = await getClient().execute('SELECT mime, data FROM uploaded_images WHERE name = ?', [name]);
   if (!rs.rows.length) return null;
   return { mime: String(rs.rows[0].mime), data: String(rs.rows[0].data) };
+}
+
+/**
+ * Editable site content (Dec 2026): text overrides edited from the admin
+ * panel's Content tab. Only fields the owner changed are stored; every
+ * other field falls back to its default in lib/content.ts. Saving a
+ * field empty (or back to its default) deletes the override row.
+ */
+export async function dbGetSiteContent(): Promise<Record<string, string>> {
+  await ensureSchema();
+  const rs = await getClient().execute('SELECT key, value FROM site_content');
+  const out: Record<string, string> = {};
+  for (const r of rs.rows) out[String(r.key)] = String(r.value);
+  return out;
+}
+
+export async function dbSaveSiteContent(entries: Record<string, string>): Promise<void> {
+  await ensureSchema();
+  const db = getClient();
+  for (const [key, value] of Object.entries(entries)) {
+    if (value.trim() === '') {
+      await db.execute('DELETE FROM site_content WHERE key = ?', [key]);
+    } else {
+      await db.execute(
+        'INSERT INTO site_content (key, value) VALUES (?,?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+        [key, value],
+      );
+    }
+  }
 }
