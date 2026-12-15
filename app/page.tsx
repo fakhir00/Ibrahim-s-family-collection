@@ -39,13 +39,16 @@ export default async function Home() {
   const c = await getContent();
   const products = store.products;
   const settings = store.settings;
-  const maxDiscount = products.length
-    ? Math.max(...products.map((p) => (p.compareAt && p.compareAt > p.price ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0)))
+  // Out-of-stock products never show on the home page (owner order
+  // 2026-12-15); they still appear in Shop/category pages.
+  const inStock = products.filter((p) => p.stock > 0);
+  const maxDiscount = inStock.length
+    ? Math.max(...inStock.map((p) => (p.compareAt && p.compareAt > p.price ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0)))
     : 0;
   // "Under PKR 999" includes products priced exactly PKR 999 (<=, not <).
-  const under999 = products.filter((p) => p.price <= 999);
-  const under1999 = products.filter((p) => p.price >= 999 && p.price < 1999);
-  const newArrivals = products.filter((p) => p.badge === 'New').slice(0, 8);
+  const under999 = inStock.filter((p) => p.price <= 999);
+  const under1999 = inStock.filter((p) => p.price >= 999 && p.price < 1999);
+  const newArrivals = inStock.filter((p) => p.badge === 'New').slice(0, 8);
   // Hero heading: the last word carries the underline accent.
   const heroHeading = c('home.heroHeading');
   const heroSplit = heroHeading.lastIndexOf(' ');
@@ -133,7 +136,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* New Winter Arrivals */}
+      {/* New Winter Arrivals (hidden when nothing in stock to show) */}
+      {newArrivals.length > 0 && (
       <section style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px 28px' }}>
         <Reveal>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
@@ -145,8 +149,10 @@ export default async function Home() {
           {newArrivals.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
         </div>
       </section>
+      )}
 
-      {/* Under 999 */}
+      {/* Under 999 (hidden when nothing in stock to show) */}
+      {under999.length > 0 && (
       <section id="under999" className="weave" style={{ borderTop: '1px solid #e8e6df', borderBottom: '1px solid #e8e6df' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '30px 16px' }}>
           <Reveal>
@@ -160,8 +166,10 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* Under 1999 */}
+      {/* Under 1999 (hidden when nothing in stock to show) */}
+      {under1999.length > 0 && (
       <section id="under1999" style={{ maxWidth: 1180, margin: '0 auto', padding: '30px 16px' }}>
         <Reveal>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
@@ -173,6 +181,7 @@ export default async function Home() {
           {under1999.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
         </div>
       </section>
+      )}
 
       {/* Shop-all call to action */}
       <section style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 48px' }}>
