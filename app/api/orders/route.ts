@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getOrdersAsync, getProductsAsync, placeOrderAsync } from '@/lib/store';
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from '@/lib/types';
 import type { Order, OrderItem } from '@/lib/types';
@@ -74,6 +75,11 @@ export async function POST(req: Request) {
       const message = err instanceof Error ? err.message : 'Could not place order';
       return NextResponse.json({ error: message }, { status: 400 });
     }
+    // Stock was decremented — refresh the home/shop pages so a product
+    // that just sold out disappears from the home page immediately
+    // (owner rule: out-of-stock never shows on home, automatically).
+    revalidatePath('/');
+    revalidatePath('/shop');
     return NextResponse.json(order, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
