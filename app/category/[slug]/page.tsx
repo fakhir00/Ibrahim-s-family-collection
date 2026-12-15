@@ -15,13 +15,6 @@ const CATEGORY_SLUGS: Record<string, string> = {
   shoes: 'Shoes',
 };
 
-const CATEGORY_IMAGES: Record<string, string> = {
-  Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
-  Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
-  Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
-  Shoes: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop',
-};
-
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Women: 'Suits, shawls and winter wear for women — embroidered lawn, khaddar, chiffon and warm wool blends, stitched ready to wear.',
   Men: 'Kurtas, shalwar kameez, sweaters, shawls and winter essentials for men — classic cuts at family-friendly prices.',
@@ -33,6 +26,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const category = CATEGORY_SLUGS[params.slug.toLowerCase()];
   if (!category) return { title: 'Category not found', robots: robotsMetadata(true) };
   const catTitle = category === 'Shoes' ? 'Shoes' : `${category} Clothing`;
+  // Preview image is editable in admin Content tab; OG needs an absolute URL.
+  const c = await getContent();
+  const preview = c(`category.${params.slug.toLowerCase()}Image`);
+  const previewUrl = preview.startsWith('/') ? `${SITE_URL}${preview}` : preview;
   return {
     title: catTitle,
     description: `${catTitle} at Ibrahim's Family Collection, Faisalabad — ${CATEGORY_DESCRIPTIONS[category]} Cash on Delivery across Pakistan.`,
@@ -45,13 +42,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       title: `${catTitle} — Ibrahim's Family Collection`,
       description: CATEGORY_DESCRIPTIONS[category],
       url: `${SITE_URL}/category/${params.slug.toLowerCase()}`,
-      images: [{ url: CATEGORY_IMAGES[category], alt: `${catTitle} at Ibrahim's Family Collection` }],
+      images: [{ url: previewUrl, alt: `${catTitle} at Ibrahim's Family Collection` }],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${catTitle} — Ibrahim's Family Collection`,
       description: CATEGORY_DESCRIPTIONS[category],
-      images: [CATEGORY_IMAGES[category]],
+      images: [previewUrl],
     },
   };
 }
@@ -68,7 +65,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: category, path: `/category/${slug}` }])) }} />
       <section style={{ position: 'relative', overflow: 'hidden', background: '#100f2e', color: '#fff' }}>
-        <img src={CATEGORY_IMAGES[category]} alt={`${category} clothing`} className="banner-bg" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.25 }} />
+        <img src={c(`category.${slug}Image`)} alt={`${category} clothing`} className="banner-bg" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.25 }} />
         <div style={{ position: 'relative', maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
           <span className="gold-label hero-anim anim-d1">{fillTemplate(c('category.eyebrow'), { category })}</span>
           <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{category}</h1>

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { colourGalleryToText, colourImagesToText, formatPKR, parseColourGallery, parseColourImages, parseCommaList } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
-import { CONTENT_DEFAULTS, CONTENT_PAGES } from '@/lib/content';
+import { CONTENT_DEFAULTS, CONTENT_PAGES, type ContentField } from '@/lib/content';
 
 type Tab = 'dashboard' | 'products' | 'content' | 'orders' | 'customers' | 'settings';
 
@@ -63,6 +63,8 @@ export default function AdminPage() {
   const [contentNote, setContentNote] = useState('');
   const [contentError, setContentError] = useState('');
   const [contentBusy, setContentBusy] = useState(false);
+  const [contentUploadingKey, setContentUploadingKey] = useState('');
+  const [contentUploadNote, setContentUploadNote] = useState<{ key: string; note: string } | null>(null);
 
   async function loadContent() {
     try {
@@ -108,11 +110,36 @@ export default function AdminPage() {
         setContentOverrides(freshData.content);
         setContentValues({ ...CONTENT_DEFAULTS, ...freshData.content });
       }
-      setContentNote(`Updated — the ${page.label} now shows the new text on the live site.`);
+      setContentNote(`Updated — the ${page.label} now shows the new content on the live site.`);
     } catch (err) {
       setContentError(err instanceof Error ? err.message : 'Could not update the content.');
     } finally {
       setContentBusy(false);
+    }
+  }
+
+  // Content image fields (hero, category previews, logo): upload a photo
+  // the same way as product images, sized per field; the returned URL
+  // fills the field and goes live when Update is pressed.
+  async function uploadContentImage(field: ContentField, file: File) {
+    setContentUploadingKey(field.key);
+    setContentUploadNote(null);
+    try {
+      const blob = await resizeImageFile(file, field.imageMaxDim ?? 1200, field.keepPng);
+      const fd = new FormData();
+      fd.append('file', blob, blob.type === 'image/png' ? 'image.png' : 'image.jpg');
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setContentUploadNote({ key: field.key, note: data.error || 'Upload failed.' });
+        return;
+      }
+      setContentValues((v) => ({ ...v, [field.key]: data.url as string }));
+      setContentUploadNote({ key: field.key, note: 'Uploaded — press Update to put it live.' });
+    } catch {
+      setContentUploadNote({ key: field.key, note: 'Upload failed. Is the server running?' });
+    } finally {
+      setContentUploadingKey('');
     }
   }
 
@@ -169,12 +196,12 @@ export default function AdminPage() {
   }, [orders]);
 
   // --- Image upload (Dec 2026): the panel used to take images only as
-  // pasted links. The file is resized in the browser (max 1024px, JPEG
-  // q85, white background) so stored images stay small and match the
-  // store's 1024px photo standard, then POSTed to /api/admin/upload,
-  // which saves it in Turso and returns a /api/uploaded-image/... URL
-  // that is filled into the Image URL field below.
-  async function resizeImageFile(file: File): Promise<Blob> {
+  // pasted links. The file is resized in the browser (product photos:
+  // max 1024px, JPEG q85, white background, matching the store's 1024px
+  // photo standard; content images pass their own max size, and the
+  // logo keeps PNG transparency), then POSTed to /api/admin/upload,
+  // which saves it in Turso and returns a /api/uploaded-image/... URL.
+  async function resizeImageFile(file: File, maxDim = 1024, keepPng = false): Promise<Blob> {
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -183,8 +210,7 @@ export default function AdminPage() {
         i.onerror = () => reject(new Error('Could not read image'));
         i.src = url;
       });
-      const max = 1024;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const w = Math.max(1, Math.round(img.width * scale));
       const h = Math.max(1, Math.round(img.height * scale));
       const canvas = document.createElement('canvas');
@@ -192,10 +218,15 @@ export default function AdminPage() {
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       if (!ctx) return file;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
+      const asPng = keepPng && file.type === 'image/png';
+      if (!asPng) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
       ctx.drawImage(img, 0, 0, w, h);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      const blob = await new Promise<Blob | null>((resolve) =>
+        asPng ? canvas.toBlob(resolve, 'image/png') : canvas.toBlob(resolve, 'image/jpeg', 0.85),
+      );
       return blob ?? file;
     } finally {
       URL.revokeObjectURL(url);
@@ -494,10 +525,12 @@ export default function AdminPage() {
           <div>
             <h2 style={{ fontSize: 24 }}>Page Content</h2>
             <p style={{ color: '#6b6a7d', marginTop: 6, maxWidth: 760, lineHeight: 1.7 }}>
-              Edit the text on every page of the site — headings, paragraphs and buttons
-              (products are edited in the Products tab). Open a page, change the text in
-              the boxes, then press <strong>Update</strong> and the live page changes right away.
-              Each box shows its character count and the max that still looks good.
+              Edit the text and images on every page of the site — headings, paragraphs,
+              buttons, the hero photo and category previews
+              (products are edited in the Products tab). Open a page, change the boxes,
+              then press <strong>Update</strong> and the live page changes right away.
+              Each text box shows its character count and the max that still looks good;
+              image boxes take an upload or a pasted image link.
             </p>
             {contentError && <p style={{ color: '#c03128', marginTop: 10 }}>{contentError}</p>}
             {contentNote && <p style={{ color: '#100f2e', fontWeight: 700, marginTop: 10 }}>{contentNote}</p>}
@@ -520,7 +553,7 @@ export default function AdminPage() {
                     >
                       <strong style={{ display: 'block', fontSize: 17, color: '#100f2e' }}>{page.label}</strong>
                       <span style={{ display: 'block', fontSize: 13, color: '#6b6a7d', marginTop: 4 }}>
-                        {page.path} · {fieldCount} text boxes
+                        {page.path} · {fieldCount} boxes
                         {editedCount > 0 ? ` · ${editedCount} edited` : ''}
                       </span>
                     </button>
@@ -563,11 +596,46 @@ export default function AdminPage() {
                                   {field.label}
                                   {edited && <span style={{ color: '#c03128', fontWeight: 700 }}> · edited</span>}
                                 </label>
-                                <span style={{ fontSize: 12, color: value.length >= field.max ? '#c03128' : '#6b6a7d', fontWeight: 700 }}>
-                                  {value.length} / {field.max} characters
+                                <span style={{ fontSize: 12, color: field.kind !== 'image' && value.length >= field.max ? '#c03128' : '#6b6a7d', fontWeight: 700 }}>
+                                  {field.kind === 'image' ? 'Image' : `${value.length} / ${field.max} characters`}
                                 </span>
                               </div>
-                              {field.multiline ? (
+                              {field.kind === 'image' ? (
+                                <div>
+                                  {value ? (
+                                    <img
+                                      src={value}
+                                      alt={`${field.label} preview`}
+                                      style={{ display: 'block', maxWidth: '100%', maxHeight: 180, objectFit: 'contain', borderRadius: 10, border: '1px solid #e8e6df', background: '#f7f5ef' }}
+                                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                    />
+                                  ) : null}
+                                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                                    <label className="btn btn-ghost" style={{ padding: '7px 12px', cursor: contentUploadingKey === field.key ? 'wait' : 'pointer' }}>
+                                      {contentUploadingKey === field.key ? 'Uploading…' : 'Upload image'}
+                                      <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        hidden
+                                        disabled={contentUploadingKey === field.key}
+                                        onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) uploadContentImage(field, fl); }}
+                                      />
+                                    </label>
+                                    {contentUploadNote?.key === field.key && (
+                                      <span style={{ fontSize: 13, color: '#100f2e', fontWeight: 700 }}>{contentUploadNote.note}</span>
+                                    )}
+                                  </div>
+                                  <input
+                                    id={`content-${field.key}`}
+                                    className="field"
+                                    style={{ marginTop: 8 }}
+                                    maxLength={field.max}
+                                    value={value}
+                                    placeholder="…or paste an image link (https://…)"
+                                    onChange={(e) => setContentValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                                  />
+                                </div>
+                              ) : field.multiline ? (
                                 <textarea
                                   id={`content-${field.key}`}
                                   className="field"

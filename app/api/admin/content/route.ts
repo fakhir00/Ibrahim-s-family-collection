@@ -45,6 +45,18 @@ export async function POST(req: Request) {
           { status: 400 },
         );
       }
+      // Image fields must hold an image link (uploaded path or full URL).
+      if (
+        field.kind === 'image' &&
+        raw.trim() !== '' &&
+        raw !== field.default &&
+        !/^(https?:\/\/|\/)/.test(raw.trim())
+      ) {
+        return NextResponse.json(
+          { error: `"${field.label}" must be an image link starting with https:// or an uploaded image.` },
+          { status: 400 },
+        );
+      }
       // Saving the default text (or empty) clears the override.
       entries[key] = raw.trim() === '' || raw === field.default ? '' : raw;
     }

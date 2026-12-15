@@ -21,6 +21,12 @@ export interface ContentField {
   max: number;
   multiline?: boolean;
   hint?: string;
+  /** 'image' fields hold an image URL and render a preview + upload button in admin. */
+  kind?: 'image';
+  /** Longest side (px) an uploaded image is resized to in the browser. */
+  imageMaxDim?: number;
+  /** Keep PNG transparency on upload (logo) instead of flattening to JPEG. */
+  keepPng?: boolean;
 }
 
 export interface ContentSection {
@@ -39,6 +45,10 @@ function f(key: string, label: string, def: string, max: number, opts?: { multil
   return { key, label, default: def, max, multiline: opts?.multiline, hint: opts?.hint };
 }
 
+function img(key: string, label: string, def: string, opts: { imageMaxDim: number; hint: string; keepPng?: boolean }): ContentField {
+  return { key, label, default: def, max: 500, kind: 'image', imageMaxDim: opts.imageMaxDim, keepPng: opts.keepPng, hint: opts.hint };
+}
+
 const LINK_HINT = 'Links: [text](/page) · Bold: **text**';
 
 export const CONTENT_PAGES: ContentPage[] = [
@@ -50,6 +60,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Hero',
         fields: [
+          img('home.heroImage', 'Hero background image', 'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=2000&q=85&auto=format&fit=crop', { imageMaxDim: 1920, hint: 'The big photo behind the hero card. Wide photo works best, at least 1600px wide. Upload a photo or paste an image link, then press Update.' }),
           f('home.heroEyebrow', 'Hero eyebrow (small label above heading)', 'Winter Collection · Faisalabad', 40),
           f('home.heroHeading', 'Hero heading (H1)', 'Cozy. Simple. Winter.', 40, { hint: 'The last word is underlined.' }),
           f('home.heroText', 'Hero paragraph', 'Quality clothing for the whole family — women, men and kids — at prices that respect your budget. Serving families since 2015.', 220, { multiline: true }),
@@ -150,6 +161,15 @@ export const CONTENT_PAGES: ContentPage[] = [
           f('category.stylesLine', 'Styles line', '{count} styles · Cash on Delivery', 50, { hint: '{count} = products in the category.' }),
           f('category.shopAllLink', 'Shop-all link', 'Shop All →', 20),
           f('category.emptyText', 'Empty category text', 'No products in this category yet.', 80),
+        ],
+      },
+      {
+        title: 'Category preview images',
+        fields: [
+          img('category.womenImage', 'Women preview image', 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Women tile and the Women page banner. Landscape photo, at least 800px wide.' }),
+          img('category.menImage', 'Men preview image', 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Men tile and the Men page banner. Landscape photo, at least 800px wide.' }),
+          img('category.kidsImage', 'Kids preview image', 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Kids tile and the Kids page banner. Landscape photo, at least 800px wide.' }),
+          img('category.shoesImage', 'Shoes preview image', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Shoes tile and the Shoes page banner. Landscape photo, at least 800px wide.' }),
         ],
       },
     ],
@@ -622,6 +642,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Header',
         fields: [
+          img('site.logoImage', 'Logo image', '/logo.png', { imageMaxDim: 600, keepPng: true, hint: 'Shown in the header and footer. A transparent PNG works best.' }),
           f('site.announcement', 'Announcement bar (yellow strip)', 'Winter Sale is on — up to {discount}% off selected styles · Cash on Delivery across Pakistan', 120, { hint: '{discount} = biggest sale % right now.' }),
           f('site.searchPlaceholder', 'Search box placeholder', 'Search suits, kurtas, kids wear…', 50),
           f('site.bagLabel', 'Bag button label', 'Bag', 14),

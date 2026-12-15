@@ -33,12 +33,6 @@ export const metadata: Metadata = {
 };
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;
-const CATEGORY_IMAGES: Record<string, string> = {
-  Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
-  Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
-  Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
-  Shoes: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop',
-};
 
 export default async function Home() {
   const store = await getStoreAsync();
@@ -65,7 +59,7 @@ export default async function Home() {
       {/* Hero — full-bleed background photo, white card on the left */}
       <section className="hero-full">
         <img
-          src="https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=2000&q=85&auto=format&fit=crop"
+          src={c('home.heroImage')}
           alt="Woman in a winter dress — Ibrahim's Family Collection"
           className="hero-full-bg"
         />
@@ -127,7 +121,7 @@ export default async function Home() {
             <Reveal key={cat} delay={i * 80}>
               <Link href={`/category/${cat.toLowerCase()}`} className="cat-tile" style={{ textDecoration: 'none' }}>
                 <div className="card" style={{ padding: 0 }}>
-                  <img src={CATEGORY_IMAGES[cat]} alt={cat + ' clothing'} style={{ width: '100%', height: 190, objectFit: 'cover' }} />
+                  <img src={c(`category.${cat.toLowerCase()}Image`)} alt={cat + ' clothing'} style={{ width: '100%', height: 190, objectFit: 'cover' }} />
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
                     <span className="serif cat-name" style={{ fontSize: 20, fontWeight: 700 }}>{cat}</span>
                     <span className="gold-label">{products.filter((p) => p.category === cat).length} styles</span>
