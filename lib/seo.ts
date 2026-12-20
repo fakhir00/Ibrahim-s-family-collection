@@ -16,21 +16,25 @@ import { productUrl } from './types';
 export const SITE_URL = 'https://ibrahims.store';
 
 /**
- * SITEWIDE INDEXING SWITCH — owner order 2026-12-13: "Set the site as
- * no index. None of the pages or the main site should be indexed until
- * I say so."
+ * SITEWIDE INDEXING SWITCH — owner order 2026-12-13 set the site noindex
+ * ("None of the pages or the main site should be indexed until I say so");
+ * owner order 2026-12-20 reversed it: "Now set the whole site, whole
+ * store, as index."
  *
- * false (current): every page emits robots noindex/nofollow, robots.txt
- * disallows all crawlers with no sitemap line, sitemap.xml is empty, and
- * next.config.js adds an X-Robots-Tag: noindex, nofollow header to every
- * response. The store stays fully usable for direct visitors.
+ * true (current): pages emit robots index/follow, robots.txt allows
+ * crawling (disallowing only /admin and /api/) and advertises the
+ * sitemap, sitemap.xml lists static + category + live product URLs, and
+ * next.config.js adds no X-Robots-Tag header. Utility pages
+ * (checkout/wishlist/track) stay noindex via forceNoindex.
  *
- * To restore indexing when the owner says so, flip this ONE flag to true
- * and redeploy — all of the above revert to the 2026-12-13 SEO setup.
+ * To go noindex again, flip this ONE flag to false and redeploy — every
+ * page emits robots noindex/nofollow, robots.txt disallows all crawlers
+ * with no sitemap line, sitemap.xml is empty, and next.config.js adds an
+ * X-Robots-Tag: noindex, nofollow header to every response.
  * (next.config.js reads this flag from this file, so there is no second
  * switch to keep in sync.)
  */
-export const SITE_INDEXABLE = false;
+export const SITE_INDEXABLE = true;
 
 /**
  * Robots metadata honouring SITE_INDEXABLE. `forceNoindex` is for utility
