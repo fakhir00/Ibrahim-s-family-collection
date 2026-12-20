@@ -1,18 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
-import { getContent, getStoreAsync } from '@/lib/store';
+import { getContent, getStoreAsync, getPageMetadata } from '@/lib/store';
 import { fillTemplate } from '@/lib/content';
 import { RichText } from '@/components/RichText';
 import { formatPKR } from '@/lib/types';
-import { jsonLdString, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Winter Sale',
-  description:
-    "Winter Sale at Ibrahim's Family Collection, Faisalabad — discounted suits, kurtas, kids wear and winter essentials, Cash on Delivery across Pakistan.",
-  path: '/sale',
-});
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata('sale', { path: '/sale' });
+}
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

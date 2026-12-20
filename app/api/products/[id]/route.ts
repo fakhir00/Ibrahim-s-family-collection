@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { deleteProductAsync, getProductsAsync, saveProductAsync } from '@/lib/store';
-import { parseColourGallery, parseColourImages, parseCommaList, productUrl, slugify } from '@/lib/types';
+import { parseColourGallery, parseColourImages, parseCommaList, productUrl, slugify, validateSchemaMarkup } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -22,6 +22,13 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     if (body.colours !== undefined) updated.colours = parseCommaList(body.colours);
     if (body.images !== undefined) updated.images = parseColourImages(body.images);
     if (body.gallery !== undefined) updated.gallery = parseColourGallery(body.gallery);
+    if (body.schemaMarkup !== undefined) {
+      const schema = validateSchemaMarkup(body.schemaMarkup);
+      if ('error' in schema) {
+        return NextResponse.json({ error: schema.error }, { status: 400 });
+      }
+      updated.schemaMarkup = schema.value || undefined;
+    }
     // Keep the URL in step with the name: a renamed product gets a fresh
     // slug from its new name (Dec 4, 2026 — the owner wants supplier codes
     // out of both the title and the URL). An explicit slug in the body wins.

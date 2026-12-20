@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { StoreShell } from '@/lib/site';
 import { getStoreAsync } from '@/lib/store';
-import { SITE_URL, absoluteUrl, jsonLdString, productJsonLd, breadcrumbJsonLd, robotsMetadata } from '@/lib/seo';
+import { SITE_URL, absoluteUrl, customSchemaString, jsonLdString, productJsonLd, breadcrumbJsonLd, robotsMetadata } from '@/lib/seo';
 import { productSlug, productUrl } from '@/lib/types';
 import type { Product } from '@/lib/types';
 import ProductDetail from '@/components/ProductDetail';
@@ -74,7 +74,9 @@ export default async function ProductPage({ params }: { params: { id: string } }
 
   return (
     <StoreShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productJsonLd(product)) }} />
+      {/* Custom schema markup from the admin Products tab replaces the
+          default Product schema when set; empty keeps the default. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: customSchemaString(product.schemaMarkup) ?? jsonLdString(productJsonLd(product)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: product.category, path: `/category/${product.category.toLowerCase()}` }, { name: product.name, path: productUrl(product) }])) }} />
       <ProductDetail product={product} related={related} />
     </StoreShell>

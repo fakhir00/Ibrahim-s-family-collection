@@ -25,29 +25,33 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const category = CATEGORY_SLUGS[params.slug.toLowerCase()];
   if (!category) return { title: 'Category not found', robots: robotsMetadata(true) };
-  const catTitle = category === 'Shoes' ? 'Shoes' : `${category} Clothing`;
-  // Preview image is editable in admin Content tab; OG needs an absolute URL.
+  // Meta title/description editable in admin Content tab (Meta Tags box,
+  // {category} / {categoryDescription} filled per category). Preview
+  // image is editable there too; OG needs an absolute URL.
   const c = await getContent();
+  const vars = { category, categoryDescription: CATEGORY_DESCRIPTIONS[category] };
+  const catTitle = fillTemplate(c('category.metaTitle'), vars);
+  const metaDescription = fillTemplate(c('category.metaDescription'), vars);
   const preview = c(`category.${params.slug.toLowerCase()}Image`);
   const previewUrl = preview.startsWith('/') ? `${SITE_URL}${preview}` : preview;
   return {
     title: catTitle,
-    description: `${catTitle} at Ibrahim's Family Collection, Faisalabad — ${CATEGORY_DESCRIPTIONS[category]} Cash on Delivery across Pakistan.`,
+    description: metaDescription,
     alternates: { canonical: `/category/${params.slug.toLowerCase()}` },
     robots: robotsMetadata(),
     openGraph: {
       type: 'website',
       siteName: "Ibrahim's Family Collection",
       locale: 'en_PK',
-      title: `${catTitle} — Ibrahim's Family Collection`,
-      description: CATEGORY_DESCRIPTIONS[category],
+      title: catTitle.includes("Ibrahim's Family Collection") ? catTitle : `${catTitle} — Ibrahim's Family Collection`,
+      description: metaDescription,
       url: `${SITE_URL}/category/${params.slug.toLowerCase()}`,
       images: [{ url: previewUrl, alt: `${catTitle} at Ibrahim's Family Collection` }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${catTitle} — Ibrahim's Family Collection`,
-      description: CATEGORY_DESCRIPTIONS[category],
+      title: catTitle.includes("Ibrahim's Family Collection") ? catTitle : `${catTitle} — Ibrahim's Family Collection`,
+      description: metaDescription,
       images: [previewUrl],
     },
   };

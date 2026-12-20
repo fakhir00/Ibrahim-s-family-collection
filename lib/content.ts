@@ -716,6 +716,125 @@ export const CONTENT_PAGES: ContentPage[] = [
   },
 ];
 
+
+/**
+ * Meta Tags (owner order 2026-12-20): every page listed in the Content
+ * tab gets a "Meta Tags" box with editable meta title + meta description.
+ * Defaults are the metadata each page already shipped with; saving empty
+ * or back to the default clears the override like every other field.
+ * Pages read these via getPageMetadata() in lib/store.ts (category pages
+ * fill {category} / {categoryDescription} per category). The 'site'
+ * entry is the sitewide default used by the root layout for any page
+ * without its own metadata.
+ */
+const META_DEFAULTS: Record<string, { title: string; description: string; hint?: string }> = {
+  home: {
+    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+    description:
+      "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
+  },
+  shop: {
+    title: 'Shop All',
+    description:
+      "Shop clothing and shoes for Men, Women and Kids at Ibrahim's Family Collection, Faisalabad — winter wear, suits, kurtas and sneakers, Cash on Delivery across Pakistan.",
+  },
+  category: {
+    title: '{category} Clothing',
+    description:
+      "{category} Clothing at Ibrahim's Family Collection, Faisalabad — {categoryDescription} Cash on Delivery across Pakistan.",
+    hint: '{category} = Women, Men, Kids or Shoes · {categoryDescription} = that category\'s description above. One box covers all four category pages.',
+  },
+  about: {
+    title: 'About Us',
+    description:
+      "Ibrahim's Family Collection — a family clothing and shoes store in Faisalabad since 2015. One store for Men, Women and Kids, Cash on Delivery across Pakistan.",
+  },
+  contact: {
+    title: 'Contact Us',
+    description:
+      "Contact Ibrahim's Family Collection, ABC Road, Near Ideal Bakery, Gulfishan Colony, Faisalabad. Call or WhatsApp 0321-0066789, email info@ibrahimsfc.com. Open 10 AM–8 PM, Monday to Saturday.",
+  },
+  faq: {
+    title: 'Frequently Asked Questions',
+    description:
+      "Answers about Ibrahim's Family Collection — delivery charges, Cash on Delivery, tracking your order, exchanges, sizing and how to contact the Faisalabad store.",
+  },
+  'size-guide': {
+    title: 'Size Guide',
+    description:
+      "Size guide for Ibrahim's Family Collection — trousers waist 28–36 inches, suits and kurtas S–XL, kids 2–3Y to 8–9Y, shoes EU 36–45, plus how to measure.",
+  },
+  sale: {
+    title: 'Winter Sale',
+    description:
+      "Winter Sale at Ibrahim's Family Collection, Faisalabad — discounted suits, kurtas, kids wear and winter essentials, Cash on Delivery across Pakistan.",
+  },
+  'new-arrivals': {
+    title: 'New Arrivals',
+    description:
+      "New arrivals at Ibrahim's Family Collection, Faisalabad — the latest winter styles for Men, Women and Kids, Cash on Delivery across Pakistan.",
+  },
+  shipping: {
+    title: 'Shipping & Delivery',
+    description:
+      "Nationwide Cash on Delivery across Pakistan from Ibrahim's Family Collection, Faisalabad. Delivery PKR 250, free on orders over PKR 5,000.",
+  },
+  returns: {
+    title: 'Returns & Exchanges',
+    description:
+      "7-day in-store exchange at Ibrahim's Family Collection, Faisalabad — wrong size or faulty item, unworn and unwashed, with your order ID. Exchange or store credit, no cash refunds on COD orders.",
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    description:
+      "How Ibrahim's Family Collection uses your name, phone and address to fulfil Cash on Delivery orders — and nothing else. No data is sold.",
+  },
+  terms: {
+    title: 'Terms of Service',
+    description:
+      "Terms for shopping at Ibrahim's Family Collection, Faisalabad — prices in PKR, Cash on Delivery, order confirmation, stock and 7-day in-store exchange.",
+  },
+  track: {
+    title: 'Track Your Order',
+    description:
+      "Track your Ibrahim's Family Collection order with your order ID and phone number.",
+  },
+  checkout: {
+    title: 'Checkout',
+    description:
+      "Checkout at Ibrahim's Family Collection — Cash on Delivery across Pakistan, delivery PKR 250, free on orders over PKR 5,000.",
+  },
+  wishlist: {
+    title: 'Your Wishlist',
+    description: "Your saved items at Ibrahim's Family Collection.",
+  },
+  site: {
+    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
+    description:
+      "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
+    hint: 'Sitewide default meta tags — used on any page that does not set its own.',
+  },
+};
+
+for (const page of CONTENT_PAGES) {
+  const meta = META_DEFAULTS[page.id];
+  if (!meta) continue;
+  // Field-key prefix of this page (home, shop, sizeGuide, newArrivals, …).
+  const prefix = page.sections[0].fields[0].key.split('.')[0];
+  page.sections.push({
+    title: 'Meta Tags',
+    fields: [
+      f(`${prefix}.metaTitle`, 'Meta title (browser tab / Google heading)', meta.title, 120, {
+        hint: meta.hint ?? 'Shown in the browser tab and as the Google result heading. The store name is added after it on most pages.',
+      }),
+      f(`${prefix}.metaDescription`, 'Meta description (Google / share preview text)', meta.description, 320, {
+        multiline: true,
+        hint: 'Shown under the heading in Google results and when the page link is shared. Around 150 characters displays best.',
+      }),
+    ],
+  });
+}
+
 /** key -> field definition, for validation and defaults. */
 export const CONTENT_FIELDS: Record<string, ContentField> = {};
 for (const page of CONTENT_PAGES) {

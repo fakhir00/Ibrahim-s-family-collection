@@ -59,7 +59,8 @@ export function ensureSchema(): Promise<void> {
           images TEXT NOT NULL DEFAULT '{}',
           gallery TEXT NOT NULL DEFAULT '{}',
           badge TEXT,
-          description TEXT NOT NULL DEFAULT ''
+          description TEXT NOT NULL DEFAULT '',
+          schema_markup TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS orders (
           id TEXT PRIMARY KEY,
@@ -115,6 +116,13 @@ export function ensureSchema(): Promise<void> {
       }
       try {
         await db.execute(`ALTER TABLE products ADD COLUMN slug TEXT NOT NULL DEFAULT ''`);
+      } catch {
+        /* column already exists */
+      }
+      // Custom per-product JSON-LD schema markup (admin Products tab,
+      // owner order 2026-12-20); empty = default product schema.
+      try {
+        await db.execute(`ALTER TABLE products ADD COLUMN schema_markup TEXT NOT NULL DEFAULT ''`);
       } catch {
         /* column already exists */
       }
@@ -234,6 +242,7 @@ function rowToProduct(r: Record<string, unknown>): Product {
     gallery: asStringArrayMap(r.gallery),
     badge: r.badge == null ? undefined : String(r.badge),
     description: String(r.description ?? ''),
+    schemaMarkup: String(r.schema_markup ?? '') || undefined,
   };
 }
 
@@ -297,14 +306,15 @@ export async function dbUpsertProduct(p: Product): Promise<void> {
   while (used.has(slug)) slug = `${base}-${n++}`;
   p.slug = slug;
   await getClient().execute(
-    `INSERT INTO products (id, slug, name, price, compare_at, category, sizes, colours, stock, image, images, gallery, badge, description)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `INSERT INTO products (id, slug, name, price, compare_at, category, sizes, colours, stock, image, images, gallery, badge, description, schema_markup)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT (id) DO UPDATE SET
        slug = excluded.slug, name = excluded.name, price = excluded.price, compare_at = excluded.compare_at,
        category = excluded.category, sizes = excluded.sizes, colours = excluded.colours,
        stock = excluded.stock, image = excluded.image, images = excluded.images,
-       gallery = excluded.gallery, badge = excluded.badge, description = excluded.description`,
-    [p.id, slug, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description],
+       gallery = excluded.gallery, badge = excluded.badge, description = excluded.description,
+       schema_markup = excluded.schema_markup`,
+    [p.id, slug, p.name, p.price, p.compareAt ?? null, p.category, JSON.stringify(p.sizes), JSON.stringify(p.colours), p.stock, p.image, JSON.stringify(p.images ?? {}), JSON.stringify(p.gallery ?? {}), p.badge ?? null, p.description, p.schemaMarkup ?? ''],
   );
 }
 

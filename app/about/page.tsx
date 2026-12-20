@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { getContent } from '@/lib/store';
+import { getContent, getPageMetadata } from '@/lib/store';
 import { RichText } from '@/components/RichText';
-import { breadcrumbJsonLd, jsonLdString, pageMetadata } from '@/lib/seo';
+import { breadcrumbJsonLd, jsonLdString } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'About Us',
-  description:
-    "Ibrahim's Family Collection — a family clothing and shoes store in Faisalabad since 2015. One store for Men, Women and Kids, Cash on Delivery across Pakistan.",
-  path: '/about',
-});
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata('about', { path: '/about' });
+}
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
-import { getContent, getStoreAsync } from '@/lib/store';
+import { getContent, getStoreAsync, getPageMetadata } from '@/lib/store';
 import { RichText } from '@/components/RichText';
-import { jsonLdString, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'New Arrivals',
-  description:
-    "New arrivals at Ibrahim's Family Collection, Faisalabad — the latest winter styles for Men, Women and Kids, Cash on Delivery across Pakistan.",
-  path: '/new-arrivals',
-});
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata('newArrivals', { path: '/new-arrivals' });
+}
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

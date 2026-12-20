@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { getContent } from '@/lib/store';
+import { getContent, getPageMetadata } from '@/lib/store';
 import { RichText } from '@/components/RichText';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Returns & Exchanges',
-  description:
-    "7-day in-store exchange at Ibrahim's Family Collection, Faisalabad — wrong size or faulty item, unworn and unwashed, with your order ID. Exchange or store credit, no cash refunds on COD orders.",
-  path: '/returns',
-});
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata('returns', { path: '/returns' });
+}
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

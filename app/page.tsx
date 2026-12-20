@@ -2,35 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
 import { Reveal } from '@/components/Reveal';
-import { getContent, getStoreAsync } from '@/lib/store';
+import { getContent, getPageMetadata, getStoreAsync } from '@/lib/store';
 import { fillTemplate } from '@/lib/content';
-import { SITE_URL, jsonLdString, orgJsonLd, robotsMetadata, websiteJsonLd } from '@/lib/seo';
+import { jsonLdString, orgJsonLd, websiteJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  // Absolute: the layout template would otherwise append the store name twice.
-  title: { absolute: "Ibrahim's Family Collection — Family Clothing, Faisalabad" },
-  description:
-    "Ibrahim's Family Collection — clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
-  alternates: { canonical: '/' },
-  robots: robotsMetadata(),
-  openGraph: {
-    type: 'website',
-    siteName: "Ibrahim's Family Collection",
-    locale: 'en_PK',
-    url: SITE_URL,
-    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
-    description:
-      "Clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Winter sale up to 33% off, Cash on Delivery across Pakistan.",
-    images: [{ url: `${SITE_URL}/logo.png`, alt: "Ibrahim's Family Collection" }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Ibrahim's Family Collection — Family Clothing, Faisalabad",
-    description:
-      "Clothing and shoes for Men, Women and Kids in Faisalabad since 2015. Cash on Delivery across Pakistan.",
-    images: [`${SITE_URL}/logo.png`],
-  },
-};
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = await getPageMetadata('home', { path: '/' });
+  // Absolute title: the layout template would otherwise append the store
+  // name twice. OG/Twitter already carry the full edited title.
+  const title = typeof meta.title === 'string' ? meta.title : '';
+  return { ...meta, title: { absolute: title } };
+}
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;
 

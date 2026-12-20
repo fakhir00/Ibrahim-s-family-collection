@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { getContent } from '@/lib/store';
+import { getContent, getPageMetadata } from '@/lib/store';
 import { RichText } from '@/components/RichText';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Shipping & Delivery',
-  description:
-    "Nationwide Cash on Delivery across Pakistan from Ibrahim's Family Collection, Faisalabad. Delivery PKR 250, free on orders over PKR 5,000.",
-  path: '/shipping',
-});
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata('shipping', { path: '/shipping' });
+}
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

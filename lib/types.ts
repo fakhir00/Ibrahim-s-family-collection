@@ -20,6 +20,10 @@ export interface Product {
   gallery?: Record<string, string[]>;
   badge?: string;
   description: string;
+  /** Optional custom JSON-LD schema markup (admin Products tab, owner
+   * order 2026-12-20). When set, it replaces the default Product
+   * structured data on the product page; empty = default schema. */
+  schemaMarkup?: string;
 }
 
 export interface OrderItem {
@@ -182,4 +186,29 @@ export function colourGalleryToText(gallery?: Record<string, string[]>): string 
   return Object.entries(gallery)
     .map(([k, v]) => `${k}=${v.join(' | ')}`)
     .join('\n');
+}
+
+/**
+ * Validate custom schema markup from the admin product form / API.
+ * Accepts a JSON object or an array of JSON objects (JSON-LD). Returns
+ * the normalised JSON string to store, or an error message. Empty input
+ * is valid and means "use the default product schema".
+ */
+export function validateSchemaMarkup(raw: unknown): { value: string } | { error: string } {
+  if (raw === undefined || raw === null) return { value: '' };
+  if (typeof raw !== 'string') return { error: 'Schema markup must be JSON text.' };
+  const text = raw.trim();
+  if (text === '') return { value: '' };
+  if (text.length > 20000) return { error: 'Schema markup is too long (max 20,000 characters).' };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (err) {
+    return { error: `Schema markup is not valid JSON: ${err instanceof Error ? err.message : 'parse error'}` };
+  }
+  const isObject = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v);
+  if (!isObject(parsed) && !(Array.isArray(parsed) && parsed.length > 0 && parsed.every(isObject))) {
+    return { error: 'Schema markup must be a JSON object (or an array of objects), e.g. {"@context":"https://schema.org","@type":"Product",...}.' };
+  }
+  return { value: JSON.stringify(parsed) };
 }

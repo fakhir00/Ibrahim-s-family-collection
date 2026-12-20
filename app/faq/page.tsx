@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StoreShell } from '@/lib/site';
-import { getContent } from '@/lib/store';
+import { getContent, getPageMetadata } from '@/lib/store';
 import { RichText } from '@/components/RichText';
-import { jsonLdString, breadcrumbJsonLd, orgJsonLd, pageMetadata } from '@/lib/seo';
+import { jsonLdString, breadcrumbJsonLd, orgJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Frequently Asked Questions',
-  description:
-    "Answers about Ibrahim's Family Collection — delivery charges, Cash on Delivery, tracking your order, exchanges, sizing and how to contact the Faisalabad store.",
-  path: '/faq',
-});
+// Meta title/description editable in admin Content tab (Meta Tags box).
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata('faq', { path: '/faq' });
+}
 
 const CRUMBS = breadcrumbJsonLd([
   { name: 'Home', path: '/' },

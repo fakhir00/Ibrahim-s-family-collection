@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getProductsAsync, saveProductAsync } from '@/lib/store';
-import { parseColourGallery, parseColourImages, parseCommaList } from '@/lib/types';
+import { parseColourGallery, parseColourImages, parseCommaList, validateSchemaMarkup } from '@/lib/types';
 import type { Product } from '@/lib/types';
 
 export async function GET() {
@@ -16,6 +16,10 @@ export async function POST(req: Request) {
         { error: 'name, price and category are required' },
         { status: 400 },
       );
+    }
+    const schema = validateSchemaMarkup(body.schemaMarkup);
+    if ('error' in schema) {
+      return NextResponse.json({ error: schema.error }, { status: 400 });
     }
     const sizes = parseCommaList(body.sizes);
     const product: Product = {
@@ -32,6 +36,7 @@ export async function POST(req: Request) {
       gallery: parseColourGallery(body.gallery),
       badge: body.badge,
       description: body.description || '',
+      schemaMarkup: schema.value || undefined,
     };
     await saveProductAsync(product);
     // Purge list renders so the new product shows up immediately.

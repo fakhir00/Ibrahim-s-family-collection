@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { colourGalleryToText, colourImagesToText, formatPKR, parseColourGallery, parseColourImages, parseCommaList } from '@/lib/types';
+import { colourGalleryToText, colourImagesToText, formatPKR, parseColourGallery, parseColourImages, parseCommaList, validateSchemaMarkup } from '@/lib/types';
 import type { Order, OrderStatus, Product, Settings } from '@/lib/types';
 import { CONTENT_DEFAULTS, CONTENT_PAGES, type ContentField } from '@/lib/content';
 
@@ -21,6 +21,7 @@ const EMPTY_PRODUCT: Omit<Product, 'id'> = {
   image: '',
   badge: '',
   description: '',
+  schemaMarkup: '',
 };
 
 export default function AdminPage() {
@@ -257,6 +258,11 @@ export default function AdminPage() {
 
   async function saveProduct(e: React.FormEvent) {
     e.preventDefault();
+    const schema = validateSchemaMarkup(form.schemaMarkup);
+    if ('error' in schema) {
+      setError(schema.error);
+      return;
+    }
     const sizes = parseCommaList(sizesText);
     const payload: Omit<Product, 'id'> = {
       ...form,
@@ -264,6 +270,7 @@ export default function AdminPage() {
       colours: parseCommaList(coloursText),
       images: parseColourImages(imagesText),
       gallery: parseColourGallery(galleryText),
+      schemaMarkup: schema.value,
     };
     const url = editing ? `/api/products/${editing.id}` : '/api/products';
     const res = await fetch(url, {
@@ -272,7 +279,8 @@ export default function AdminPage() {
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      setError('Could not save product.');
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(data.error || 'Could not save product.');
       return;
     }
     setEditing(null);
@@ -495,6 +503,11 @@ export default function AdminPage() {
               <div><label className="lbl">Colour photos (optional, one per line: Colour=/image-url) — picking a colour on the product page shows its photo</label><textarea className="field" rows={2} value={imagesText} onChange={(e) => setImagesText(e.target.value)} placeholder={'Chocolate Brown=/api/product-image/bear-jacket-brown\nOlive Green=/api/product-image/bear-jacket-olive'} /></div>
               <div><label className="lbl">Colour gallery (optional, one colour per line: Colour=/tryon | /flatlay | /inuse) — Model Try On, Flatlay and In Use thumbnails under the photo</label><textarea className="field" rows={3} value={galleryText} onChange={(e) => setGalleryText(e.target.value)} placeholder={'Chocolate Brown=/api/product-image/bear-brown-tryon | /api/product-image/bear-brown-flatlay | /api/product-image/bear-brown-inuse'} /></div>
               <div><label className="lbl">Description</label><textarea className="field" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div>
+                <label className="lbl">Schema Markup (optional, JSON-LD)</label>
+                <textarea className="field" rows={5} value={form.schemaMarkup || ''} onChange={(e) => setForm({ ...form, schemaMarkup: e.target.value })} placeholder={'{"@context":"https://schema.org","@type":"Product","name":"…"}'} style={{ fontFamily: 'monospace', fontSize: 13 }} />
+                <span style={{ fontSize: 12, color: '#6b6a7d' }}>Custom structured data for this product page. Paste valid JSON (an object, or an array of objects). Leave empty to use the store&rsquo;s default product schema. Invalid JSON is rejected on save.</span>
+              </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button className="btn btn-navy" type="submit">{editing ? 'Save Changes' : 'Add Product'}</button>
                 {editing && <button className="btn btn-ghost" type="button" onClick={() => { setEditing(null); setForm(EMPTY_PRODUCT); setSizesText('One Size'); setColoursText(''); setImagesText(''); setGalleryText(''); }}>Cancel</button>}

@@ -162,9 +162,26 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   };
 }
 
-/** Stringify a JSON-LD object for an inline script tag. */
+/** Stringify a JSON-LD object for an inline script tag. `<` is escaped
+ * as \u003c so stored text can never break out of the script tag
+ * (e.g. a description or custom schema containing "</script>"). */
 export function jsonLdString(data: unknown): string {
-  return JSON.stringify(data);
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+/**
+ * Custom per-product schema markup (admin Products tab): parse the
+ * stored JSON and re-stringify it safely. Returns null when empty or
+ * unparseable — the page then falls back to the default productJsonLd.
+ */
+export function customSchemaString(schemaMarkup?: string): string | null {
+  const text = (schemaMarkup ?? '').trim();
+  if (!text) return null;
+  try {
+    return jsonLdString(JSON.parse(text));
+  } catch {
+    return null;
+  }
 }
 
 /** Absolute URL for a site-relative path (product photos are stored relative). */
@@ -185,6 +202,8 @@ export function pageMetadata(opts: {
   noindex?: boolean;
 }): Metadata {
   const url = `${SITE_URL}${opts.path === '/' ? '' : opts.path}`;
+  // Don't append the store name twice when an edited meta title has it.
+  const socialTitle = opts.title.includes(SITE_NAME) ? opts.title : `${opts.title} — ${SITE_NAME}`;
   return {
     title: opts.title,
     description: opts.description,
@@ -195,13 +214,13 @@ export function pageMetadata(opts: {
       siteName: SITE_NAME,
       locale: 'en_PK',
       url,
-      title: `${opts.title} — ${SITE_NAME}`,
+      title: socialTitle,
       description: opts.description,
       images: [{ url: `${SITE_URL}/logo.png`, alt: SITE_NAME }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${opts.title} — ${SITE_NAME}`,
+      title: socialTitle,
       description: opts.description,
       images: [`${SITE_URL}/logo.png`],
     },

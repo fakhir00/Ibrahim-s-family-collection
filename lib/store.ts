@@ -16,7 +16,9 @@ import {
   dbUpsertProduct,
   isDbConfigured,
 } from './db';
-import { contentValue } from './content';
+import { contentValue, fillTemplate } from './content';
+import { pageMetadata } from './seo';
+import type { Metadata } from 'next';
 import { DEFAULT_SETTINGS, STARTER_PRODUCTS } from './products';
 import type { Order, Product, Settings } from './types';
 
@@ -226,4 +228,26 @@ export async function saveContentAsync(entries: Record<string, string>): Promise
     throw new Error('No database connected — cannot save content.');
   }
   await dbSaveSiteContent(entries);
+}
+
+/**
+ * Page metadata from the admin Content tab's "Meta Tags" box (owner
+ * order 2026-12-20): title/description come from the saved overrides
+ * (`<prefix>.metaTitle` / `<prefix>.metaDescription`), falling back to
+ * the defaults in lib/content.ts. OG + Twitter tags follow the same
+ * values via pageMetadata(). `vars` fills placeholders (category pages).
+ * The noindex switch in lib/seo.ts is untouched.
+ */
+export async function getPageMetadata(
+  prefix: string,
+  opts: { path: string; noindex?: boolean; vars?: Record<string, string | number> },
+): Promise<Metadata> {
+  const c = await getContent();
+  const vars = opts.vars ?? {};
+  return pageMetadata({
+    title: fillTemplate(c(`${prefix}.metaTitle`), vars),
+    description: fillTemplate(c(`${prefix}.metaDescription`), vars),
+    path: opts.path,
+    noindex: opts.noindex,
+  });
 }
