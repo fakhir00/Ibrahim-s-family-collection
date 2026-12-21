@@ -240,13 +240,15 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
 /* ---------------- header ---------------- */
 // Labels are editable in the admin Content tab (keys in lib/content.ts).
-const NAV_LINKS: { labelKey: string; href: string }[] = [
+const NAV_LINKS: { labelKey: string; href: string; accent?: boolean }[] = [
   { labelKey: 'site.navHome', href: '/' },
   { labelKey: 'site.navShop', href: '/shop' },
   { labelKey: 'site.navWomen', href: '/category/women' },
   { labelKey: 'site.navMen', href: '/category/men' },
   { labelKey: 'site.navKids', href: '/category/kids' },
   { labelKey: 'site.navShoes', href: '/category/shoes' },
+  { labelKey: 'site.navNew', href: '/new-arrivals' },
+  { labelKey: 'site.navSale', href: '/sale', accent: true },
   { labelKey: 'site.navAbout', href: '/about' },
   { labelKey: 'site.navContact', href: '/contact' },
 ];
@@ -260,7 +262,15 @@ export function SiteHeader() {
   const [maxDiscount, setMaxDiscount] = useState(33);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bagPop, setBagPop] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const prevCountRef = useRef(cartCount);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (cartCount > prevCountRef.current) setBagPop((n) => n + 1);
@@ -284,25 +294,24 @@ export function SiteHeader() {
 
   return (
     <>
-      <div style={{ background: '#f2f35c', color: '#100f2e', textAlign: 'center', padding: '7px 12px', fontSize: 12.5, fontWeight: 600, letterSpacing: '.03em', lineHeight: 1.4 }}>
+      <div className="announcement-bar">
         {fillTemplate(c('site.announcement'), { discount: maxDiscount || 33 })}
       </div>
-      <header className="site-header" style={{ background: '#100f2e', position: 'sticky', top: 0, zIndex: 50, boxShadow: '0 6px 24px rgba(16,15,46,.25)' }}>
-        <div className="site-header-row" style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+        <div className="site-header-row">
           <button className="hamburger" onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
             <span /><span /><span />
           </button>
           <Link href="/" aria-label="Ibrahim's Family Collection — home" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
             <img src={c('site.logoImage')} alt="Ibrahim's Family Collection logo" width={136} height={52} className="site-logo" style={{ objectFit: 'contain' }} />
           </Link>
-          <form onSubmit={submitSearch} className="site-header-search" style={{ flex: 1, minWidth: 200, display: 'flex', alignItems: 'center', background: '#fff', borderRadius: 999, padding: '2px 12px', gap: 8 }}>
-            <span style={{ color: '#100f2e', display: 'inline-flex' }}><Icon d={ICONS.search} size={18} /></span>
+          <form onSubmit={submitSearch} className="site-header-search">
+            <span className="search-icon"><Icon d={ICONS.search} size={17} /></span>
             <input
               aria-label="Search products"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={c('site.searchPlaceholder')}
-              style={{ border: 'none', outline: 'none', flex: 1, fontSize: 15, background: 'transparent', minHeight: 32 }}
             />
           </form>
           <Link
@@ -320,9 +329,9 @@ export function SiteHeader() {
         </div>
         <nav className={`site-nav${menuOpen ? ' open' : ''}`} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
           {NAV_LINKS.map((l) => {
-            const active = pathname === l.href || (l.href.startsWith('/category/') && pathname === l.href);
+            const active = pathname === l.href;
             return (
-              <Link key={l.href} href={l.href} className={`nav-link ${active ? 'active' : ''}`}>
+              <Link key={l.href} href={l.href} className={`nav-link${l.accent ? ' nav-accent' : ''} ${active ? 'active' : ''}`}>
                 {c(l.labelKey)}
               </Link>
             );
@@ -547,41 +556,43 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       className={`card product-card${inView ? ' is-in' : ''}`}
       style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }}
     >
-      <Link href={productUrl(product)} className="card-media" style={{ display: 'block', position: 'relative', textDecoration: 'none' }}>
-        <ProductImage product={product} height={260} />
-        {pct > 0 && <span className="sale-tag" style={{ position: 'absolute', top: 12, left: 12 }}>-{pct}%</span>}
-        {product.badge && <span className="gold-label" style={{ position: 'absolute', top: 12, right: 12 }}>{product.badge}</span>}
-      </Link>
-      <div style={{ padding: 16 }}>
-        <div style={{ fontSize: 12, color: '#6b6a7d', fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase' }}>{product.category}</div>
-        <Link href={productUrl(product)} style={{ textDecoration: 'none' }}>
-          <h3 style={{ fontSize: 18, marginTop: 4 }}>{product.name}</h3>
+      <div className="card-media-wrap">
+        <Link href={productUrl(product)} className="card-media" aria-label={product.name}>
+          <ProductImage product={product} square />
+          {pct > 0 && <span className="sale-tag card-discount">-{pct}%</span>}
+          {product.stock <= 0 && <span className="card-oos">Out of stock</span>}
         </Link>
-        <p style={{ margin: '8px 0 0' }}>
-          <strong className="card-price" style={{ fontSize: 18 }}>{formatPKR(product.price)}</strong>
-          {product.compareAt && <span style={{ marginLeft: 8, color: '#6b6a7d', fontSize: 14 }}><s>{formatPKR(product.compareAt)}</s></span>}
+        <button
+          className={`card-wish${wished ? ' is-wished' : ''}${wishPop ? ' wish-pop' : ''}`}
+          onClick={handleWish}
+          aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+        >
+          <Icon d={ICONS.heart} size={17} />
+        </button>
+        <button
+          className={`card-quick-add${added ? ' is-added' : ''}`}
+          disabled={product.stock <= 0}
+          onClick={handleAdd}
+        >
+          {added ? (<><Icon d={ICONS.check} size={15} /> Added to bag</>) : (<><Icon d={ICONS.bag} size={15} /> Add to Bag</>)}
+        </button>
+      </div>
+      <div className="card-body">
+        {product.badge && <div className="card-badge">{product.badge === 'New' ? 'New In' : product.badge}</div>}
+        <div className="card-category">{product.category}</div>
+        <Link href={productUrl(product)} className="card-name-link">
+          <h3 className="card-name">{product.name}</h3>
+        </Link>
+        <p className="card-price-row">
+          {product.compareAt && product.compareAt > product.price && (
+            <s className="card-compare">{formatPKR(product.compareAt)}</s>
+          )}
+          <strong className="card-price">{formatPKR(product.price)}</strong>
         </p>
-        <p style={{ fontSize: 13, color: '#6b6a7d', margin: '6px 0 0' }}>
-          Sizes: {product.sizes.join(', ')} · {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+        <p className="card-meta">
+          Sizes: {product.sizes.join(', ')}
+          {product.stock > 0 && product.stock <= 5 ? ` · Only ${product.stock} left` : ''}
         </p>
-        <div className="card-actions" style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button
-            className={`btn btn-navy${added ? ' btn-added' : ''}`}
-            style={{ flex: 1, padding: '10px 12px' }}
-            disabled={product.stock <= 0}
-            onClick={handleAdd}
-          >
-            {added ? (<><Icon d={ICONS.check} size={16} /> Added ✓</>) : (<><Icon d={ICONS.bag} size={16} /> Add to Bag</>)}
-          </button>
-          <button
-            className={`btn btn-ghost${wishPop ? ' wish-pop' : ''}`}
-            style={{ padding: '10px 12px', color: wished ? '#c03128' : '#100f2e', borderColor: wished ? '#c03128' : '#100f2e' }}
-            onClick={handleWish}
-            aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-          >
-            <Icon d={ICONS.heart} size={16} />
-          </button>
-        </div>
       </div>
     </article>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProductCard, StoreShell } from '@/lib/site';
 import { Reveal } from '@/components/Reveal';
+import { Hero } from '@/components/Hero';
 import { getContent, getPageMetadata, getStoreAsync } from '@/lib/store';
 import { fillTemplate } from '@/lib/content';
 import { jsonLdString, orgJsonLd, websiteJsonLd } from '@/lib/seo';
@@ -17,11 +18,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const CATEGORIES = ['Women', 'Men', 'Kids', 'Shoes'] as const;
 
+function SectionHead({ heading, side, href }: { heading: string; side?: string; href?: string }) {
+  return (
+    <Reveal>
+      <div className="section-head">
+        <h2 className="section-title">{heading}</h2>
+        <span className="section-rule" aria-hidden="true" />
+        {side && href ? (
+          <Link href={href} className="section-seeall">{side}</Link>
+        ) : side ? (
+          <span className="section-side">{side}</span>
+        ) : null}
+      </div>
+    </Reveal>
+  );
+}
+
 export default async function Home() {
   const store = await getStoreAsync();
   const c = await getContent();
   const products = store.products;
-  const settings = store.settings;
   // Out-of-stock products never show on the home page (owner order
   // 2026-12-15); they still appear in Shop/category pages.
   const inStock = products.filter((p) => p.stock > 0);
@@ -38,144 +54,135 @@ export default async function Home() {
   const heroHead = heroSplit > 0 ? heroHeading.slice(0, heroSplit + 1) : '';
   const heroTail = heroSplit > 0 ? heroHeading.slice(heroSplit + 1) : heroHeading;
 
+  const perks = [
+    { icon: 'M1 3h15v13H1zM16 8h4l3 3v5h-7V8zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', title: c('home.perk1Title'), text: c('home.perk1Text') },
+    { icon: 'M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20M6 15h4', title: c('home.perk2Title'), text: c('home.perk2Text') },
+    { icon: 'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15', title: c('home.perk3Title'), text: c('home.perk3Text') },
+    { icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', title: c('home.perk4Title'), text: c('home.perk4Text') },
+  ];
+
   return (
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(orgJsonLd()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(websiteJsonLd()) }} />
-      {/* Hero — full-bleed background photo, white card on the left */}
-      <section className="hero-full">
-        <img
-          src={c('home.heroImage')}
-          alt="Woman in a winter dress — Ibrahim's Family Collection"
-          className="hero-full-bg"
-        />
-        <span className="hero-tag" style={{ position: 'absolute', top: 28, right: 28, zIndex: 2, transform: 'rotate(6deg)', background: '#c03128', color: '#fff', padding: '10px 18px', borderRadius: 6, fontWeight: 800, fontSize: 15, lineHeight: 1.25, textAlign: 'center', boxShadow: '0 8px 20px rgba(16,15,46,.30)' }}>
-          {c('home.saleTagLine1')}<br />{fillTemplate(c('home.saleTagLine2'), { discount: maxDiscount || 33 })}
-        </span>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '64px 16px', minHeight: 620, display: 'flex', alignItems: 'center' }}>
-          <div className="hero-card hero-card-anim">
-            <span className="gold-label hero-anim anim-d1">{c('home.heroEyebrow')}</span>
-            <h1 className="hero-title hero-anim anim-d2" style={{ fontSize: 56, lineHeight: 1.05, marginTop: 16 }}>
-              {heroHead}<span className="hero-underline">{heroTail}</span>
-            </h1>
-            <p className="hero-anim anim-d3" style={{ fontSize: 18, color: '#4a4860', lineHeight: 1.6, marginTop: 14 }}>
-              {c('home.heroText')}
-            </p>
-            <div className="hero-anim anim-d4" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 22 }}>
-              <Link className="btn btn-gold" href="/shop">{c('home.heroButton1')}</Link>
-              <a className="btn btn-ghost" href="#under1999" style={{ border: '1.5px dashed #100f2e' }}>{c('home.heroButton2')}</a>
-            </div>
-            <p className="hero-anim anim-d5" style={{ fontSize: 13, color: '#6b6a7d', marginTop: 16 }}>
-              {c('home.heroNote')}
-            </p>
-          </div>
-        </div>
-      </section>
 
-      {/* Yellow scrolling ticker */}
-      <div style={{ background: '#f2f35c', color: '#100f2e', overflow: 'hidden', padding: '10px 0', fontWeight: 700, fontSize: 14, letterSpacing: '.04em' }}>
-        <span className="ticker-track">
-          {c('home.ticker').repeat(2)}
-        </span>
+      {/* Hero — full-bleed crossfading seasonal imagery, minimal headline */}
+      <Hero
+        images={[
+          c('home.heroImage'),
+          c('category.womenImage'),
+          c('category.kidsImage'),
+          c('category.menImage'),
+        ]}
+        eyebrow={c('home.heroEyebrow')}
+        headingHead={heroHead}
+        headingTail={heroTail}
+        text={c('home.heroText')}
+        button1={c('home.heroButton1')}
+        button2={c('home.heroButton2')}
+        note={c('home.heroNote')}
+        saleLine1={c('home.saleTagLine1')}
+        saleLine2={fillTemplate(c('home.saleTagLine2'), { discount: maxDiscount || 33 })}
+      />
+
+      {/* Scrolling ticker */}
+      <div className="ticker-band" aria-hidden="true">
+        <span className="ticker-track">{c('home.ticker').repeat(2)}</span>
       </div>
 
-      {/* Perks */}
-      <section className="perks-grid" style={{ maxWidth: 1180, margin: '0 auto', padding: '22px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
-        {[
-          { title: c('home.perk1Title'), text: c('home.perk1Text') },
-          { title: c('home.perk2Title'), text: c('home.perk2Text') },
-          { title: c('home.perk3Title'), text: c('home.perk3Text') },
-          { title: c('home.perk4Title'), text: c('home.perk4Text') },
-        ].map((p, i) => (
-          <Reveal key={p.title} delay={i * 70}>
-            <div style={{ border: '1px solid #e8e6df', borderRadius: 12, padding: 16, background: '#fff', height: '100%' }}>
-              <strong style={{ display: 'block', color: '#100f2e' }}>{p.title}</strong>
-              <span style={{ fontSize: 13, color: '#6b6a7d' }}>{p.text}</span>
-            </div>
+      {/* Trust strip */}
+      <section className="trust-strip" aria-label="Why shop with us">
+        {perks.map((p, i) => (
+          <Reveal key={p.title} delay={i * 70} className="trust-cell">
+            <span className="trust-icon">
+              <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={p.icon} /></svg>
+            </span>
+            <span>
+              <strong className="trust-title">{p.title}</strong>
+              <span className="trust-text">{p.text}</span>
+            </span>
           </Reveal>
         ))}
       </section>
 
-      {/* Categories */}
-      <section style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px 28px' }}>
-        <Reveal>
-          <h2 style={{ fontSize: 30 }}>{c('home.categoriesHeading')}</h2>
-          <p style={{ color: '#6b6a7d', marginTop: 6 }}>{c('home.categoriesText')}</p>
-        </Reveal>
-        <div className="product-grid">
+      {/* Shop by category */}
+      <section className="home-section">
+        <SectionHead heading={c('home.categoriesHeading')} side={c('home.categoriesText')} />
+        <div className="cat-grid">
           {CATEGORIES.map((cat, i) => (
             <Reveal key={cat} delay={i * 80}>
-              <Link href={`/category/${cat.toLowerCase()}`} className="cat-tile" style={{ textDecoration: 'none' }}>
-                <div className="card" style={{ padding: 0 }}>
-                  <img src={c(`category.${cat.toLowerCase()}Image`)} alt={cat + ' clothing'} style={{ width: '100%', height: 190, objectFit: 'cover' }} />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
-                    <span className="serif cat-name" style={{ fontSize: 20, fontWeight: 700 }}>{cat}</span>
-                    <span className="gold-label">{products.filter((p) => p.category === cat).length} styles</span>
-                  </div>
-                </div>
+              <Link href={`/category/${cat.toLowerCase()}`} className="cat-tile-ent">
+                <img src={c(`category.${cat.toLowerCase()}Image`)} alt={`${cat} clothing`} loading="lazy" />
+                <span className="cat-tile-scrim" aria-hidden="true" />
+                <span className="cat-tile-label">
+                  <span className="cat-tile-name">{cat}</span>
+                  <span className="cat-tile-meta">
+                    {products.filter((p) => p.category === cat).length} styles · Shop now
+                  </span>
+                </span>
               </Link>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* New Winter Arrivals (hidden when nothing in stock to show) */}
+      {/* New arrivals rail (hidden when nothing in stock to show) */}
       {newArrivals.length > 0 && (
-      <section style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px 28px' }}>
-        <Reveal>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-            <h2 style={{ fontSize: 30 }}>{c('home.newHeading')}</h2>
-            <Link href="/shop" style={{ fontWeight: 700, fontSize: 14 }}>{fillTemplate(c('home.newViewAll'), { count: products.length })}</Link>
+        <section className="home-section">
+          <SectionHead
+            heading={c('home.newHeading')}
+            side={fillTemplate(c('home.newViewAll'), { count: products.length })}
+            href="/new-arrivals"
+          />
+          <div className="product-grid">
+            {newArrivals.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
-        </Reveal>
-        <div className="product-grid">
-          {newArrivals.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+        </section>
+      )}
+
+      {/* Collection banner */}
+      <section className="collection-banner">
+        <img src={c('category.kidsImage')} alt="Kids winter clothing" className="collection-banner-bg" loading="lazy" />
+        <div className="collection-banner-scrim" aria-hidden="true" />
+        <div className="collection-banner-inner">
+          <Reveal>
+            <span className="micro-label">{c('home.bannerEyebrow')}</span>
+            <h2 className="collection-banner-title">{c('home.bannerHeading')}</h2>
+            <p className="collection-banner-text">{c('home.bannerText')}</p>
+            <Link href="/category/kids" className="btn btn-gold">{c('home.bannerButton')}</Link>
+          </Reveal>
         </div>
       </section>
-      )}
 
       {/* Under 999 (hidden when nothing in stock to show) */}
       {under999.length > 0 && (
-      <section id="under999" className="weave" style={{ borderTop: '1px solid #e8e6df', borderBottom: '1px solid #e8e6df' }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '30px 16px' }}>
-          <Reveal>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: 30 }}>{c('home.under999Heading')}</h2>
-              <span className="gold-label">{c('home.under999Label')}</span>
+        <section id="under999" className="home-band">
+          <div className="home-section">
+            <SectionHead heading={c('home.under999Heading')} side={c('home.under999Label')} href="/sale" />
+            <div className="product-grid">
+              {under999.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
             </div>
-          </Reveal>
-          <div className="product-grid">
-            {under999.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* Under 1999 (hidden when nothing in stock to show) */}
       {under1999.length > 0 && (
-      <section id="under1999" style={{ maxWidth: 1180, margin: '0 auto', padding: '30px 16px' }}>
-        <Reveal>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-            <h2 style={{ fontSize: 30 }}>{c('home.under1999Heading')}</h2>
-            <span className="gold-label">{c('home.under1999Label')}</span>
+        <section id="under1999" className="home-section">
+          <SectionHead heading={c('home.under1999Heading')} side={c('home.under1999Label')} href="/sale" />
+          <div className="product-grid">
+            {under1999.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
-        </Reveal>
-        <div className="product-grid">
-          {under1999.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-        </div>
-      </section>
+        </section>
       )}
 
       {/* Shop-all call to action */}
-      <section style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 48px' }}>
+      <section className="home-section home-section-last">
         <Reveal>
-          <div style={{ background: '#100f2e', borderRadius: 16, padding: '32px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <div>
-              <h2 style={{ fontSize: 28, color: '#fff' }}>{fillTemplate(c('home.ctaHeading'), { count: products.length })}</h2>
-              <p style={{ color: '#cfcfe0', marginTop: 6 }}>
-                {c('home.ctaText')}
-              </p>
-            </div>
+          <div className="cta-ent">
+            <span className="micro-label">Ibrahim&rsquo;s Family Collection · Since 2015</span>
+            <h2 className="cta-ent-title">{fillTemplate(c('home.ctaHeading'), { count: products.length })}</h2>
+            <p className="cta-ent-text">{c('home.ctaText')}</p>
             <Link href="/shop" className="btn btn-gold">{c('home.ctaButton')}</Link>
           </div>
         </Reveal>

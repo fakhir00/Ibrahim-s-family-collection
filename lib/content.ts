@@ -119,6 +119,15 @@ export const CONTENT_PAGES: ContentPage[] = [
         ],
       },
       {
+        title: 'Collection banner (full-width photo band)',
+        fields: [
+          f('home.bannerEyebrow', 'Eyebrow (small label above heading)', 'Kids Winter Collection', 40),
+          f('home.bannerHeading', 'Heading (H2)', 'Warm layers for little ones', 50),
+          f('home.bannerText', 'Text', 'Puffer jackets, fleece sets and cosy winter wear for kids — cash on delivery across Pakistan.', 160, { multiline: true }),
+          f('home.bannerButton', 'Button', 'SHOP KIDS', 20),
+        ],
+      },
+      {
         title: 'Full collection banner',
         fields: [
           f('home.ctaHeading', 'Heading (H2)', 'The Full Collection — {count} products', 60, { hint: '{count} = total products.' }),
@@ -660,6 +669,8 @@ export const CONTENT_PAGES: ContentPage[] = [
           f('site.navAbout', 'About', 'About', 14),
           f('site.navContact', 'Contact', 'Contact', 14),
           f('site.navTrack', 'Track Order', 'Track Order', 16),
+          f('site.navSale', 'Sale', 'Sale', 14),
+          f('site.navNew', 'New Arrivals', 'New Arrivals', 16),
         ],
       },
       {
