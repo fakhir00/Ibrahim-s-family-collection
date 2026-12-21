@@ -71,12 +71,12 @@ export function ProductImage({ product, height = 260, fit = 'cover', square = fa
         style={{
           height: square ? undefined : height,
           aspectRatio: square ? '1 / 1' : undefined,
-          background: '#100f2e',
+          background: '#161616',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#f2f35c',
-          fontFamily: 'Fraunces, Georgia, serif',
+          color: '#ffffff',
+          fontFamily: 'Public Sans, sans-serif',
           fontSize: 44,
           fontWeight: 700,
           letterSpacing: 2,
@@ -430,7 +430,7 @@ export function SiteFooter() {
   const email = settings?.email || 'info@ibrahimsfc.com';
   const facebook = settings?.facebook || 'https://www.facebook.com/ibrahimsfc.official/';
   const tel = `tel:${phone.replace(/[^0-9+]/g, '')}`;
-  const trustIcon = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: '#f2f35c', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const trustIcon = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: '#7b1e2b', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
     <footer className="site-footer">
       <div className="footer-trust">
@@ -559,7 +559,12 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       <div className="card-media-wrap">
         <Link href={productUrl(product)} className="card-media" aria-label={product.name}>
           <ProductImage product={product} square />
-          {pct > 0 && <span className="sale-tag card-discount">-{pct}%</span>}
+          {(product.badge || pct > 0) && (
+            <span className="card-badges">
+              {product.badge && <span className="card-badge-tag">{product.badge.startsWith('New') ? 'New In' : product.badge}</span>}
+              {pct > 0 && <span className="sale-tag card-discount">-{pct}%</span>}
+            </span>
+          )}
           {product.stock <= 0 && <span className="card-oos">Out of stock</span>}
         </Link>
         <button
@@ -578,7 +583,6 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         </button>
       </div>
       <div className="card-body">
-        {product.badge && <div className="card-badge">{product.badge.startsWith('New') ? 'New In' : product.badge}</div>}
         <div className="card-category">{product.category}</div>
         <Link href={productUrl(product)} className="card-name-link">
           <h3 className="card-name">{product.name}</h3>

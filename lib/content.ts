@@ -100,7 +100,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'New arrivals section',
         fields: [
-          f('home.newHeading', 'Heading (H2)', 'New Winter Arrivals', 40),
+          f('home.newHeading', 'Heading (H2)', 'Trending', 40),
           f('home.newViewAll', 'View-all link', 'View all {count} products →', 40, { hint: '{count} = total products.' }),
         ],
       },
@@ -652,7 +652,7 @@ export const CONTENT_PAGES: ContentPage[] = [
         title: 'Header',
         fields: [
           img('site.logoImage', 'Logo image', '/logo.png', { imageMaxDim: 600, keepPng: true, hint: 'Shown in the header and footer. A transparent PNG works best.' }),
-          f('site.announcement', 'Announcement bar (yellow strip)', 'Winter Sale is on — up to {discount}% off selected styles · Cash on Delivery across Pakistan', 120, { hint: '{discount} = biggest sale % right now.' }),
+          f('site.announcement', 'Announcement bar (top strip)', 'Winter Sale is on — up to {discount}% off selected styles · Cash on Delivery across Pakistan', 120, { hint: '{discount} = biggest sale % right now.' }),
           f('site.searchPlaceholder', 'Search box placeholder', 'Search suits, kurtas, kids wear…', 50),
           f('site.bagLabel', 'Bag button label', 'Bag', 14),
         ],
