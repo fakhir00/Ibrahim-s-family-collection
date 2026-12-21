@@ -47,7 +47,7 @@ export default async function Home() {
   // "Under PKR 999" includes products priced exactly PKR 999 (<=, not <).
   const under999 = inStock.filter((p) => p.price <= 999);
   const under1999 = inStock.filter((p) => p.price >= 999 && p.price < 1999);
-  const newArrivals = inStock.filter((p) => p.badge === 'New').slice(0, 8);
+  const newArrivals = inStock.filter((p) => p.badge && p.badge.startsWith('New')).slice(0, 8);
   // Hero heading: the last word carries the underline accent.
   const heroHeading = c('home.heroHeading');
   const heroSplit = heroHeading.lastIndexOf(' ');

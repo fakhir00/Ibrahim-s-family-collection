@@ -578,7 +578,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         </button>
       </div>
       <div className="card-body">
-        {product.badge && <div className="card-badge">{product.badge === 'New' ? 'New In' : product.badge}</div>}
+        {product.badge && <div className="card-badge">{product.badge.startsWith('New') ? 'New In' : product.badge}</div>}
         <div className="card-category">{product.category}</div>
         <Link href={productUrl(product)} className="card-name-link">
           <h3 className="card-name">{product.name}</h3>
