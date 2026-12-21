@@ -707,7 +707,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Footer bottom',
         fields: [
-          f('site.footerBottom', 'Bottom line', "© {year} Ibrahim's Family Collection · ibrahimsfc.com · Stitched with care in Faisalabad", 120, { hint: '{year} = current year.' }),
+          f('site.footerBottom', 'Bottom line', "© {year} Ibrahim's Family Collection · ibrahims.store · Stitched with care in Faisalabad", 120, { hint: '{year} = current year.' }),
           f('site.footerPrivacy', 'Privacy link', 'Privacy Policy', 24),
           f('site.footerTerms', 'Terms link', 'Terms of Service', 24),
         ],
