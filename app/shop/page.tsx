@@ -89,7 +89,6 @@ function ShopInner() {
             <option value="price-high">Price: high to low</option>
             <option value="name">Name A–Z</option>
           </select>
-          <span style={{ marginLeft: 'auto', color: '#6b6a7d', fontSize: 14 }}>{filtered.length} product{filtered.length === 1 ? '' : 's'}</span>
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>

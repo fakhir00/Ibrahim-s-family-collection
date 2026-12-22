@@ -101,7 +101,7 @@ export const CONTENT_PAGES: ContentPage[] = [
         title: 'New arrivals section',
         fields: [
           f('home.newHeading', 'Heading (H2)', 'Trending', 40),
-          f('home.newViewAll', 'View-all link', 'View all {count} products →', 40, { hint: '{count} = total products.' }),
+          f('home.newViewAll', 'View-all link', 'View all products →', 40),
         ],
       },
       {
@@ -130,7 +130,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Full collection banner',
         fields: [
-          f('home.ctaHeading', 'Heading (H2)', 'The Full Collection — {count} products', 60, { hint: '{count} = total products.' }),
+          f('home.ctaHeading', 'Heading (H2)', 'The Full Collection', 60),
           f('home.ctaText', 'Text', 'Women, men and kids — search, filter by price and sort. Cash on Delivery across Pakistan.', 160, { multiline: true }),
           f('home.ctaButton', 'Button', 'Browse All Products', 30),
         ],
@@ -167,7 +167,7 @@ export const CONTENT_PAGES: ContentPage[] = [
           f('category.menDescription', 'Men description', 'Kurtas, shalwar kameez, sweaters, shawls and winter essentials for men — classic cuts at family-friendly prices.', 220, { multiline: true }),
           f('category.kidsDescription', 'Kids description', 'Warm, comfortable clothing for children — winter sets, kurtas, frocks and party wear in soft, easy-wash fabrics.', 220, { multiline: true }),
           f('category.shoesDescription', 'Shoes description', 'Running shoes, casual sneakers and slip-ons for the family — comfortable everyday styles in sizes EU 36–45.', 220, { multiline: true }),
-          f('category.stylesLine', 'Styles line', '{count} styles · Cash on Delivery', 50, { hint: '{count} = products in the category.' }),
+          f('category.stylesLine', 'Styles line', 'Cash on Delivery', 50),
           f('category.shopAllLink', 'Shop-all link', 'Shop All →', 20),
           f('category.emptyText', 'Empty category text', 'No products in this category yet.', 80),
         ],
@@ -378,7 +378,7 @@ export const CONTENT_PAGES: ContentPage[] = [
         fields: [
           f('sale.eyebrow', 'Eyebrow', 'Winter Sale', 40),
           f('sale.heading', 'Heading (H1)', 'Winter Sale', 40),
-          f('sale.intro', 'Intro paragraph', '{count} styles on sale, sorted by the biggest saving first — up to {saving} off the {product}. Cash on Delivery across Pakistan, delivery PKR 250, free over PKR 5,000.', 260, { multiline: true, hint: '{count} = sale styles · {saving} = biggest saving · {product} = that product name.' }),
+          f('sale.intro', 'Intro paragraph', 'Styles on sale, sorted by the biggest saving first — up to {saving} off the {product}. Cash on Delivery across Pakistan, delivery PKR 250, free over PKR 5,000.', 260, { multiline: true, hint: '{saving} = biggest saving · {product} = that product name.' }),
         ],
       },
       {

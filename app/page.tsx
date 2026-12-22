@@ -117,7 +117,7 @@ export default async function Home() {
                 <span className="cat-tile-label">
                   <span className="cat-tile-name">{cat}</span>
                   <span className="cat-tile-meta">
-                    {products.filter((p) => p.category === cat).length} styles · Shop now
+                    Shop now
                   </span>
                 </span>
               </Link>
