@@ -72,6 +72,20 @@ export const CONTENT_PAGES: ContentPage[] = [
         ],
       },
       {
+        title: 'New Year Sale banner (red band under hero)',
+        fields: [
+          f('home.saleBannerEyebrow', 'Eyebrow (small label above heading)', 'Limited Time', 40),
+          f('home.saleBannerTitle', 'Heading', 'NEW YEAR SALE', 40),
+          f('home.saleBannerDiscount', 'Discount line', 'UP TO {discount}% OFF', 30, { hint: '{discount} = biggest sale % right now, filled in automatically.' }),
+          f('home.saleBannerDates', 'Dates line', '25TH DEC – 5TH JAN', 40),
+          f('home.saleBannerButton', 'Main button (goes to Sale page)', 'SHOP THE SALE', 24),
+          f('home.saleBannerKids', 'Kids button label', 'KIDS', 16),
+          f('home.saleBannerWomen', 'Women button label', 'WOMEN', 16),
+          f('home.saleBannerMen', 'Men button label', 'MEN', 16),
+          f('home.saleBannerShoes', 'Shoes button label', 'SHOES', 16),
+        ],
+      },
+      {
         title: 'Ticker (yellow scrolling bar)',
         fields: [
           f('home.ticker', 'Ticker text', 'STYLE STEALS UNDER PKR 1,999 · EASY SIZE EXCHANGE AT OUR FAISALABAD STORE · NEW WINTER ARRIVALS — KHADDAR & FLEECE · FREE DELIVERY OVER PKR 5,000 · ', 220, { multiline: true, hint: 'Keep the trailing " · " so the loop joins smoothly.' }),

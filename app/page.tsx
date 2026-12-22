@@ -148,6 +148,28 @@ export default async function Home() {
         saleLine2={fillTemplate(c('home.saleTagLine2'), { discount: maxDiscount || 33 })}
       />
 
+      {/* New Year Sale banner — J.-style red band directly under the hero.
+          Discount % is the real biggest saving in stock, never hardcoded. */}
+      <section className="sale-banner" aria-label="New Year Sale">
+        <Reveal>
+          <span className="sale-banner-eyebrow">{c('home.saleBannerEyebrow')}</span>
+          <h2 className="sale-banner-title">{c('home.saleBannerTitle')}</h2>
+          <p className="sale-banner-discount">
+            {fillTemplate(c('home.saleBannerDiscount'), { discount: maxDiscount })}
+          </p>
+          <p className="sale-banner-dates">{c('home.saleBannerDates')}</p>
+          <div className="sale-banner-actions">
+            <Link href="/sale" className="sale-banner-cta">{c('home.saleBannerButton')}</Link>
+          </div>
+          <div className="sale-banner-cats">
+            <Link href="/category/kids" className="sale-banner-cat">{c('home.saleBannerKids')}</Link>
+            <Link href="/category/women" className="sale-banner-cat">{c('home.saleBannerWomen')}</Link>
+            <Link href="/category/men" className="sale-banner-cat">{c('home.saleBannerMen')}</Link>
+            <Link href="/category/shoes" className="sale-banner-cat">{c('home.saleBannerShoes')}</Link>
+          </div>
+        </Reveal>
+      </section>
+
       {/* Scrolling ticker */}
       <div className="ticker-band" aria-hidden="true">
         <span className="ticker-track">{c('home.ticker').repeat(2)}</span>
