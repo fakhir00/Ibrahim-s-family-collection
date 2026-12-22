@@ -98,10 +98,33 @@ export const CONTENT_PAGES: ContentPage[] = [
         ],
       },
       {
+        title: 'Trending section',
+        fields: [
+          f('home.trendingHeading', 'Heading (H2)', 'Trending Now', 40),
+          f('home.trendingLabel', 'See-all link', 'See all →', 40),
+        ],
+      },
+      {
         title: 'New arrivals section',
         fields: [
-          f('home.newHeading', 'Heading (H2)', 'Trending', 40),
+          f('home.newHeading', 'Heading (H2)', 'New Arrivals', 40),
           f('home.newViewAll', 'View-all link', 'View all products →', 40),
+        ],
+      },
+      {
+        title: 'Collection banner (full-width photo band)',
+        fields: [
+          f('home.bannerEyebrow', 'Eyebrow (small label above heading)', 'Kids Winter Collection', 40),
+          f('home.bannerHeading', 'Heading (H2)', 'Warm layers for little ones', 50),
+          f('home.bannerText', 'Text', 'Puffer jackets, fleece sets and cosy winter wear for kids — cash on delivery across Pakistan.', 160, { multiline: true }),
+          f('home.bannerButton', 'Button', 'SHOP KIDS', 20),
+        ],
+      },
+      {
+        title: 'Kids section',
+        fields: [
+          f('home.kidsHeading', 'Heading (H2)', 'Kids Winter Collection', 40),
+          f('home.kidsLabel', 'See-all link', 'See all →', 40),
         ],
       },
       {
@@ -119,12 +142,24 @@ export const CONTENT_PAGES: ContentPage[] = [
         ],
       },
       {
-        title: 'Collection banner (full-width photo band)',
+        title: 'Under 2,999 section',
         fields: [
-          f('home.bannerEyebrow', 'Eyebrow (small label above heading)', 'Kids Winter Collection', 40),
-          f('home.bannerHeading', 'Heading (H2)', 'Warm layers for little ones', 50),
-          f('home.bannerText', 'Text', 'Puffer jackets, fleece sets and cosy winter wear for kids — cash on delivery across Pakistan.', 160, { multiline: true }),
-          f('home.bannerButton', 'Button', 'SHOP KIDS', 20),
+          f('home.under2999Heading', 'Heading (H2)', 'Under PKR 2,999', 40),
+          f('home.under2999Label', 'See-all link', 'See all →', 40),
+        ],
+      },
+      {
+        title: 'Shoes section',
+        fields: [
+          f('home.shoesHeading', 'Heading (H2)', 'Shoes', 40),
+          f('home.shoesLabel', 'See-all link', 'See all →', 40),
+        ],
+      },
+      {
+        title: "Women's collection section",
+        fields: [
+          f('home.womenHeading', 'Heading (H2)', "Women's Collection", 40),
+          f('home.womenLabel', 'See-all link', 'See all →', 40),
         ],
       },
       {
