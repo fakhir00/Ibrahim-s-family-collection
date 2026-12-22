@@ -60,7 +60,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Hero',
         fields: [
-          img('home.heroImage', 'Hero background image', 'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=2000&q=85&auto=format&fit=crop', { imageMaxDim: 1920, hint: 'The big photo behind the hero card. Wide photo works best, at least 1600px wide. Upload a photo or paste an image link, then press Update.' }),
+          img('home.heroImage', 'Hero background image', '/api/product-image/c6861-inuse', { imageMaxDim: 1920, hint: 'The big photo behind the hero card. Wide photo works best, at least 1600px wide. Upload a photo or paste an image link, then press Update.' }),
           f('home.heroEyebrow', 'Hero eyebrow (small label above heading)', 'Winter Collection · Faisalabad', 40),
           f('home.heroHeading', 'Hero heading (H1)', 'Cozy. Simple. Winter.', 40, { hint: 'The last word is underlined.' }),
           f('home.heroText', 'Hero paragraph', 'Quality clothing for the whole family — women, men and kids — at prices that respect your budget. Serving families since 2015.', 220, { multiline: true }),
@@ -175,10 +175,10 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Category preview images',
         fields: [
-          img('category.womenImage', 'Women preview image', 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Women tile and the Women page banner. Landscape photo, at least 800px wide.' }),
-          img('category.menImage', 'Men preview image', 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Men tile and the Men page banner. Landscape photo, at least 800px wide.' }),
-          img('category.kidsImage', 'Kids preview image', 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Kids tile and the Kids page banner. Landscape photo, at least 800px wide.' }),
-          img('category.shoesImage', 'Shoes preview image', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80&auto=format&fit=crop', { imageMaxDim: 1200, hint: 'Shown on the home page Shoes tile and the Shoes page banner. Landscape photo, at least 800px wide.' }),
+          img('category.womenImage', 'Women preview image', '/api/product-image/s09-tryon', { imageMaxDim: 1200, hint: 'Shown on the home page Women tile and the Women page banner. Landscape photo, at least 800px wide.' }),
+          img('category.menImage', 'Men preview image', '/api/uploaded-image/up-mxoa5erl-v7axfc', { imageMaxDim: 1200, hint: 'Shown on the home page Men tile and the Men page banner. Landscape photo, at least 800px wide.' }),
+          img('category.kidsImage', 'Kids preview image', '/api/product-image/c6861-tryon', { imageMaxDim: 1200, hint: 'Shown on the home page Kids tile and the Kids page banner. Landscape photo, at least 800px wide.' }),
+          img('category.shoesImage', 'Shoes preview image', '/api/product-image/shoe1-black-running-tryon', { imageMaxDim: 1200, hint: 'Shown on the home page Shoes tile and the Shoes page banner. Landscape photo, at least 800px wide.' }),
         ],
       },
     ],

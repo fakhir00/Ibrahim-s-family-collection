@@ -115,9 +115,10 @@ export function ProductSkeletonGrid({ count = 4 }: { count?: number }) {
 }
 
 export const CATEGORY_IMAGES: Record<string, string> = {
-  Women: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80&auto=format&fit=crop',
-  Men: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop',
-  Kids: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80&auto=format&fit=crop',
+  Women: '/api/product-image/s09-tryon',
+  Men: '/api/uploaded-image/up-mxoa5erl-v7axfc',
+  Kids: '/api/product-image/c6861-tryon',
+  Shoes: '/api/product-image/shoe1-black-running-tryon',
 };
 
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {

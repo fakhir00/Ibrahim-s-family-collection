@@ -62,7 +62,7 @@ export function robotsMetadata(forceNoindex = false): Metadata['robots'] {
 }
 export const SITE_NAME = "Ibrahim's Family Collection";
 export const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=1200&q=80&auto=format&fit=crop';
+  'https://ibrahims.store/api/product-image/c6861-tryon';
 
 const STORE = {
   address: 'ABC Road, Near Ideal Bakery, Gulfishan Colony, Faisalabad, Pakistan',
