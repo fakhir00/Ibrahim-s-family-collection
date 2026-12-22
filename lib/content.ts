@@ -651,7 +651,7 @@ export const CONTENT_PAGES: ContentPage[] = [
       {
         title: 'Header',
         fields: [
-          img('site.logoImage', 'Logo image', '/logo.png?v=20261222', { imageMaxDim: 600, keepPng: true, hint: 'Shown in the header and footer. A transparent PNG works best.' }),
+          img('site.logoImage', 'Logo image', '/logo.png?v=20261222b', { imageMaxDim: 600, keepPng: true, hint: 'Shown in the header and footer. A transparent PNG works best.' }),
           f('site.announcement', 'Announcement bar (top strip)', 'Winter Sale is on — up to {discount}% off selected styles · Cash on Delivery across Pakistan', 120, { hint: '{discount} = biggest sale % right now.' }),
           f('site.searchPlaceholder', 'Search box placeholder', 'Search suits, kurtas, kids wear…', 50),
           f('site.bagLabel', 'Bag button label', 'Bag', 14),
