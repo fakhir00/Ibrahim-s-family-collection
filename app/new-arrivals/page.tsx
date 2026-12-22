@@ -27,11 +27,11 @@ export default async function NewArrivalsPage() {
   return (
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(CRUMBS) }} />
-      <section style={{ background: '#100f2e', color: '#fff' }}>
+      <section style={{ background: '#ffffff', color: '#111111', borderBottom: '1px solid #e5e5e5' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
           <span className="gold-label hero-anim anim-d1">{c('newArrivals.eyebrow')}</span>
-          <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{c('newArrivals.heading')}</h1>
-          <p className="hero-anim anim-d3" style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
+          <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#111111', marginTop: 12 }}>{c('newArrivals.heading')}</h1>
+          <p className="hero-anim anim-d3" style={{ color: '#4d4d4d', fontSize: 16, marginTop: 8, maxWidth: 640 }}>
             {c('newArrivals.intro')}
           </p>
         </div>

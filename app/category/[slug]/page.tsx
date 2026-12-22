@@ -68,13 +68,13 @@ export default async function CategoryPage({ params }: { params: { slug: string 
   return (
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: category, path: `/category/${slug}` }])) }} />
-      <section style={{ position: 'relative', overflow: 'hidden', background: '#100f2e', color: '#fff' }}>
-        <img src={c(`category.${slug}Image`)} alt={`${category} clothing`} className="banner-bg" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.25 }} />
+      <section style={{ position: 'relative', overflow: 'hidden', background: '#ffffff', color: '#111111', borderBottom: '1px solid #e5e5e5' }}>
+        <img src={c(`category.${slug}Image`)} alt={`${category} clothing`} className="banner-bg" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.14 }} />
         <div style={{ position: 'relative', maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
           <span className="gold-label hero-anim anim-d1">{fillTemplate(c('category.eyebrow'), { category })}</span>
-          <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{category}</h1>
-          <p className="hero-anim anim-d3" style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>{c(`category.${slug}Description`)}</p>
-          <p className="hero-anim anim-d4" style={{ color: '#f2f35c', fontWeight: 700, marginTop: 12 }}>{fillTemplate(c('category.stylesLine'), { count: list.length })}</p>
+          <h1 className="hero-anim anim-d2" style={{ fontSize: 44, color: '#111111', marginTop: 12 }}>{category}</h1>
+          <p className="hero-anim anim-d3" style={{ color: '#4d4d4d', fontSize: 16, marginTop: 8, maxWidth: 640 }}>{c(`category.${slug}Description`)}</p>
+          <p className="hero-anim anim-d4" style={{ color: '#7b1e2b', fontWeight: 700, marginTop: 12 }}>{fillTemplate(c('category.stylesLine'), { count: list.length })}</p>
         </div>
       </section>
 

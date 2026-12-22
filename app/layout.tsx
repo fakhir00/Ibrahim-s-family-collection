@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { Fraunces, Public_Sans } from 'next/font/google';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 import { ShopProvider } from '@/lib/site';
 import { ContentProvider } from '@/lib/content-context';
 import { getContent, getContentOverrides } from '@/lib/store';
 import { SITE_URL, robotsMetadata } from '@/lib/seo';
 
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading', weight: ['500', '600', '700'] });
-const publicSans = Public_Sans({ subsets: ['latin'], variable: '--font-body', weight: ['400', '500', '600', '700', '800'] });
+const poppins = Poppins({ subsets: ['latin'], variable: '--font-body', weight: ['400', '500', '600', '700'] });
 
 // Sitewide default meta tags, editable in admin Content tab
 // (Header, footer & bag -> Meta Tags). Pages with their own Meta Tags
@@ -66,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // the defaults in lib/content.ts when the DB is unreachable.
   const contentOverrides = await getContentOverrides();
   return (
-    <html lang="en" className={`${fraunces.variable} ${publicSans.variable}`}>
+    <html lang="en" className={poppins.variable}>
       <body>
         <ContentProvider overrides={contentOverrides}>
           <ShopProvider>{children}</ShopProvider>

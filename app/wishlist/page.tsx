@@ -25,11 +25,11 @@ export default function WishlistPage() {
 
   return (
     <StoreShell>
-      <section style={{ background: '#100f2e', color: '#fff' }}>
+      <section style={{ background: '#ffffff', color: '#111111', borderBottom: '1px solid #e5e5e5' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 16px' }}>
           <span className="gold-label">{c('wishlist.eyebrow')}</span>
-          <h1 style={{ fontSize: 42, color: '#fff', marginTop: 12 }}>{c('wishlist.heading')}</h1>
-          <p style={{ color: '#cfcfe0', fontSize: 16, marginTop: 8 }}>
+          <h1 style={{ fontSize: 42, color: '#111111', marginTop: 12 }}>{c('wishlist.heading')}</h1>
+          <p style={{ color: '#4d4d4d', fontSize: 16, marginTop: 8 }}>
             {fillTemplate(c('wishlist.intro'), { count: saved.length, itemWord: saved.length === 1 ? 'item' : 'items' })}
           </p>
         </div>

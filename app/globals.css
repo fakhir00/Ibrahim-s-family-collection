@@ -979,3 +979,132 @@ label.lbl { color: var(--j-ink); letter-spacing: .06em; text-transform: uppercas
 .chat-fab { background: #111; color: #fff; border: 1px solid #111; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
 .hero-ent-title .hero-accent, .hero-ent-title u { text-decoration-color: var(--j-maroon); }
 .hero-underline { background-image: linear-gradient(var(--j-maroon), var(--j-maroon)); }
+
+/* ==================================================================
+   ROUND 3 (2026-12-22) — copy J. exactly + visibility fixes.
+   Owner: "copy j. exactly just change to logo make it png and change
+   cor of the text so its visiable" + screenshot defect: mobile
+   ADD TO BAG bar covered product name and half the price line.
+   Poppins type (J.'s face, set in app/layout.tsx), transparent PNG
+   wordmark, stronger scrims, darker muted text, quick-add contained
+   inside the image area in every state.
+   ================================================================== */
+:root { --j-muted: #4d4d4d; }
+body, h1, h2, h3, h4, h5, h6, .serif {
+  font-family: var(--font-body), 'Poppins', system-ui, sans-serif;
+}
+
+/* logo: transparent PNG wordmark on white/light grounds */
+.site-logo { height: 50px; width: auto; }
+.site-header.is-scrolled .site-logo { height: 42px; }
+.footer-logo { height: 60px; width: auto; }
+.admin-logo, img[src="/logo.png"] { background: #fff !important; }
+@media (max-width: 768px) {
+  .site-logo { height: 42px; }
+  .footer-logo { height: 48px; }
+}
+
+/* header closer to J.: quieter search, black icons, centred nav */
+.site-header-search input::placeholder { color: #5f5f5f; }
+.site-header-search .search-icon { color: #111; }
+.nav-link { color: #111; font-weight: 500; }
+.nav-accent { color: #b31f1f; }
+.nav-accent::after { background: #b31f1f; }
+.header-bag-btn .header-badge { background: #fff; color: #111; }
+
+/* hero: text must read over light photos — stronger scrim + shadow */
+.hero-ent-scrim {
+  background: linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.58) 46%, rgba(0,0,0,.18) 78%);
+}
+.hero-ent .micro-label { color: #fff; }
+.hero-ent-title, .hero-ent-text, .hero-ent-note, .hero-ent .micro-label {
+  text-shadow: 0 2px 18px rgba(0,0,0,.55), 0 1px 4px rgba(0,0,0,.6);
+}
+.hero-ent-title { color: #fff; }
+.hero-ent-text { color: #fff; font-weight: 400; }
+.hero-ent-note { color: rgba(255,255,255,.95); }
+.hero-ent-actions .btn-outline-light { background: rgba(0,0,0,.38); color: #fff; border-color: #fff; }
+.hero-ent-actions .btn-outline-light:hover { background: #fff; color: #111; text-shadow: none; }
+.hero-ent-sale { background: #b31f1f; color: #fff; }
+@media (max-width: 640px) {
+  .hero-ent-scrim {
+    background: linear-gradient(180deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,.72) 58%, rgba(0,0,0,.88) 100%);
+  }
+}
+
+/* category tiles: label readable over any photo */
+.cat-tile-scrim {
+  background: linear-gradient(180deg, rgba(0,0,0,.04) 38%, rgba(0,0,0,.62) 72%, rgba(0,0,0,.86) 100%);
+}
+.cat-tile-label { text-shadow: 0 2px 14px rgba(0,0,0,.65), 0 1px 4px rgba(0,0,0,.7); }
+.cat-tile-name { color: #fff; }
+.cat-tile-meta { color: #fff; }
+
+/* collection banner: same visibility treatment */
+.collection-banner-scrim {
+  background: linear-gradient(90deg, rgba(0,0,0,.80) 0%, rgba(0,0,0,.58) 50%, rgba(0,0,0,.16) 82%);
+}
+.collection-banner .micro-label { color: #fff; }
+.collection-banner-title, .collection-banner-text, .collection-banner .micro-label {
+  text-shadow: 0 2px 18px rgba(0,0,0,.55), 0 1px 4px rgba(0,0,0,.6);
+}
+.collection-banner-title { color: #fff; }
+.collection-banner-text { color: #fff; }
+@media (max-width: 640px) {
+  .collection-banner-scrim {
+    background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.78) 70%, rgba(0,0,0,.88) 100%);
+  }
+}
+
+/* muted text darkened everywhere it was washing out */
+.trust-text, .section-seeall, .section-side, .footer-tagline,
+.footer-link, .footer-contact, .footer-bottom, .footer-legal a,
+.cta-ent-text, .card-meta { color: #4d4d4d; }
+.footer-link:hover, .footer-legal a:hover { color: #7b1e2b; }
+.section-seeall:hover { color: #b31f1f; }
+
+/* ---- product card: quick-add NEVER overlaps name/price ----
+   Root cause of owner screenshot: hidden state translated the bar
+   102% below the image, into the text block, on devices reporting
+   hover capability. Now the media wrap clips it inside the image:
+   desktop reveals on hover/focus, touch keeps it inside the image
+   bottom edge. Name and both prices always fully visible. */
+.card-media-wrap { position: relative; overflow: hidden; background: var(--j-soft); }
+.card-media { aspect-ratio: 3 / 4; }
+.card-media img, .card-media > div {
+  width: 100% !important; height: 100% !important; aspect-ratio: auto !important; object-fit: cover;
+}
+.card-quick-add {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+  transform: translateY(100%); visibility: hidden;
+  transition: transform .35s cubic-bezier(.22,.61,.36,1), visibility 0s linear .35s, background .25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .card-quick-add,
+  .product-card:focus-within .card-quick-add,
+  .card-quick-add.is-added {
+    transform: translateY(0); visibility: visible; transition-delay: 0s;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .card-quick-add {
+    position: absolute; transform: translateY(0); visibility: visible;
+    margin-top: 0; padding: 12px 10px; min-height: 44px;
+  }
+}
+.card-oos { z-index: 3; }
+@media (hover: none), (pointer: coarse) {
+  .card-oos { bottom: 44px; }
+}
+.card-body { padding: 14px 0 0; position: relative; z-index: 1; background: #fff; }
+.card-name { color: #111; font-size: 15px; font-weight: 500; line-height: 1.45; }
+.card-price-row { margin-top: 6px; }
+.card-compare { color: #666; font-size: 13.5px; }
+.card-price { color: #000; font-size: 15.5px; font-weight: 600; }
+.sale-tag { background: #b31f1f; }
+.card-badge-tag { background: #111; color: #fff; }
+@media (max-width: 640px) {
+  .hero-ent-sale { top: 14px; right: 14px; padding: 7px 10px; font-size: 10px; }
+  .hero-ent-sale strong { font-size: 14px; }
+  .hero-ent .micro-label { font-size: 10.5px; letter-spacing: .2em; max-width: 54%; line-height: 1.7; }
+}

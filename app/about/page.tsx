@@ -20,11 +20,11 @@ export default async function AboutPage() {
   return (
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(CRUMBS) }} />
-      <section style={{ background: '#100f2e', color: '#fff' }}>
+      <section style={{ background: '#ffffff', color: '#111111', borderBottom: '1px solid #e5e5e5' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
           <span className="gold-label">{c('about.eyebrow')}</span>
-          <h1 style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{c('about.heading')}</h1>
-          <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
+          <h1 style={{ fontSize: 44, color: '#111111', marginTop: 12 }}>{c('about.heading')}</h1>
+          <p style={{ color: '#4d4d4d', fontSize: 16, marginTop: 8, maxWidth: 640 }}>
             {c('about.intro')}
           </p>
         </div>

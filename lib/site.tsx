@@ -303,7 +303,7 @@ export function SiteHeader() {
             <span /><span /><span />
           </button>
           <Link href="/" aria-label="Ibrahim's Family Collection — home" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-            <img src={c('site.logoImage')} alt="Ibrahim's Family Collection logo" width={136} height={52} className="site-logo" style={{ objectFit: 'contain' }} />
+            <img src={c('site.logoImage')} alt="Ibrahim's Family Collection logo" width={152} height={50} className="site-logo" style={{ objectFit: 'contain' }} />
           </Link>
           <form onSubmit={submitSearch} className="site-header-search">
             <span className="search-icon"><Icon d={ICONS.search} size={17} /></span>
@@ -455,7 +455,7 @@ export function SiteFooter() {
       </div>
       <div className="footer-grid">
         <div>
-          <img src={c('site.logoImage')} alt="Ibrahim's Family Collection logo" width={160} height={61} className="footer-logo" style={{ objectFit: 'contain' }} />
+          <img src={c('site.logoImage')} alt="Ibrahim's Family Collection logo" width={183} height={60} className="footer-logo" style={{ objectFit: 'contain' }} />
           <p className="footer-tagline">
             {c('site.footerTagline')}
           </p>

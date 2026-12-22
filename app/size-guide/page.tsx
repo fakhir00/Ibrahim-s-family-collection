@@ -26,11 +26,11 @@ export default async function SizeGuidePage() {
     <StoreShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(orgJsonLd()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(CRUMBS) }} />
-      <section style={{ background: '#100f2e', color: '#fff' }}>
+      <section style={{ background: '#ffffff', color: '#111111', borderBottom: '1px solid #e5e5e5' }}>
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 16px' }}>
           <span className="gold-label">{c('sizeGuide.eyebrow')}</span>
-          <h1 style={{ fontSize: 44, color: '#fff', marginTop: 12 }}>{c('sizeGuide.heading')}</h1>
-          <p style={{ color: '#cfcfe0', fontSize: 17, marginTop: 8, maxWidth: 640 }}>
+          <h1 style={{ fontSize: 44, color: '#111111', marginTop: 12 }}>{c('sizeGuide.heading')}</h1>
+          <p style={{ color: '#4d4d4d', fontSize: 16, marginTop: 8, maxWidth: 640 }}>
             {c('sizeGuide.intro')}
           </p>
         </div>
@@ -45,7 +45,7 @@ export default async function SizeGuidePage() {
           <div style={{ overflowX: 'auto', marginTop: 18 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
               <thead>
-                <tr style={{ background: '#100f2e', color: '#fff', textAlign: 'left' }}>
+                <tr style={{ background: '#ffffff', color: '#111111', borderBottom: '1px solid #e5e5e5', textAlign: 'left' }}>
                   <th style={{ padding: '12px 14px' }}>Item</th>
                   <th style={{ padding: '12px 14px' }}>Sizes</th>
                   <th style={{ padding: '12px 14px' }}>Notes</th>
