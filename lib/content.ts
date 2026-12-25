@@ -112,6 +112,13 @@ export const CONTENT_PAGES: ContentPage[] = [
         ],
       },
       {
+        title: '50% OFF section (appears automatically when a product is 50%+ off)',
+        fields: [
+          f('home.fiftyOffHeading', 'Heading (H2)', '50% OFF', 40),
+          f('home.fiftyOffLabel', 'See-all link', 'See all →', 40),
+        ],
+      },
+      {
         title: 'Trending section',
         fields: [
           f('home.trendingHeading', 'Heading (H2)', 'Trending Now', 40),

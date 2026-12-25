@@ -90,6 +90,11 @@ export default async function Home() {
   const discountPct = (p: Product) =>
     p.compareAt && p.compareAt > p.price ? ((p.compareAt - p.price) / p.compareAt) * 100 : 0;
   const byDiscount = (a: Product, b: Product) => discountPct(b) - discountPct(a) || a.price - b.price;
+  // 50% OFF rail (owner order 2026-12-25): only products whose sale
+  // price is at least 50% below compare-at. ProductRail hides itself
+  // when empty, so this appears automatically once such a product is
+  // added and disappears when none qualify. No prices are changed.
+  const fiftyOff = inStock.filter((p) => discountPct(p) >= 50).sort(byDiscount).slice(0, 8);
   // Trending Now: biggest discount % first, cheaper first on ties.
   const trending = inStock.filter((p) => discountPct(p) > 0).sort(byDiscount).slice(0, 8);
   const trendingIds = new Set(trending.map((p) => p.id));
@@ -210,6 +215,16 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* 50% OFF rail — hidden until a product is 50%+ off */}
+      <ProductRail
+        id="fifty-off"
+        heading={c('home.fiftyOffHeading')}
+        side={c('home.fiftyOffLabel')}
+        href="/sale"
+        products={fiftyOff}
+        band
+      />
 
       {/* Trending Now rail */}
       <ProductRail
